@@ -97,6 +97,7 @@ const Examenes = () => import('../views/App/Laboratorio/Examenes.vue')
 const ExamenesAlmacenados = () => import('../views/App/Laboratorio/ExamenesAlmacenados.vue')
 const ExamenesInternos = () => import('../views/App/Laboratorio/Estadisticas/ExamenesInternos.vue')
 const Incentivos = () => import('../views/App/Laboratorio/Estadisticas/Incentivos.vue')
+const ComisionesLaboratorio = () => import('../views/App/Laboratorio/Estadisticas/ComisionesLaboratorio.vue')
 const Equipo = () => import('../views/App/Laboratorio/Inventario/Equipo.vue')
 const Encargados = () => import('../views/App/Laboratorio/Encargados.vue')
 
@@ -128,6 +129,7 @@ const LaboratorioRoutes = (prop) => [
   { path: 'examenesalmacenados', name: `${prop}.examenesalmacenados`, meta: { auth: true, name: 'examenesalmacenados', roles: [2, 4, 6, 12] }, component: ExamenesAlmacenados },
   { path: 'examenesinternos', name: `${prop}.examenesinternos`, meta: { auth: true, name: 'examenesinternos', roles: [2, 4, 6] }, component: ExamenesInternos },
   { path: 'incentivos', name: `${prop}.incentivos`, meta: { auth: true, name: 'incentivos', roles: [2, 4, 6] }, component: Incentivos },
+  { path: 'comisiones-laboratorio', name: `${prop}.comisioneslaboratorio`, meta: { auth: true, name: 'comisioneslaboratorio', roles: [2, 4, 6] }, component: ComisionesLaboratorio },
   { path: 'equipo', name: `${prop}.equipo`, meta: { auth: true, name: 'equipo', roles: [2, 4, 6, 13] }, component: Equipo },
   { path: 'encargados', name: `${prop}.encargados`, meta: { auth: true, name: 'encargados', roles: [2, 4] }, component: Encargados },
   { path: 'tiposexamenes', name: `${prop}.tiposexamenes`, meta: { auth: true, name: 'tiposexamenes', roles: [2, 4] }, component: TiposExamenes }

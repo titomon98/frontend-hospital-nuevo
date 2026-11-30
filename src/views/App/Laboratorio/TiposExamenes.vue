@@ -31,6 +31,9 @@
             Debe ingresar el nombre
           </div>
         </b-form-group>
+        <b-form-group label="Comisión para el hospital (%):" description="Solo laboratorios externos (ej. 20). Dejar en 0 para exámenes propios. No se le muestra al paciente.">
+          <b-form-input type="number" min="0" max="100" step="0.01" v-model="form.comision"></b-form-input>
+        </b-form-group>
       </b-form>
       <template #modal-footer="{}">
         <b-button variant="primary" @click="onValidate('save')"
@@ -62,6 +65,9 @@
             Debe ingresar el nombre
           </div>
         </b-form-group>
+        <b-form-group label="Comisión para el hospital (%):" description="Solo laboratorios externos (ej. 20). Dejar en 0 para exámenes propios. No se le muestra al paciente.">
+          <b-form-input type="number" min="0" max="100" step="0.01" v-model="form.comision"></b-form-input>
+        </b-form-group>
       </b-form>
       <template #modal-footer="{}">
         <b-button variant="primary" @click="onValidate('update')"
@@ -85,6 +91,7 @@
       <h6 class="my-4">
         ¿Desea desactivar el tipo de examen: {{ form.nombre }} ?
       </h6>
+      <p>Sus exámenes dejarán de aparecer al agregar exámenes. Lo ya registrado no se borra.</p>
       <template #modal-footer="{}">
         <b-button
           type="submit"
@@ -251,6 +258,7 @@ export default {
       form: {
         id: 0,
         nombre: '',
+        comision: 0,
         state: 1
       },
       alertSecs: 5,
@@ -271,6 +279,11 @@ export default {
           name: 'nombre',
           sortField: 'nombre',
           title: 'Nombre',
+          dataClass: 'list-item-heading'
+        },
+        {
+          name: 'comision',
+          title: 'Comisión (%)',
           dataClass: 'list-item-heading'
         },
         {
@@ -297,6 +310,7 @@ export default {
           this.$v.$reset()
           this.form.id = 0
           this.form.nombre = ''
+          this.form.comision = 0
           this.form.state = 1
           break
         }
@@ -309,6 +323,7 @@ export default {
           this.$refs['modal-1-tipo'].hide()
           this.form.id = 0
           this.form.nombre = ''
+          this.form.comision = 0
           this.form.state = 1
           break
         }
@@ -317,6 +332,7 @@ export default {
           this.$refs['modal-2-tipo'].hide()
           this.form.id = 0
           this.form.nombre = ''
+          this.form.comision = 0
           this.form.state = 1
           break
         }
@@ -337,6 +353,7 @@ export default {
     },
     setData (data) {
       this.form.nombre = data.nombre
+      this.form.comision = parseFloat(data.comision) || 0
       this.form.state = data.estado
       this.form.id = data.id
     },

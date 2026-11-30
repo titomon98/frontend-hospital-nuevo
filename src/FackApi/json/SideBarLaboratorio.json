@@ -146,6 +146,18 @@
         "is_icon_class": true,
         "icon": "ri-money-dollar-circle-line",
         "rol": [2, 4, 6]
+      },
+      {
+        "title": "Comisiones a laboratorio",
+        "name": "Comisiones a laboratorio",
+        "is_active": false,
+        "link": {
+          "name": "laboratorio.comisioneslaboratorio"
+        },
+        "class_name": "",
+        "is_icon_class": true,
+        "icon": "ri-percent-line",
+        "rol": [2, 4, 6]
       }
     ]
   },
