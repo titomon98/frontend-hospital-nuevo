@@ -454,7 +454,12 @@ export default {
         {
           name: 'numero',
           sortField: 'numero',
-          title: 'Cuentas de laboratorio',
+          title: 'Cuenta de laboratorio',
+          dataClass: 'list-item-heading'
+        },
+        {
+          name: 'referido',
+          title: 'Médico referido',
           dataClass: 'list-item-heading'
         },
         {
@@ -668,7 +673,7 @@ export default {
       } else {
         axios.post(apiUrl + '/lab_cuentas/requestDiscount', {
           form: {
-            id_expediente: this.form.id_expediente,
+            id: this.form.id,
             solicitud_descuento: 2,
             // El backend guarda el monto en quetzales; el porcentaje se convierte aquí.
             descuento: this.montoDescuento
@@ -695,9 +700,9 @@ export default {
         return
       }
       const me = this
-      // Un solo cobro por paciente: liquida todas sus cuentas de laboratorio abiertas.
+      // Cada ingreso a laboratorio se cobra por separado (una cuenta).
       axios.put(apiUrl + '/lab_cuentas/cobrarPaciente', {
-        id_expediente: this.form.id_expediente,
+        id_cuenta: this.form.id,
         efectivo: num(this.paymentType.Efectivo),
         tarjeta: num(this.paymentType.Tarjeta),
         deposito: num(this.paymentType.Deposito),

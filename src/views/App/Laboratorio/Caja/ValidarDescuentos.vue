@@ -431,6 +431,11 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
+          name: 'referido',
+          title: 'Médico referido',
+          dataClass: 'list-item-heading'
+        },
+        {
           name: 'motivo',
           sortField: 'motivo',
           title: 'Motivo',
@@ -655,7 +660,7 @@ export default {
       } else {
         axios.post(apiUrl + '/lab_cuentas/requestDiscount', {
           form: {
-            id_expediente: this.expediente,
+            id: this.form.id,
             solicitud_descuento: 1,
             descuento: this.discountAmount
           }
@@ -674,7 +679,7 @@ export default {
     negateDiscount () {
       axios.post(apiUrl + '/lab_cuentas/requestDiscount', {
         form: {
-          id_expediente: this.expediente,
+          id: this.form.id,
           solicitud_descuento: 0,
           descuento: this.discountAmount
         }
