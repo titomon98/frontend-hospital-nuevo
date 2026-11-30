@@ -369,8 +369,15 @@ export default {
           'Fecha ingreso: ' + (p.cuenta.fecha_ingreso ? moment(p.cuenta.fecha_ingreso).format('DD/MM/YYYY') : '')
         ])
         let y = 48
-        if (p.cargos.consumos.length) {
-          y = this.tabla(doc, y, [['Producto', 'Cantidad', 'Precio', 'Total']], p.cargos.consumos.map(c => [c.producto, c.cantidad, c.precio_venta, c.total]))
+        const rubros = [['medicamento', 'Medicamentos'], ['anestesico', 'Anestésicos'], ['quirurgico', 'Material quirúrgico'], ['comun', 'Material común']]
+        for (const [tipo, titulo] of rubros) {
+          const filas = p.cargos.consumos.filter(c => c.tipo === tipo)
+          if (!filas.length) continue
+          const subtotal = filas.reduce((s, c) => s + (parseFloat(c.total) || 0), 0)
+          y = this.tabla(doc, y,
+            [[{ content: titulo.toUpperCase(), colSpan: 4 }], ['Producto', 'Cantidad', 'Precio', 'Total']],
+            filas.map(c => [c.producto, c.cantidad, c.precio_venta, c.total]),
+            [['Subtotal ' + titulo.toLowerCase(), '', '', subtotal.toFixed(2)]])
         }
         if (p.cargos.habitaciones.length) {
           y = this.tabla(doc, y, [['Habitación', 'Costo base', 'Ingreso', 'Salida']], p.cargos.habitaciones.map(h => [h.tipo, h.costo_base, h.ingreso, h.salida]))
