@@ -1334,7 +1334,7 @@ export default {
       return d.includes('oxig') && d.includes('cilindro')
     },
     camposExamenesSeleccionados () {
-      const base = [{ key: 'nombre', label: 'Examen' }, { key: 'tipo_examen', label: 'Tipo' }]
+      const base = [{ key: 'tipo_examen', label: 'Categoría' }, { key: 'nombre', label: 'Examen' }]
       if (this.puedeVerPreciosExamenes) base.push({ key: 'precio_normal', label: 'Precio' })
       base.push({ key: 'acciones', label: '' })
       return base

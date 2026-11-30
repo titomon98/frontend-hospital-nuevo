@@ -249,13 +249,19 @@
                 </template>
               </Multiselect>
               <!-- Mostrar la lista de exámenes seleccionados -->
-              <div>
-                <ul class="selected-options-list" v-if="selectedExamenes.length > 0">
-                  <li v-for="(examen, index) in selectedExamenes" :key="examen.id">
-                    {{ index + 1 }}. {{ examen.tipo_examen }} - {{ examen.nombre }}<template v-if="verPrecios"> - Q{{ examen.precio_normal }}</template>
-                  </li>
-                </ul>
-              </div>
+              <b-table
+                v-if="selectedExamenes.length > 0"
+                small
+                bordered
+                class="mt-2"
+                :items="selectedExamenes"
+                :fields="camposExamenesSeleccionados"
+              >
+                <template #cell(precio_normal)="row">Q{{ row.item.precio_normal }}</template>
+                <template #cell(acciones)="row">
+                  <b-button size="sm" variant="danger" @click="selectedExamenes = selectedExamenes.filter(e => e.id !== row.item.id)">Quitar</b-button>
+                </template>
+              </b-table>
             </b-form-group>
           </b-col>
         </b-row>
@@ -579,6 +585,12 @@ export default {
     xray.index()
   },
   computed: {
+    camposExamenesSeleccionados () {
+      const base = [{ key: 'tipo_examen', label: 'Categoría' }, { key: 'nombre', label: 'Examen' }]
+      if (this.verPrecios) base.push({ key: 'precio_normal', label: 'Precio' })
+      base.push({ key: 'acciones', label: '' })
+      return base
+    },
     ...mapGetters({
       currentUser: 'currentUser'
     }),
@@ -1607,11 +1619,6 @@ background-color: #f9f9f9; /* Color de fondo más claro para filas alternas */
   background-color: #c82333; /* Rojo al pasar el mouse o enfocar */
 }
 
-/* Estilos para la lista de opciones seleccionadas */
-.selected-options-list {
-  list-style: decimal; /* Números en la lista */
-  padding-left: 1.5rem;
-}
 .text-danger-custom {
   color: red;
   font-weight: bold;
