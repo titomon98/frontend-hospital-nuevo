@@ -237,7 +237,7 @@
                 <!-- Personalización de las opciones mientras el usuario busca -->
                 <template v-slot:option="{ option }">
                   <div class="custom-option">
-                    <strong>{{ option.nombre }}</strong> - {{ option.tipo_examen }}<template v-if="verPrecios"> - Q{{ option.precio_normal }}</template>
+                    {{ option.tipo_examen }} - <strong>{{ option.nombre }}</strong><template v-if="verPrecios"> - Q{{ option.precio_normal }}</template>
                   </div>
                 </template>
 
@@ -252,7 +252,7 @@
               <div>
                 <ul class="selected-options-list" v-if="selectedExamenes.length > 0">
                   <li v-for="(examen, index) in selectedExamenes" :key="examen.id">
-                    {{ index + 1 }}. {{ examen.nombre }} - {{ examen.tipo_examen }}<template v-if="verPrecios"> - Q{{ examen.precio_normal }}</template>
+                    {{ index + 1 }}. {{ examen.tipo_examen }} - {{ examen.nombre }}<template v-if="verPrecios"> - Q{{ examen.precio_normal }}</template>
                   </li>
                 </ul>
               </div>

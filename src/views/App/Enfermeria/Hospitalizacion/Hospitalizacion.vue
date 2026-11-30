@@ -982,7 +982,7 @@
                 @search="onSearch_id_examenes_almacenados"
               >
                 <template v-slot:option="option">
-                  {{ option.nombre }} -- {{ option.tipo_examen }}<span v-if="puedeVerPreciosExamenes"> | Precio: Q{{ option.precio_normal }}</span>
+                  {{ option.tipo_examen }} - {{ option.nombre }}<span v-if="puedeVerPreciosExamenes"> - Q{{ option.precio_normal }}</span>
                 </template>
                 <template slot="selected-option" slot-scope="option">
                   {{ option.nombre }}
