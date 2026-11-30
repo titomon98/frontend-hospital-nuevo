@@ -122,7 +122,7 @@
                 Tarjeta
                 <b-input :type="'number'" id="CardTypeInput" ref="CardTypeInput" v-model="paymentType.Tarjeta" />
                 Recargo (%)
-                <b-input :type="'number'" id="CardRechargeTypeInput" ref="CardRechargeTypeInput" v-model="paymentType.Tarjeta" />
+                <b-input :type="'number'" id="CardRechargeTypeInput" ref="CardRechargeTypeInput" v-model="paymentType.Recargo" />
               </div>
               <div v-if="selectedPayment.indexOf(3) !== -1">
                 Depósito
@@ -148,7 +148,7 @@
                 <b-input :type="'number'" id="InsuranceTypeInput" ref="InsuranceTypeInput" v-model="paymentType.Transferencia" />
               </div>
               <div>
-                <strong> TOTAL INGRESADO: {{ parseFloat(this.paymentType.Efectivo) + parseFloat(this.paymentType.Tarjeta) + parseFloat(this.paymentType.Recargo*this.paymentType.Tarjeta) + parseFloat(this.paymentType.Deposito) + parseFloat(this.paymentType.Cheque) + parseFloat(this.paymentType.Seguro) + parseFloat(this.paymentType.Transferencia) }}</strong>
+                <strong> TOTAL INGRESADO: {{ parseFloat(this.paymentType.Efectivo) + parseFloat(this.paymentType.Tarjeta) + ((parseFloat(this.paymentType.Recargo) || 0) * (parseFloat(this.paymentType.Tarjeta) || 0) / 100) + parseFloat(this.paymentType.Deposito) + parseFloat(this.paymentType.Cheque) + parseFloat(this.paymentType.Seguro) + parseFloat(this.paymentType.Transferencia) }}</strong>
               </div>
               <div>
                 <strong> TOTAL A PAGAR: {{ desgloseCobro ? (desgloseCobro.hospital.pendiente + desgloseCobro.honorarios.pendiente).toFixed(2) : totalPayment }}</strong>
@@ -667,7 +667,7 @@ export default {
           monto: paymentSum,
           efectivo: this.paymentType.Efectivo,
           tarjeta: this.paymentType.Tarjeta,
-          recargoTarjeta: this.paymentType.Recargo * this.paymentType.Tarjeta,
+          recargoTarjeta: +((parseFloat(this.paymentType.Recargo) || 0) * (parseFloat(this.paymentType.Tarjeta) || 0) / 100).toFixed(2),
           deposito: this.paymentType.Deposito,
           cheque: this.paymentType.Cheque,
           seguro: this.paymentType.Seguro,
@@ -845,7 +845,7 @@ export default {
             pendiente_de_pago: parseFloat(parseFloat(this.totalPayment) - parseFloat(this.paymentSum)),
             efectivo: this.paymentType.Efectivo,
             tarjeta: this.paymentType.Tarjeta,
-            recargoTarjeta: this.paymentType.Recargo * this.paymentType.Tarjeta,
+            recargoTarjeta: +((parseFloat(this.paymentType.Recargo) || 0) * (parseFloat(this.paymentType.Tarjeta) || 0) / 100).toFixed(2),
             deposito: this.paymentType.Deposito,
             cheque: this.paymentType.Cheque,
             seguro: this.paymentType.Seguro,
