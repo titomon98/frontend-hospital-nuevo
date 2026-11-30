@@ -172,6 +172,12 @@
           Total pagado: {{ this.form.total_pagado }}
         </h6>
       </div>
+      <div>
+        <h6>Pendiente de pago: Q{{ (parseFloat(form.pendiente_de_pago) || 0).toFixed(2) }}</h6>
+        <h5 class="mt-2 text-success">
+          <strong>Nuevo pendiente con descuento: Q{{ Math.max(0, (parseFloat(form.pendiente_de_pago) || 0) - (parseFloat(discountAmount) || 0)).toFixed(2) }}</strong>
+        </h5>
+      </div>
       <template #modal-footer="{}">
         <b-button
           type="submit"

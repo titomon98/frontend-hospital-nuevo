@@ -163,6 +163,8 @@
       <h6 class="mt-3">Total de la cuenta: Q{{ (parseFloat(form.total) || 0).toFixed(2) }}</h6>
       <h6>Pendiente de pago: Q{{ (parseFloat(form.pendiente_de_pago) || 0).toFixed(2) }}</h6>
       <h6><strong>Descuento a aplicar: Q{{ montoDescuentoModal.toFixed(2) }}</strong></h6>
+      <h5 class="mt-2 text-success"><strong>Nuevo total con descuento: Q{{ Math.max(0, (parseFloat(form.total) || 0) - montoDescuentoModal).toFixed(2) }}</strong></h5>
+      <h6><strong>Nuevo pendiente de pago: Q{{ Math.max(0, (parseFloat(form.pendiente_de_pago) || 0) - montoDescuentoModal).toFixed(2) }}</strong></h6>
       <template #modal-footer="{}">
         <b-button
           type="submit"
