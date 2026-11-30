@@ -259,7 +259,7 @@
               >
                 <template #cell(precio_normal)="row">Q{{ row.item.precio_normal }}</template>
                 <template #cell(acciones)="row">
-                  <b-button size="sm" variant="danger" @click="selectedExamenes = selectedExamenes.filter(e => e.id !== row.item.id)">Quitar</b-button>
+                  <b-button size="sm" variant="danger" title="Quitar examen" @click="selectedExamenes = selectedExamenes.filter(e => e.id !== row.item.id)"><i class="ri-delete-bin-line m-0"></i></b-button>
                 </template>
               </b-table>
             </b-form-group>
