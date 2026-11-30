@@ -536,12 +536,6 @@
           <template #cell(fecha_hora)="data">
             {{ new Date(data.item.fecha_hora).toLocaleString() }}
           </template>
-          <template #cell(valor_minimo)="data">
-            {{ parseFloat(data.item.valor_minimo).toFixed(2) }}
-          </template>
-          <template #cell(valor_maximo)="data">
-            {{ parseFloat(data.item.valor_maximo).toFixed(2) }}
-          </template>
         </b-table>
       </template>
       <template v-else>
@@ -1256,6 +1250,7 @@
   </b-container>
 </template>
 <script>
+import { intervaloReferencia } from '../../../../Utils/referenciaLab'
 import { xray } from '../../../../config/pluginInit'
 import DatatableHeading from '../../../Tables/DatatableHeading'
 import revisionConsumosMixin from '../../../../mixins/revisionConsumos'
@@ -1361,8 +1356,7 @@ export default {
         { key: 'tipo_examen', label: 'Tipo de Examen' },
         { key: 'unidades', label: 'Unidades' },
         { key: 'resultado', label: 'Resultado' },
-        { key: 'valor_minimo', label: 'Valor Mínimo' },
-        { key: 'valor_maximo', label: 'Valor Máximo' },
+        { key: 'referencia', label: 'Intervalo de referencia', formatter: (v, k, item) => intervaloReferencia(item) },
         { key: 'alarma', label: 'Alarma' },
         { key: 'fecha_hora', label: 'Fecha/Hora' }
       ],

@@ -564,6 +564,7 @@ import logo from '../../../../src/assets/images/logoLab.jpg'
 import Multiselect from 'vue-multiselect'
 import JsPDF from 'jspdf'
 import { mapGetters } from 'vuex'
+import { intervaloReferencia } from '../../../Utils/referenciaLab'
 const CAMPOS_PRECIO = ['total', 'pagado', 'por_pagar']
 
 export default {
@@ -658,8 +659,9 @@ export default {
       ],
       fieldsCampos: [
         { key: 'nombre', label: 'Nombre' },
+        { key: 'resultado', label: 'Resultado' },
         { key: 'unidades', label: 'Unidades' },
-        { key: 'resultado', label: 'Resultado' }
+        { key: 'referencia', label: 'Intervalo de referencia' }
       ],
       isLoading: false,
       examenes_almacenados: [],
@@ -1373,6 +1375,7 @@ export default {
             id: item.id,
             nombre: item.nombre,
             unidades: item.unidades,
+            referencia: intervaloReferencia(item),
             resultado: '',
             id_tipo: item.id_examenes_almacenados
           }))
@@ -1459,13 +1462,10 @@ export default {
         }
         groupedResults[tipo].push({
           campo: item.campo,
-          resultado: parseFloat(item.resultado).toFixed(2),
+          resultado: item.resultado,
           alarma: item.alarma || '',
           unidades: item.unidades || '',
-          intervalo_referencia:
-            item.valor_minimo !== null && item.valor_maximo !== null
-              ? `${parseFloat(item.valor_minimo).toFixed(2)} - ${parseFloat(item.valor_maximo).toFixed(2)}`
-              : 'N/A'
+          intervalo_referencia: intervaloReferencia(item) || 'N/A'
         })
       })
 
@@ -1486,9 +1486,9 @@ export default {
       const data = Data.examenes.map(item => ({
         campo: item.campo,
         tipo_examen: item.tipo_examen,
-        resultado: parseFloat(item.resultado).toFixed(2),
+        resultado: item.resultado,
         unidades: item.unidades,
-        intervalo: `${parseFloat(item.valor_minimo).toFixed(2)} - ${parseFloat(item.valor_maximo).toFixed(2)}`,
+        intervalo: intervaloReferencia(item),
         alarma: item.alarma !== null ? item.alarma : ''
       }))
 

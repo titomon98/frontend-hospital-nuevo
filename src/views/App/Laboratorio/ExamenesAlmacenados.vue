@@ -212,25 +212,14 @@
                 Debe ingresar el nombre
                 </div>
               </b-form-group>
-              <b-form-group label="valor de referencia mínimo:">
-                <b-form-input
-                  type="number"
-                  v-model.trim="varValorMinimoEdit"
-                  :placeholder=row.itemvalor_minimo
-                ></b-form-input>
-                <div v-if="varValorMinimoEdit < 0 || varValorMinimoEdit === null" class="invalid-feedback">
-                  Debe ingresar el valor de referencia mínimo
-                </div>
+              <b-form-group label="Intervalo de referencia (tal como se imprime):">
+                <b-form-textarea v-model="varReferenciaEdit" rows="2" placeholder="Ej. Mujeres: 0.6 - 1.2 mg/dl / Hombres: 0.7 - 1.4 mg/dl"></b-form-textarea>
               </b-form-group>
-              <b-form-group label="valor de referencia máximo:">
-                <b-form-input
-                  type="number"
-                  v-model.trim="varValorMaximoEdit"
-                  :placeholder=row.item.valor_maximo
-                ></b-form-input>
-                <div v-if="varValorMaximoEdit === 0 || varValorMaximoEdit === null" class="invalid-feedback">
-                  Debe ingresar el valor de referencia máximo
-                </div>
+              <b-form-group label="Mínimo para alarma (opcional):">
+                <b-form-input type="number" v-model.trim="varValorMinimoEdit"></b-form-input>
+              </b-form-group>
+              <b-form-group label="Máximo para alarma (opcional):">
+                <b-form-input type="number" v-model.trim="varValorMaximoEdit"></b-form-input>
               </b-form-group>
             </b-form>
             <b-form-group label="Unidades:">
@@ -238,9 +227,6 @@
                   v-model.trim="varUnidadesEdit"
                   :placeholder=row.item.unidades
                 ></b-form-input>
-                <div v-if="varUnidadesEdit === ''" class="invalid-feedback">
-                  Debe ingresar las unidades
-                </div>
               </b-form-group>
               <b-button variant="primary" @click="onUpdateAttributes(row.item)">Guardar</b-button>
               <b-button variant="danger" @click="()=>{
@@ -266,27 +252,14 @@
             Debe ingresar el nombre
             </div>
           </b-form-group>
-          <b-form-group label="valor de referencia mínimo:">
-            <b-form-input
-              ref="input2"
-              type="number"
-              v-model="varValorMinimo"
-              placeholder="Ingresar valor de referencia mínimo"
-            ></b-form-input>
-            <div v-if="varValorMinimo === 0 || varValorMinimo === null" class="invalid-feedback">
-              Debe ingresar el valor de referencia mínimo
-            </div>
+          <b-form-group label="Intervalo de referencia (tal como se imprime):">
+            <b-form-textarea v-model="varReferencia" rows="2" placeholder="Ej. Mujeres: 0.6 - 1.2 mg/dl / Hombres: 0.7 - 1.4 mg/dl"></b-form-textarea>
           </b-form-group>
-          <b-form-group label="valor de referencia máximo:">
-            <b-form-input
-              ref="input3"
-              type="number"
-              v-model="varValorMaximo"
-              placeholder="Ingresar valor de referencia máximo"
-            ></b-form-input>
-            <div v-if="varValorMaximo === 0 || varValorMaximo === null" class="invalid-feedback">
-              Debe ingresar el valor de referencia máximo
-            </div>
+          <b-form-group label="Mínimo para alarma (opcional):" description="Solo si hay un rango numérico único; fuera de rango se marca la alarma.">
+            <b-form-input ref="input2" type="number" v-model="varValorMinimo"></b-form-input>
+          </b-form-group>
+          <b-form-group label="Máximo para alarma (opcional):">
+            <b-form-input ref="input3" type="number" v-model="varValorMaximo"></b-form-input>
           </b-form-group>
         </b-form>
         <b-form-group label="Unidades:">
@@ -295,9 +268,6 @@
               v-model="varUnidades"
               placeholder="Ingresar unidades"
             ></b-form-input>
-            <div v-if="varUnidades === ''" class="invalid-feedback">
-              Debe ingresar las unidades
-            </div>
           </b-form-group>
           <b-button variant="primary" @click="onNewAttribute()">Guardar</b-button>
           <b-button variant="danger" @click="this.$refs['modal-5-campos'].hide()">Cancelar</b-button>
@@ -398,6 +368,7 @@
   </b-container>
 </template>
 <script>
+import { intervaloReferencia } from '../../../Utils/referenciaLab'
 import { xray } from '../../../config/pluginInit'
 import DatatableHeading from '../../Tables/DatatableHeading'
 import Vuetable from 'vuetable-2/src/components/Vuetable'
@@ -429,9 +400,15 @@ export default {
       varPrecioCosto: 0,
       varNombreExamen: '',
       varNombreCampo: '',
-      varValorMaximo: 0,
-      varValorMinimo: 0,
+      varValorMaximo: '',
+      varValorMinimo: '',
       varUnidades: '',
+      varReferencia: '',
+      varReferenciaEdit: '',
+      varNombreCampoEdit: '',
+      varValorMinimoEdit: '',
+      varValorMaximoEdit: '',
+      varUnidadesEdit: '',
       from: 0,
       to: 0,
       total: 0,
@@ -446,14 +423,9 @@ export default {
           sortable: true
         },
         {
-          key: 'valor_minimo',
-          label: 'Valor de Referencia Mínimo',
-          sortable: true
-        },
-        {
-          key: 'valor_maximo',
-          label: 'Valor de Referencia Máximo',
-          sortable: true
+          key: 'referencia',
+          label: 'Intervalo de referencia',
+          formatter: (v, k, item) => intervaloReferencia(item)
         },
         {
           key: 'unidades',
@@ -551,14 +523,16 @@ export default {
       this.varValorMaximoEdit = data.valor_maximo
       this.varValorMinimoEdit = data.valor_minimo
       this.varUnidadesEdit = data.unidades
+      this.varReferenciaEdit = data.referencia || ''
     },
     clearDataAttribute () {
       console.log(this.varNombreCampo)
       console.log('CLEAR')
       this.varNombreCampo = ''
-      this.varValorMaximo = 0
-      this.varValorMinimo = 0
+      this.varValorMaximo = ''
+      this.varValorMinimo = ''
       this.varUnidades = ''
+      this.varReferencia = ''
       /* this.$refs['input3'].value = 0
       this.$refs['input4'].value = ' ' */
       console.log(this.varNombreCampo)
@@ -721,21 +695,13 @@ export default {
       if (this.varNombreCampoEdit === '') {
         this.varNombreCampoEdit = num.nombre
       }
-      if (this.varValorMaximoEdit === 0 || this.varValorMaximoEdit === null) {
-        this.varValorMaximoEdit = num.valor_maximo
-      }
-      if (this.varValorMinimoEdit === 0 || this.varValorMinimoEdit === null) {
-        this.varValorMinimoEdit = num.valor_minimo
-      }
-      if (this.varUnidadesEdit === '') {
-        this.varUnidadesEdit = num.unidades
-      }
       axios.put(apiUrl + '/campoLaboratorio/update', {
         id: num.id,
         nombre: this.varNombreCampoEdit,
         valor_maximo: this.varValorMaximoEdit,
         valor_minimo: this.varValorMinimoEdit,
-        unidades: this.varUnidadesEdit
+        unidades: this.varUnidadesEdit,
+        referencia: this.varReferenciaEdit
       })
         .then((res) => {
           this.getDetail(num.id_examenes_almacenados)
@@ -745,9 +711,10 @@ export default {
           this.$refs.table_campos.refresh()
           // this.$refs['modal-1-createExamen'].hide()
           this.varNombreCampoEdit = ''
-          this.varValorMaximoEdit = 0
-          this.varValorMinimoEdit = 0
+          this.varValorMaximoEdit = ''
+          this.varValorMinimoEdit = ''
           this.varUnidadesEdit = ''
+          this.varReferenciaEdit = ''
         }
         )
         .catch((error) => {
@@ -758,8 +725,10 @@ export default {
         })
     },
     onNewAttribute () {
-      if (this.varNombreCampo === '' || this.varValorMaximo === 0 || this.varValorMaximo === null || this.varValorMinimo < 0 || this.valor_minimo === null || this.varUnidades === '') {
-        this.alertErrorText = 'Verifique los datos ingresados'
+      const min = parseFloat(this.varValorMinimo)
+      const max = parseFloat(this.varValorMaximo)
+      if (this.varNombreCampo === '' || (!isNaN(min) && !isNaN(max) && min > max)) {
+        this.alertErrorText = 'Ingrese el nombre del campo (y si pone mínimo y máximo, el mínimo no puede ser mayor)'
         this.showAlertError()
       } else {
         axios.post(apiUrl + '/campoLaboratorio/create', {
@@ -767,7 +736,8 @@ export default {
           nombre: this.varNombreCampo,
           valor_maximo: this.varValorMaximo,
           valor_minimo: this.varValorMinimo,
-          unidades: this.varUnidades
+          unidades: this.varUnidades,
+          referencia: this.varReferencia
         })
           .then((res) => {
             this.getDetail(this.form.id)
@@ -776,10 +746,10 @@ export default {
             this.showAlert()
             this.$refs.table_campos.refresh()
             this.varNombreCampo = ''
-            this.varValorMaximo = 0
-            this.varValorMinimo = 0
+            this.varValorMaximo = ''
+            this.varValorMinimo = ''
             this.varUnidades = ''
-            this.varNombreCampo = ''
+            this.varReferencia = ''
           }
           )
           .catch((error) => {
