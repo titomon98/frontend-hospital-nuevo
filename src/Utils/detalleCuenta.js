@@ -87,18 +87,6 @@ const piesGenerales = (data) => [
 
 const nombreArchivo = (prefijo, data, ext) => `${prefijo}_${data.paciente.nombre.replace(/\s+/g, '_')}.${ext}`
 
-// En el Excel, material quirurgico y material comun van como filas seguidas debajo
-// de los medicamentos (una sola tabla), para que puedan presentarse como una sola
-// categoria o borrar filas sueltas.
-const UNIDAS = ['MEDICAMENTOS SUMINISTRADOS', 'MATERIAL MÉDICO QUIRÚRGICO', 'MATERIAL COMÚN']
-const unirMateriales = (secciones) => {
-  const partes = UNIDAS.map(t => secciones.find(s => s.titulo === t)).filter(Boolean)
-  if (!partes.length) return secciones
-  const unida = { ...partes[0], titulo: 'MEDICAMENTOS SUMINISTRADOS', cols: PRODUCTO, items: partes.flatMap(s => s.items) }
-  const primera = secciones.find(s => UNIDAS.includes(s.titulo))
-  return secciones.filter(s => !UNIDAS.includes(s.titulo) || s === primera).map(s => (s === primera ? unida : s))
-}
-
 export async function excelDetalle (data, titulo, prefijo) {
   const wb = new ExcelJS.Workbook()
   const ws = wb.addWorksheet('Cuenta detallada')
@@ -132,7 +120,7 @@ export async function excelDetalle (data, titulo, prefijo) {
       fila([b.titulo], { merge: true, bold: true, fondo: 'FFD9E1F2' })
     }
     const refsBloque = []
-    for (const s of unirMateriales(b.secciones)) {
+    for (const s of b.secciones) {
       fila([])
       fila([s.titulo], { merge: true, bold: true, fondo: 'FFEDEDED' })
       fila(enF(s.cols.map(c => c[0])), { bold: true })
