@@ -85,7 +85,7 @@
               unchecked-value="false"
               checked-value="true"
             >
-              Examen de laboratorio externo
+              Solo registrar resultado (sin cobro)
             </b-form-checkbox>
           </b-col>
         </b-row>
