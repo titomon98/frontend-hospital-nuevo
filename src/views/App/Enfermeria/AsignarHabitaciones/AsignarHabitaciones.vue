@@ -1231,7 +1231,7 @@ export default {
         .catch((error) => {
           this.alertVariant = 'danger'
           this.showAlertError()
-          this.alertErrorText = 'Ha ocurrido un error, por favor intente más tarde'
+          this.alertErrorText = (error.response && error.response.data && error.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde'
           console.error('Error!', error)
         })
     },
