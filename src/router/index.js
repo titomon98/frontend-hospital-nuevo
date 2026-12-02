@@ -395,7 +395,7 @@ router.beforeEach((to, from, next) => {
   }
 
   // Ya logueado intentando ir al login → dashboard
-  if (to.name === 'auth1.sign-in1' && user) {
+  if (['auth1.sign-in1', 'login.index'].includes(to.name) && user) {
     return next({ name: 'dashboard.home-1' })
   }
 
