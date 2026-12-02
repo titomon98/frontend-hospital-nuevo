@@ -202,6 +202,7 @@ export default {
       pdfName: '',
       previewURL: '',
       pdfMax: false,
+      cierre: null,
       selectedDate: null,
       medico: '',
       encabezado: {
@@ -372,15 +373,32 @@ export default {
         this.printSale(data, 1)
       })
     },
+    // Cierre de caja del día seleccionado (quién hizo el corte y quién lo validó).
+    async cierreDelDia () {
+      try {
+        const { data } = await axios.get(apiUrl + '/cierresCaja/list', { params: { area: 'laboratorio', fecha: this.selectedDate } })
+        return data[0] || null
+      } catch (e) {
+        console.error('Error cargando el cierre de caja:', e)
+        return null
+      }
+    },
+    // Escribe en el PDF quién hizo el corte y quién lo validó; devuelve la nueva altura.
+    lineasCierre (doc, cierre, x, altura) {
+      doc.setFontSize(10).setFont(undefined, 'bold')
+      doc.text('Corte realizado por: ' + (cierre ? cierre.created_by : 'Caja sin cerrar'), x, altura)
+      const validado = cierre ? cierre.validado_por + (cierre.corregido_por ? ' (corregido por ' + cierre.corregido_por + ')' : '') : 'Pendiente'
+      doc.text('Validado por: ' + validado, x, altura + 0.5)
+      return altura + 1
+    },
     async getReport () {
-      await axios.get(apiUrl + '/detalle/listCortesPerDate', {
-        params: {
-          fecha_corte: this.selectedDate
-        }
-      }).then((response) => {
-        this.detalle = response.data
-        this.printSale(response.data, 2)
-      })
+      const [response, cierre] = await Promise.all([
+        axios.get(apiUrl + '/detalle/listCortesPerDate', { params: { fecha_corte: this.selectedDate } }),
+        this.cierreDelDia()
+      ])
+      this.cierre = cierre
+      this.detalle = response.data
+      this.printSale(response.data, 2)
     },
     /* Guardar */
     onSave () {
@@ -567,6 +585,7 @@ export default {
         this.pdf.setFontSize(10).setFont(undefined, 'normal')
         this.pdf.text(this.currentUser.user, 10.75, altura)
         altura = altura + 0.5
+        if (type !== 1) altura = this.lineasCierre(this.pdf, this.cierre, 7, altura)
         // Tabla
         if (type === 1) {
           autoTable(this.pdf, {
