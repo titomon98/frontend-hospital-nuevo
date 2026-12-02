@@ -41,11 +41,14 @@
         >
       </template>
     </b-modal>
-    <b-modal id="modal-pdf" ref="modal-pdf" title="Generar PDF" size="xl">
+    <b-modal id="modal-pdf" ref="modal-pdf" title="Generar PDF" size="xl" :dialog-class="{ 'modal-pdf-max': pdfMax }">
       <div id="previewContainer">
-        <iframe :src="previewURL" width="100%" height="700px"></iframe>
+        <iframe :src="previewURL" width="100%" :height="pdfMax ? 'calc(100vh - 160px)' : '700px'"></iframe>
       </div>
       <template #modal-footer="{}">
+        <b-button variant="secondary" @click="pdfMax = !pdfMax">
+          <i :class="pdfMax ? 'ri-fullscreen-exit-line' : 'ri-fullscreen-line'"></i> {{ pdfMax ? 'Minimizar' : 'Maximizar' }}
+        </b-button>
         <b-button variant="primary" @click="descargarpdf()">Guardar</b-button>
         <b-button variant="danger" @click="closeModal('pdf')">Cancelar</b-button>
       </template>
@@ -347,6 +350,7 @@ export default {
       pdf: new JsPDF(),
       pdfName: '',
       previewURL: '',
+      pdfMax: false,
       selectedDate: null,
       encabezado: {
         id: 0,
@@ -1527,3 +1531,7 @@ export default {
   }
 }
 </script>
+<style>
+/* Vista previa del corte a pantalla completa (boton Maximizar). */
+.modal-pdf-max { max-width: 98vw; margin: 1vh auto; }
+</style>
