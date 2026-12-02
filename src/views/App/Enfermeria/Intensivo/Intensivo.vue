@@ -1112,7 +1112,6 @@
                     class="mb-2 button-spacing"
                     size="sm"
                     variant="success"
-                    v-if="hasPermission([10])"
                   >Evolución</b-button>
 
                   <b-button
@@ -1120,7 +1119,6 @@
                     class="mb-2 button-spacing"
                     size="sm"
                     variant="dark"
-                    v-if="hasPermission([10])"
                   >Órdenes médicas</b-button>
 
                   <b-button
@@ -1128,7 +1126,6 @@
                     class="mb-2 button-spacing"
                     size="sm"
                     variant="success"
-                    v-if="hasPermission([10])"
                   >Notas de enfermería</b-button>
 
                   <b-button
