@@ -34,10 +34,10 @@
               <div v-show="loading">Cargando...</div>
             </template>
             <template v-slot:option="option">
-              {{ 'Nombre: '+ option.nombre + ' Precio: '+ option.total}}
+              {{ 'Nombre: ' + option.nombre + (currentUser.user_type === 10 ? '' : ' Precio: ' + option.total) }}
             </template>
             <template slot="selected-option" slot-scope="option">
-              {{ 'Nombre: '+ option.nombre + ' Precio: '+ option.total}}
+              {{ 'Nombre: ' + option.nombre + (currentUser.user_type === 10 ? '' : ' Precio: ' + option.total) }}
             </template>
           </v-select>
          </b-form-group>
