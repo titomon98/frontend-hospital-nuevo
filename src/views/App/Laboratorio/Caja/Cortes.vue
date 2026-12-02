@@ -517,7 +517,8 @@ export default {
           const cobrado = pagos.length ? pagos.reduce((a, p) => a + (parseFloat(p.total) || 0), 0) : (parseFloat(item.total) || 0)
           return {
             paciente: `${item.expediente ? item.expediente.nombres : ''} ${item.expediente ? item.expediente.apellidos : ''}`.trim(),
-            medico: examen.comision || examen.referido || '',
+            medico: item.medico || examen.referido || '',
+            cobro: item.cobrado_por || 'Sin registro',
             factura: item.numero_factura || 'no hay numero de factura registrado',
             cobrado,
             total: 'Q' + cobrado.toFixed(2),
@@ -550,6 +551,10 @@ export default {
           this.pdf.text('Total pagado: ' + data.total_pagado, 7, altura)
           altura = altura + 0.5
           this.pdf.text('Pendiente de pago: ' + data.pendiente_de_pago, 7, altura)
+          altura = altura + 0.5
+          this.pdf.text('Médico: ' + (data.medico || 'Sin registro'), 7, altura)
+          altura = altura + 0.5
+          this.pdf.text('Cobró: ' + (data.cobrado_por || 'Sin registro'), 7, altura)
         } else {
           this.pdf.text('Corte del día ' + this.selectedDate, 7, altura)
           this.pdfName = 'Corte del día ' + this.selectedDate + '.pdf'
@@ -580,6 +585,7 @@ export default {
             columns: [
               { header: 'Nombre del paciente', dataKey: 'paciente' },
               { header: 'Médico tratante', dataKey: 'medico' },
+              { header: 'Cobró', dataKey: 'cobro' },
               { header: 'Factura', dataKey: 'factura' },
               { header: 'Total de la factura', dataKey: 'total' },
               { header: 'Fecha', dataKey: 'fecha' }
