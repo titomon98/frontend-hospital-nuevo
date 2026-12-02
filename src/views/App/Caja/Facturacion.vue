@@ -11,6 +11,7 @@
       <template v-else>
         <h6>{{ factura ? 'Verificar factura' : 'Generar factura' }}</h6>
         <b-table small hover :items="cuenta ? [cuenta] : []" :fields="fieldsAccounts"></b-table>
+        <p v-if="cuenta" class="mb-1"><strong>Médico:</strong> {{ medicoCuenta || 'Sin registro' }}</p>
         <template v-if="laboratorio && cuenta">
           <p class="mb-1"><strong>Cobró:</strong> {{ cuenta.cobrado_por || 'Sin registro' }}</p>
           <p class="mb-1"><strong>Fecha y hora de cobro:</strong> {{ fechaHoraGT(cuenta.fecha_cobro) }}</p>
@@ -183,6 +184,11 @@ export default {
       const e = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
       const base = this.factura ? 'Factura' : 'Guardar Factura'
       return this.pacienteActual ? `${base} - <strong>${e(this.pacienteActual)}</strong>` : base
+    },
+    // Laboratorio: el del examen; hospital: el médico tratante del expediente.
+    medicoCuenta () {
+      const c = this.cuenta || {}
+      return this.laboratorio ? c.medico : ((c.expediente || {}).medico || {}).nombre
     },
     campoCuenta () {
       return this.laboratorio ? 'id_cuenta_laboratorio' : 'id_cuenta_hospital'
