@@ -1365,7 +1365,7 @@
                     class="mb-2 button-spacing"
                     size="sm"
                     variant="dark"
-                    :disabled="!hasPermission([10])"
+                    v-if="hasPermission([10])"
                   >Evolución</b-button>
 
                   <b-button
@@ -1373,7 +1373,7 @@
                     class="mb-2 button-spacing"
                     size="sm"
                     variant="success"
-                    :disabled="!hasPermission([10])"
+                    v-if="hasPermission([10])"
                   >Órdenes médicas</b-button>
 
                   <b-button
@@ -1381,11 +1381,12 @@
                     class="mb-2 button-spacing"
                     size="sm"
                     variant="dark"
-                    :disabled="!hasPermission([10])"
+                    v-if="hasPermission([10])"
                   >Notas de enfermería</b-button>
 
                   <b-button
                       v-b-tooltip.top="['PENDIENTE', ' ', null].includes(props.rowData.cuentas[0].motivo) ? 'Agregar nota de ingreso' : 'Modificar nota de ingreso'"
+                      v-if="hasPermission([10])"
                       @click="setData(props.rowData); $bvModal.show('modal-4-nota')"
                       class="mb-2 mt-2 button-spacing"
                       size="sm"
@@ -1396,6 +1397,7 @@
                   </b-button>
                   <b-button
                       v-b-tooltip.top="['PENDIENTE', ' ', null].includes(props.rowData.cuentas[0].motivo_egreso) ? 'Agregar nota de egreso' : 'Modificar nota de egreso'"
+                      v-if="hasPermission([10])"
                       @click="setData(props.rowData); $bvModal.show('modal-5-nota')"
                       class="mb-2 mt-2 button-spacing"
                       size="sm"
