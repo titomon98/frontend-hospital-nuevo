@@ -3,7 +3,7 @@
     <b-alert :variant="alertVariant" :show="alertCountDown" dismissible fade @dismissed="alertCountDown = 0" class="bg-white">
       <div class="iq-alert-text">{{ alertText }}</div>
     </b-alert>
-    <b-modal id="modal-2-account" ref="modal-2-account" :title="pacienteActual ? `${factura ? 'Factura' : 'Guardar Factura'} - ${pacienteActual}` : 'Guardar Factura'" size="xl" @hidden="limpiar">
+    <b-modal id="modal-2-account" ref="modal-2-account" :title-html="tituloModal" size="xl" @hidden="limpiar">
       <b-alert :show="!!error" dismissible @dismissed="error = ''" class="text-white bg-danger">
         <div class="iq-alert-text">{{ error }}</div>
       </b-alert>
@@ -164,6 +164,12 @@ export default {
   },
   computed: {
     ...mapGetters(['currentUser']),
+    // Nombre del paciente en negrita (escapado: se usa con title-html).
+    tituloModal () {
+      const e = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+      const base = this.factura ? 'Factura' : 'Guardar Factura'
+      return this.pacienteActual ? `${base} - <strong>${e(this.pacienteActual)}</strong>` : base
+    },
     campoCuenta () {
       return this.laboratorio ? 'id_cuenta_laboratorio' : 'id_cuenta_hospital'
     },

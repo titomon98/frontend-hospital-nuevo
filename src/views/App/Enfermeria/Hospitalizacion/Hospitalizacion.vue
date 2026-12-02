@@ -10,7 +10,7 @@
     >
       <div class="iq-alert-text">{{ alertText }}</div>
     </b-alert>
-    <b-modal id="modal-traslado" ref="modal-traslado" :title="tpModal('Trasladar paciente')">
+    <b-modal id="modal-traslado" ref="modal-traslado" :title-html="tpModal('Trasladar paciente')">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -55,7 +55,7 @@
         >
       </template>
     </b-modal>
-    <b-modal size="lg" id="modal-add-receta" ref="modal-add-receta" :title="tpModal('Contenido de receta')" @hidden="avisoModal = ''">
+    <b-modal size="lg" id="modal-add-receta" ref="modal-add-receta" :title-html="tpModal('Contenido de receta')" @hidden="avisoModal = ''">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -100,7 +100,7 @@
         >
       </template>
     </b-modal>
-    <b-modal size="lg" id="modal-add-evolucion" ref="modal-add-evolucion" :title="tpModal('Evolución de paciente')" @hidden="avisoModal = ''">
+    <b-modal size="lg" id="modal-add-evolucion" ref="modal-add-evolucion" :title-html="tpModal('Evolución de paciente')" @hidden="avisoModal = ''">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -145,7 +145,7 @@
         >
       </template>
     </b-modal>
-    <b-modal size="lg" id="modal-add-orden" ref="modal-add-orden" :title="tpModal('Orden médica')" @hidden="avisoModal = ''">
+    <b-modal size="lg" id="modal-add-orden" ref="modal-add-orden" :title-html="tpModal('Orden médica')" @hidden="avisoModal = ''">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -190,7 +190,7 @@
         >
       </template>
     </b-modal>
-    <b-modal size="lg" id="modal-add-notas-enfermeria" ref="modal-add-notas-enfermeria" :title="tpModal('Notas de enfermería')" @hidden="avisoModal = ''">
+    <b-modal size="lg" id="modal-add-notas-enfermeria" ref="modal-add-notas-enfermeria" :title-html="tpModal('Notas de enfermería')" @hidden="avisoModal = ''">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -235,7 +235,7 @@
         >
       </template>
     </b-modal>
-    <b-modal size="lg" id="modal-add-servicio" ref="modal-add-servicio" :title="tpModal('Añadir consumo de servicio')" @hidden="avisoModal = ''">
+    <b-modal size="lg" id="modal-add-servicio" ref="modal-add-servicio" :title-html="tpModal('Añadir consumo de servicio')" @hidden="avisoModal = ''">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -334,7 +334,7 @@
       </template>
     </b-modal>
     <!-- Queda abierto al guardar; con datos escritos solo se cierra con Cancelar o la X. -->
-    <b-modal id="modal-add-honorarios" size="lg" ref="modal-add-honorarios" :title="tpModal('Agregar honorarios a medico')"
+    <b-modal id="modal-add-honorarios" size="lg" ref="modal-add-honorarios" :title-html="tpModal('Agregar honorarios a medico')"
       :no-close-on-backdrop="honorarioConDatos" :no-close-on-esc="honorarioConDatos" @hidden="limpiarHonorario">
       <b-alert
         :show="alertCountDownError"
@@ -429,7 +429,7 @@
           <b-button variant="danger" @click="closeModal('add-honorarios')">Cerrar</b-button>
         </template>
     </b-modal>
-    <b-modal id="modal-4-nota" ref="modal-4-nota" :title="tpModal('Agregar nota de ingreso')" size="lg">
+    <b-modal id="modal-4-nota" ref="modal-4-nota" :title-html="tpModal('Agregar nota de ingreso')" size="lg">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -465,7 +465,7 @@
         >
       </template>
     </b-modal>
-    <b-modal id="modal-5-nota" ref="modal-5-nota" :title="tpModal('Agregar nota de egreso')" size="lg">
+    <b-modal id="modal-5-nota" ref="modal-5-nota" :title-html="tpModal('Agregar nota de egreso')" size="lg">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -503,7 +503,7 @@
     </b-modal>
 
     <!-- SOLO GERENCIA: eliminar el reingreso/hospitalización actual (casos de error) -->
-    <b-modal id="modal-eliminar-reingreso" ref="modal-eliminar-reingreso" :title="tpModal('Eliminar reingreso')">
+    <b-modal id="modal-eliminar-reingreso" ref="modal-eliminar-reingreso" :title-html="tpModal('Eliminar reingreso')">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -530,7 +530,7 @@
         <b-button variant="secondary" @click="$bvModal.hide('modal-eliminar-reingreso')">Cancelar</b-button>
       </template>
     </b-modal>
-    <b-modal size="lg" id="modal-ver-resultados" ref="modal-ver-resultados" :title="tpModal('Ver Resultados')">
+    <b-modal size="lg" id="modal-ver-resultados" ref="modal-ver-resultados" :title-html="tpModal('Ver Resultados')">
       <template v-if="resultados">
         <b-table small striped hover :items="resultados" :fields="campos">
           <template #cell(fecha_hora)="data">
@@ -542,7 +542,7 @@
         <p class="text-center">No hay resultados para mostrar</p>
       </template>
     </b-modal>
-    <b-modal id="modal-1-movimiento" size="xl" ref="modal-1-movimiento" :title="tpModal('Agregar Consumo')" @shown="openModal2" @hidden="limpiarConsumosTemporales">
+    <b-modal id="modal-1-movimiento" size="xl" ref="modal-1-movimiento" :title-html="tpModal('Agregar Consumo')" @shown="openModal2" @hidden="limpiarConsumosTemporales">
       <!-- Alerta -->
       <b-alert
         :show="alertCountDownError"
@@ -737,7 +737,7 @@
         <b-button variant="danger" @click="closeModal('save')">Cerrar</b-button>
       </template>
     </b-modal>
-    <b-modal id="modal-1-movimiento2" size="xl" ref="modal-1-movimiento2" :title="tpModal('Agregar Consumo')" @shown="openModal2" @hidden="limpiarConsumosTemporales">
+    <b-modal id="modal-1-movimiento2" size="xl" ref="modal-1-movimiento2" :title-html="tpModal('Agregar Consumo')" @shown="openModal2" @hidden="limpiarConsumosTemporales">
       <!-- Alerta -->
       <b-alert
         :show="alertCountDownError"
@@ -916,7 +916,7 @@
         <b-button variant="danger" @click="closeModal('save2')">Cerrar</b-button>
       </template>
     </b-modal>
-    <b-modal id="reporteModal" :title="tpModal('Reporte de Cuenta Parcial')" size="lg">
+    <b-modal id="reporteModal" :title-html="tpModal('Reporte de Cuenta Parcial')" size="lg">
       <div class="modal-body">
         <p>El detalle de todo lo consumido, cargo por cargo y con fecha y hora, se descarga en el Excel.</p>
         <p><strong><u>Total deuda preliminar:</u> Q{{ reporte.TotalDeuda }}</strong></p>
@@ -930,7 +930,7 @@
       </template>
     </b-modal>
     <HistorialCuentaModal ref="historialCuenta" />
-    <b-modal id="modal_agregar" size="xl" ref="modal_agregar" :title="tpModal('Ingresar nuevo examen')" @hidden="limpiarExamenModal">
+    <b-modal id="modal_agregar" size="xl" ref="modal_agregar" :title-html="tpModal('Ingresar nuevo examen')" @hidden="limpiarExamenModal">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -3032,8 +3032,10 @@ export default {
     sinColumnasPrecio (campos) {
       return this.puedeVerPrecios ? campos : campos.filter(c => !['precio_venta', 'total'].includes(c.name))
     },
+    // Título del modal con el nombre del paciente en negrita (texto escapado: se usa con title-html).
     tpModal (base) {
-      return this.pacienteActual ? `${base} - ${this.pacienteActual}` : base
+      const e = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+      return this.pacienteActual ? `${e(base)} - <strong>${e(this.pacienteActual)}</strong>` : e(base)
     },
     nombreDe (o) {
       return `${(o && o.nombres) || ''} ${(o && o.apellidos) || ''}`.trim()
