@@ -11,10 +11,15 @@
       <template v-else>
         <h6>{{ factura ? 'Verificar factura' : 'Generar factura' }}</h6>
         <b-table small hover :items="cuenta ? [cuenta] : []" :fields="fieldsAccounts"></b-table>
-        <p v-if="laboratorio && cuenta" class="small">
-          <strong>Exámenes ({{ cuenta.cantidad_examenes || 0 }}):</strong> {{ (cuenta.examenes || []).join(', ') || '—' }}<br>
-          <strong>Cobró:</strong> {{ cuenta.cobrado_por || 'Sin registro' }}
-        </p>
+        <template v-if="laboratorio && cuenta">
+          <p class="mb-1"><strong>Cobró:</strong> {{ cuenta.cobrado_por || 'Sin registro' }}</p>
+          <h6 class="mt-2">Exámenes de la factura ({{ cuenta.cantidad_examenes || 0 }})</h6>
+          <b-table small bordered :items="cuenta.examenes_detalle || []" :fields="fieldsExamenes" show-empty empty-text="Sin exámenes">
+            <template #cell(nombre)="row">
+              {{ row.item.nombre }} <b-badge v-if="row.item.externo" variant="info">Externo</b-badge>
+            </template>
+          </b-table>
+        </template>
         <b-row>
           <b-col md="6">
             <b-form-group label="Nombre de factura">
@@ -159,6 +164,10 @@ export default {
         ...(this.laboratorio ? [] : [{ key: 'motivo', label: 'Motivo' }]),
         { key: 'total_pagado', label: 'Total pagado' },
         { key: 'total', label: 'Total' }
+      ],
+      fieldsExamenes: [
+        { key: 'nombre', label: 'Examen' },
+        { key: 'total', label: 'Precio', formatter: v => 'Q' + (parseFloat(v) || 0).toFixed(2) }
       ]
     }
   },
