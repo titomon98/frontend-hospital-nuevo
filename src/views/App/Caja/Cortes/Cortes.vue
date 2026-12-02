@@ -209,6 +209,7 @@
               </div>
             </template>
           <template v-slot:body>
+            <cierre-caja area="hospital" :fecha="selectedDate" />
             <p v-if="!tablaVisible" class="text-muted mt-2">
               Seleccione una fecha y presione "Ver pacientes egresados" para ver los pacientes con esa fecha de egreso.
             </p>
@@ -288,6 +289,7 @@ import JsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { totalOxigeno } from '../../../../Utils/oxigeno'
 import { mapGetters } from 'vuex'
+import CierreCaja from '../../../../components/CierreCaja'
 import moment from 'moment'
 import logo from '../../../../../src/assets/images/logo.png'
 import { numeroALetras } from '../../../../Utils/numeroALetras'
@@ -297,7 +299,8 @@ export default {
   components: {
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
-    'datatable-heading': DatatableHeading
+    'datatable-heading': DatatableHeading,
+    'cierre-caja': CierreCaja
   },
   setup () {
     return { $v: useVuelidate() }

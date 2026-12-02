@@ -13,6 +13,7 @@
         <b-table small hover :items="cuenta ? [cuenta] : []" :fields="fieldsAccounts"></b-table>
         <template v-if="laboratorio && cuenta">
           <p class="mb-1"><strong>Cobró:</strong> {{ cuenta.cobrado_por || 'Sin registro' }}</p>
+          <p class="mb-1"><strong>Fecha y hora de cobro:</strong> {{ fechaHoraGT(cuenta.fecha_cobro) }}</p>
           <h6 class="mt-2">Exámenes de la factura ({{ cuenta.cantidad_examenes || 0 }})</h6>
           <b-table small bordered :items="cuenta.examenes_detalle || []" :fields="fieldsExamenes" show-empty empty-text="Sin exámenes">
             <template #cell(nombre)="row">
@@ -110,6 +111,9 @@ import axios from 'axios'
 import { apiUrl } from '../../../config/constant'
 import { mapGetters } from 'vuex'
 
+// Fecha UTC -> 'dd/mm/aaaa hh:mm a. m.' en hora de Guatemala (GMT-6).
+const fechaHoraGT = (v) => v ? new Date(v).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true }) : 'Sin registro'
+
 const MAX_ARCHIVO = 5 * 1024 * 1024
 const formVacio = () => ({ nombre: '', nit: '', numero: '', referencia: '' })
 
@@ -155,7 +159,8 @@ export default {
         // Laboratorio: exámenes de la cuenta y quién la cobró (historial por factura).
         ...(this.laboratorio ? [
           { name: '__slot:examenes', title: 'Exámenes', dataClass: 'list-item-heading' },
-          { name: 'cobrado_por', title: 'Cobró', dataClass: 'list-item-heading' }
+          { name: 'cobrado_por', title: 'Cobró', dataClass: 'list-item-heading' },
+          { name: 'fecha_cobro', title: 'Fecha de cobro', dataClass: 'list-item-heading', callback: fechaHoraGT }
         ] : []),
         { name: '__slot:factura', title: 'Factura', dataClass: 'list-item-heading' }
       ],
@@ -213,6 +218,7 @@ export default {
     this.getFacts()
   },
   methods: {
+    fechaHoraGT,
     facturaDe (idCuenta) {
       return this.factsList.find(f => f[this.campoCuenta] === idCuenta && f.estado === 1)
     },

@@ -85,6 +85,7 @@
             <template v-slot:headerAction>
           </template>
           <template v-slot:body>
+            <cierre-caja area="laboratorio" :fecha="selectedDate" />
             <p v-if="!tablaVisible" class="text-muted mt-2">
               Seleccione una fecha y presione "Ver exámenes pagados" para ver los exámenes pagados ese día.
             </p>
@@ -159,6 +160,7 @@ import { apiUrl } from '../../../../config/constant'
 import JsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import { mapGetters } from 'vuex'
+import CierreCaja from '../../../../components/CierreCaja'
 import moment from 'moment'
 import logoLab from '../../../../../src/assets/images/logoLab.jpg'
 
@@ -167,7 +169,8 @@ export default {
   components: {
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
-    'datatable-heading': DatatableHeading
+    'datatable-heading': DatatableHeading,
+    'cierre-caja': CierreCaja
   },
   setup () {
     return { $v: useVuelidate() }
