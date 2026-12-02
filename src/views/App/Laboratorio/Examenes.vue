@@ -85,7 +85,7 @@
               unchecked-value="false"
               checked-value="true"
             >
-              Solo registrar resultado (sin cobro)
+              Examen externo (se cobra, no lleva resultados)
             </b-form-checkbox>
           </b-col>
         </b-row>
