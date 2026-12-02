@@ -220,7 +220,9 @@
                 <p>Cargando...</p>
               </div>
               <Multiselect
-                v-model="selectedExamenes"
+                :value="selectedExamenes"
+                @input="agregarExamenesSeleccionados"
+                :block-keys="['Delete']"
                 :options="examenes_almacenadosBuscar"
                 :multiple="true"
                 :close-on-select="false"
@@ -1186,6 +1188,12 @@ export default {
         this.tipo_examenes = response.data
         loading(false)
       })
+    },
+    // Solo agrega: los exámenes se quitan únicamente con el bote de basura
+    // (Backspace o clic en el seleccionado no los borran).
+    agregarExamenesSeleccionados (lista) {
+      const nuevos = (lista || []).filter(e => !this.selectedExamenes.some(s => s.id === e.id))
+      if (nuevos.length) this.selectedExamenes = [...this.selectedExamenes, ...nuevos]
     },
     onSearch_id_examenes_almacenados (search, loading) {
       this.isLoading = true

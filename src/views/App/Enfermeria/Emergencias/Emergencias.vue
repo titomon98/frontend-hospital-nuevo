@@ -1049,7 +1049,8 @@
             <b-form-group label="Tipo de Examen:">
               <!-- v-select (como el de médico): el desplegable flota y no se encima con la tabla. -->
               <v-select
-                v-model="selectedExamenes"
+                :value="selectedExamenes"
+                @input="agregarExamenesSeleccionados"
                 :options="examenes_almacenadosCache"
                 :clearable="false"
                 :filterable="false"
@@ -1061,8 +1062,9 @@
                 <template v-slot:option="option">
                   {{ option.tipo_examen }} - {{ option.nombre }}<span v-if="puedeVerPreciosExamenes"> - Q{{ option.precio_normal }}</span>
                 </template>
-                <template slot="selected-option" slot-scope="option">
-                  {{ option.nombre }}
+                <!-- Sin la x: se quitan solo con el bote de basura de la tabla. -->
+                <template #selected-option-container="{ option }">
+                  <span class="vs__selected">{{ option.nombre }}</span>
                 </template>
               </v-select>
               <!-- Exámenes seleccionados, en tabla (como los consumos) para que se vea claro qué se eligió -->
@@ -3281,6 +3283,12 @@ export default {
       const filas = (this.$refs.vuetable && this.$refs.vuetable.tableData) || []
       const p = filas.find(r => r.id === id)
       if (p) this.pacienteActual = this.nombreDe(p)
+    },
+    // Solo agrega: los exámenes se quitan únicamente con el bote de basura
+    // (Backspace o clic en el seleccionado no los borran).
+    agregarExamenesSeleccionados (lista) {
+      const nuevos = (lista || []).filter(e => !this.selectedExamenes.some(s => s.id === e.id))
+      if (nuevos.length) this.selectedExamenes = [...this.selectedExamenes, ...nuevos]
     },
     quitarExamenSeleccionado (id) {
       this.selectedExamenes = this.selectedExamenes.filter(e => e.id !== id)
