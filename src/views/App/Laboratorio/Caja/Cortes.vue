@@ -524,7 +524,6 @@ export default {
           }
         })
       if (this.arrayDetalles.length > 0) {
-        this.$refs['modal-pdf'].show()
         var altura = 1
         var ahora = new Date()
         this.encabezado.id = type === 1 ? data.id : null
@@ -620,11 +619,16 @@ export default {
         // Convert PDF to data URL
         var pdfURL = URL.createObjectURL(pdfData)
         this.previewURL = pdfURL
+        this.mostrarPdf()
       } else {
         this.alertVariant = 'danger'
         this.showAlert()
         this.alertText = 'No se encontraron datos.'
       }
+    },
+    // Abre el PDF en una pestaña nueva; si el navegador bloquea la ventana, usa el modal.
+    mostrarPdf () {
+      if (!window.open(this.previewURL, '_blank')) this.$refs['modal-pdf'].show()
     },
     descargarpdf () {
       this.pdf.save(this.pdfName)
