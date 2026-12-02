@@ -17,7 +17,7 @@ export default {
   computed: {
     // Roles autorizados a revisar consumos.
     puedeRevisarConsumos () {
-      return [1, 3, 9, 11].includes(this.currentUser && this.currentUser.user_type)
+      return [1, 3, 9].includes(this.currentUser && this.currentUser.user_type)
     },
     textoRevisionConsumos () {
       if (this.revisionConsumos.estado === 1) return 'completada'
