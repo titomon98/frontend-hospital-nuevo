@@ -247,10 +247,15 @@ export default {
         const { data } = await axios.get(apiUrl + '/facturas/get', { params: { [this.campoCuenta]: row.id } })
         this.factura = data || null
         const f = this.factura
-        // Factura nueva: nombre y NIT de factura del ingreso (expediente).
-        this.form = f
-          ? { nombre: f.nombre || '', nit: f.nit || '', numero: f.numero || '', referencia: f.referencia_factura || '' }
-          : { ...formVacio(), nombre: (exp.nombre_factura || '').toUpperCase(), nit: (exp.nit_factura || '').toUpperCase() }
+        // Nombre y NIT: los de la factura; si no hay (o quedaron vacíos), los ya ingresados
+        // en los exámenes (laboratorio) o en el ingreso (expediente). Si no hay, se piden.
+        const dato = (factura, ...otros) => String([factura, ...otros].find(v => v && String(v).trim()) || '').trim().toUpperCase()
+        this.form = {
+          nombre: dato(f && f.nombre, row.nombre_factura, exp.nombre_factura),
+          nit: dato(f && f.nit, row.nit_factura, exp.nit_factura),
+          numero: (f && f.numero) || '',
+          referencia: (f && f.referencia_factura) || ''
+        }
       } catch (e) {
         this.error = this.mensajeError(e)
       } finally {
