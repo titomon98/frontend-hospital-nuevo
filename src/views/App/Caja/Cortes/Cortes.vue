@@ -800,7 +800,8 @@ export default {
     lineasCierre (doc, cierre, x, altura) {
       doc.setFontSize(10).setFont(undefined, 'bold')
       doc.text('Corte realizado por: ' + (cierre ? cierre.created_by : 'Caja sin cerrar'), x, altura)
-      const validado = cierre ? cierre.validado_por + (cierre.corregido_por ? ' (corregido por ' + cierre.corregido_por + ')' : '') : 'Pendiente'
+      const validado = !cierre ? 'Pendiente' : !cierre.validado_por ? 'Pendiente de validación'
+        : cierre.validado_por + (cierre.corregido_por ? ' (corregido por ' + cierre.corregido_por + ')' : '')
       doc.text('Validado por: ' + validado, x, altura + 0.5)
       return altura + 1
     },

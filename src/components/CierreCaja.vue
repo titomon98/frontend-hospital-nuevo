@@ -1,15 +1,21 @@
 <template>
   <div class="mt-3">
-    <!-- Cierre de caja (3:00 PM): lo hace caja/administración/gerencia y lo valida
-         Gerencia o Administración con su usuario y contraseña. -->
+    <!-- Cierre de caja (3:00 PM) en dos pasos, cada quien desde su computadora:
+         1) Caja (o administración/gerencia) cierra; 2) Gerencia o Administración valida con su contraseña. -->
     <div class="d-flex align-items-center flex-wrap">
       <h5 class="mb-2 mr-3">Cierres de caja</h5>
-      <b-button v-if="puedeCerrar && !cierreDelDia" size="sm" variant="success" class="mb-2" @click="abrir(false)">
+      <b-button v-if="puedeCerrar && !cierreDelDia" size="sm" variant="success" class="mb-2" :disabled="guardando" @click="cerrar()">
         <i class="ri-lock-line"></i> Cerrar caja del {{ fechaTexto(fecha) }}
       </b-button>
       <template v-if="cierreDelDia">
-        <b-badge variant="secondary" class="mb-2 mr-2 p-2">Caja del {{ fechaTexto(fecha) }} cerrada por {{ cierreDelDia.created_by }}</b-badge>
-        <b-button v-if="puedeCorregir" size="sm" variant="warning" class="mb-2" @click="abrir(true)">
+        <b-badge :variant="cierreDelDia.validado_por ? 'success' : 'warning'" class="mb-2 mr-2 p-2">
+          Caja del {{ fechaTexto(fecha) }} cerrada por {{ cierreDelDia.created_by }} —
+          {{ cierreDelDia.validado_por ? 'validada por ' + cierreDelDia.validado_por : 'pendiente de validación' }}
+        </b-badge>
+        <b-button v-if="puedeValidar && !cierreDelDia.validado_por" size="sm" variant="primary" class="mb-2 mr-2" @click="abrir(cierreDelDia, false)">
+          <i class="ri-check-line"></i> Validar cierre
+        </b-button>
+        <b-button v-if="puedeValidar" size="sm" variant="warning" class="mb-2" @click="abrir(cierreDelDia, true)">
           <i class="ri-edit-line"></i> Corregir cierre
         </b-button>
       </template>
@@ -18,25 +24,32 @@
     <b-table small striped responsive :items="cierres" :fields="campos" show-empty empty-text="Sin cierres registrados">
       <template #cell(fecha)="d">{{ fechaTexto(d.value) }}</template>
       <template #cell(createdAt)="d">{{ horaGT(d.value) }}</template>
+      <template #cell(validado_por)="d">
+        <span v-if="d.value">{{ d.value }} ({{ horaGT(d.item.fecha_validacion) }})</span>
+        <template v-else>
+          <b-badge variant="warning">Pendiente</b-badge>
+          <b-button v-if="puedeValidar" size="sm" variant="primary" class="ml-1 py-0" @click="abrir(d.item, false)">Validar</b-button>
+        </template>
+      </template>
       <template #cell(corregido_por)="d">
-        <span v-if="d.value">{{ d.value }} ({{ horaGT(d.item.updatedAt) }}, antes {{ q(d.item.total_anterior) }})</span>
+        <span v-if="d.value">{{ d.value }} (antes {{ q(d.item.total_anterior) }})</span>
       </template>
     </b-table>
 
-    <b-modal ref="modal-cierre" :title="corregir ? 'Corregir cierre de caja' : 'Cerrar caja'" @hidden="limpiar()">
+    <b-modal ref="modal-cierre" :title="corregir ? 'Corregir cierre de caja' : 'Validar cierre de caja'" @hidden="limpiar()">
       <b-alert :show="!!error" variant="danger">{{ error }}</b-alert>
-      <p>Corte del <strong>{{ fechaTexto(fecha) }}</strong> ({{ area }}). Debe validarlo Gerencia o Administración.</p>
-      <p v-if="corregir" class="text-muted">Se recalcularán los montos del corte y se guardará el total anterior.</p>
-      <b-form @submit.prevent="cerrar()">
-        <b-form-group label="Usuario de Gerencia/Administración:">
-          <b-form-input v-model.trim="usuario" autocomplete="off"></b-form-input>
-        </b-form-group>
-        <b-form-group label="Contraseña:">
-          <b-form-input v-model="password" type="password" autocomplete="new-password"></b-form-input>
+      <template v-if="seleccionado">
+        <p class="mb-1">Corte del <strong>{{ fechaTexto(seleccionado.fecha) }}</strong> ({{ area }}), cerrado por <strong>{{ seleccionado.created_by }}</strong> el {{ horaGT(seleccionado.createdAt) }}.</p>
+        <p class="mb-2">Total: <strong>{{ q(seleccionado.total) }}</strong> ({{ seleccionado.cantidad_cuentas }} cuentas)</p>
+        <p v-if="corregir" class="text-muted">Se recalcularán los montos del corte y se guardará el total anterior.</p>
+      </template>
+      <b-form @submit.prevent="validar()">
+        <b-form-group :label="'Contraseña de ' + (currentUser && currentUser.user) + ':'">
+          <b-form-input v-model="password" type="password" autocomplete="current-password"></b-form-input>
         </b-form-group>
       </b-form>
       <template #modal-footer>
-        <b-button variant="primary" :disabled="guardando || !usuario || !password" @click="cerrar()">{{ corregir ? 'Validar y corregir' : 'Validar y cerrar' }}</b-button>
+        <b-button variant="primary" :disabled="guardando || !password" @click="validar()">{{ corregir ? 'Corregir' : 'Validar' }}</b-button>
         <b-button variant="danger" @click="$refs['modal-cierre'].hide()">Cancelar</b-button>
       </template>
     </b-modal>
@@ -62,8 +75,8 @@ export default {
   data () {
     return {
       cierres: [],
-      usuario: '',
       password: '',
+      seleccionado: null,
       error: '',
       guardando: false,
       corregir: false,
@@ -84,8 +97,8 @@ export default {
     ...mapGetters(['currentUser']),
     tipoUsuario () { return this.currentUser && this.currentUser.user_type },
     puedeCerrar () { return !!this.fecha && HACEN[this.area].includes(this.tipoUsuario) },
-    puedeCorregir () { return !!this.fecha && VALIDAN[this.area].includes(this.tipoUsuario) },
-    // Ya cerrado: solo se permite corregir (Gerencia/Administración).
+    puedeValidar () { return VALIDAN[this.area].includes(this.tipoUsuario) },
+    // Ya cerrado: no se cierra de nuevo; Gerencia/Administración lo valida o corrige.
     cierreDelDia () { return this.cierres.find(c => c.fecha === this.fecha) || null }
   },
   mounted () {
@@ -103,33 +116,51 @@ export default {
         console.error('Error cargando cierres de caja:', e)
       }
     },
-    abrir (corregir) {
+    abrir (cierre, corregir) {
       this.limpiar()
+      this.seleccionado = cierre
       this.corregir = corregir
       this.$refs['modal-cierre'].show()
     },
     limpiar () {
-      this.usuario = ''
       this.password = ''
       this.error = ''
     },
+    mensaje (e) {
+      return (e.response && e.response.data && e.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde'
+    },
+    toast (texto, variante) {
+      this.$bvToast.toast(texto, { title: 'Cierre de caja', variant: variante, solid: true })
+    },
+    // Paso 1: cierra la caja del día; queda pendiente de validación.
     async cerrar () {
-      if (this.guardando || !this.usuario || !this.password) return
+      const ok = await this.$bvModal.msgBoxConfirm(`¿Cerrar la caja del ${this.fechaTexto(this.fecha)}? Después la debe validar Gerencia o Administración.`, {
+        title: 'Cerrar caja', okTitle: 'Sí, cerrar', cancelTitle: 'No', centered: true
+      })
+      if (!ok) return
+      this.guardando = true
+      try {
+        const r = await axios.post(apiUrl + '/cierresCaja/cerrar', { area: this.area, fecha: this.fecha })
+        this.toast(`Caja cerrada. Total: ${q(r.data.total)}. Pendiente de validación.`, 'success')
+        this.cargar()
+      } catch (e) {
+        this.toast(this.mensaje(e), 'danger')
+      } finally {
+        this.guardando = false
+      }
+    },
+    // Paso 2: Gerencia/Administración valida (o corrige) con su propia contraseña.
+    async validar () {
+      if (this.guardando || !this.password) return
       this.guardando = true
       this.error = ''
       try {
-        const r = await axios.post(apiUrl + '/cierresCaja/cerrar', {
-          area: this.area,
-          fecha: this.fecha,
-          usuario_valida: this.usuario,
-          password_valida: this.password,
-          corregir: this.corregir
-        })
+        const r = await axios.post(apiUrl + '/cierresCaja/validar', { id: this.seleccionado.id, password: this.password, corregir: this.corregir })
         this.$refs['modal-cierre'].hide()
-        this.$bvToast.toast(`${this.corregir ? 'Cierre corregido' : 'Caja cerrada'}. Total: ${q(r.data.total)}`, { title: 'Cierre de caja', variant: 'success', solid: true })
+        this.toast(`${this.corregir ? 'Cierre corregido' : 'Cierre validado'}. Total: ${q(r.data.total)}`, 'success')
         this.cargar()
       } catch (e) {
-        this.error = (e.response && e.response.data && e.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde'
+        this.error = this.mensaje(e)
       } finally {
         this.guardando = false
       }
