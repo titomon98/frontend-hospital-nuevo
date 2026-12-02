@@ -11,6 +11,10 @@
       <template v-else>
         <h6>{{ factura ? 'Verificar factura' : 'Generar factura' }}</h6>
         <b-table small hover :items="cuenta ? [cuenta] : []" :fields="fieldsAccounts"></b-table>
+        <p v-if="laboratorio && cuenta" class="small">
+          <strong>Exámenes ({{ cuenta.cantidad_examenes || 0 }}):</strong> {{ (cuenta.examenes || []).join(', ') || '—' }}<br>
+          <strong>Cobró:</strong> {{ cuenta.cobrado_por || 'Sin registro' }}
+        </p>
         <b-row>
           <b-col md="6">
             <b-form-group label="Nombre de factura">
@@ -55,7 +59,7 @@
             <h4 class="card-title mt-3">Mostrar facturas</h4>
             <div class="iq-search-bar mt-2">
               <b-form action="#" class="searchbox" @submit.prevent>
-                <b-input id="search" placeholder="Buscar por nombre o número de cuenta..." debounce="400" @update="searchChange" />
+                <b-input id="search" :placeholder="laboratorio ? 'Buscar por nombre, número de cuenta o número de factura...' : 'Buscar por nombre o número de cuenta...'" debounce="400" @update="searchChange" />
                 <a class="search-link" href="#"><i class="ri-search-line"></i></a>
               </b-form>
             </div>
@@ -75,6 +79,10 @@
             >
               <template slot="actions" slot-scope="props">
                 <b-button class="mb-2" size="sm" variant="dark" @click="abrir(props.rowData)">Mostrar factura</b-button>
+              </template>
+              <template slot="examenes" slot-scope="props">
+                <strong>{{ props.rowData.cantidad_examenes || 0 }}</strong>
+                <div class="small text-muted">{{ (props.rowData.examenes || []).join(', ') }}</div>
               </template>
               <template slot="factura" slot-scope="props">
                 <b-badge v-if="facturaDe(props.rowData.id)" variant="success">No. {{ facturaDe(props.rowData.id).numero }}</b-badge>
@@ -139,6 +147,11 @@ export default {
         // Las cuentas del laboratorio no llevan motivo.
         ...(this.laboratorio ? [] : [{ name: 'motivo', sortField: 'motivo', title: 'Motivo', dataClass: 'list-item-heading' }]),
         { name: 'total', sortField: 'total', title: 'Total', dataClass: 'list-item-heading' },
+        // Laboratorio: exámenes de la cuenta y quién la cobró (historial por factura).
+        ...(this.laboratorio ? [
+          { name: '__slot:examenes', title: 'Exámenes', dataClass: 'list-item-heading' },
+          { name: 'cobrado_por', title: 'Cobró', dataClass: 'list-item-heading' }
+        ] : []),
         { name: '__slot:factura', title: 'Factura', dataClass: 'list-item-heading' }
       ],
       fieldsAccounts: [
