@@ -90,6 +90,8 @@
               <div v-if="selectedPayment.indexOf(2) !== -1">
                 Tarjeta
                 <b-input :type="'number'" id="CardTypeInput" ref="CardTypeInput" v-model="paymentType.Tarjeta" />
+                Recargo (%)
+                <b-input :type="'number'" id="CardRechargeTypeInput" ref="CardRechargeTypeInput" v-model="paymentType.Recargo" />
               </div>
               <div v-if="selectedPayment.indexOf(3) !== -1">
                 Depósito
@@ -115,7 +117,7 @@
                 <b-input :type="'number'" id="InsuranceTypeInput" ref="InsuranceTypeInput" v-model="paymentType.Transferencia" />
               </div>
               <div>
-                <strong> TOTAL INGRESADO: {{ parseFloat(this.paymentType.Efectivo) + parseFloat(this.paymentType.Tarjeta) + parseFloat(this.paymentType.Deposito) + parseFloat(this.paymentType.Cheque) + parseFloat(this.paymentType.Seguro) + parseFloat(this.paymentType.Transferencia) }}</strong>
+                <strong> TOTAL INGRESADO: {{ parseFloat(this.paymentType.Efectivo) + parseFloat(this.paymentType.Tarjeta) + ((parseFloat(this.paymentType.Recargo) || 0) * (parseFloat(this.paymentType.Tarjeta) || 0) / 100) + parseFloat(this.paymentType.Deposito) + parseFloat(this.paymentType.Cheque) + parseFloat(this.paymentType.Seguro) + parseFloat(this.paymentType.Transferencia) }}</strong>
               </div>
               <div>
                 <strong> TOTAL A PAGAR: {{ this.totalPayment }}</strong>
@@ -413,6 +415,7 @@ export default {
       paymentType: {
         Efectivo: 0,
         Tarjeta: 0,
+        Recargo: 0,
         Deposito: 0,
         Cheque: 0,
         Seguro: 0,
@@ -566,7 +569,7 @@ export default {
     },
     limpiarPago () {
       this.selectedPayment = []
-      this.paymentType = { Efectivo: 0, Tarjeta: 0, Deposito: 0, Cheque: 0, Seguro: 0, Transferencia: 0 }
+      this.paymentType = { Efectivo: 0, Tarjeta: 0, Recargo: 0, Deposito: 0, Cheque: 0, Seguro: 0, Transferencia: 0 }
       this.paymentSum = 0
       this.selectAssurance = null
       this.discountAmount = 0
@@ -705,6 +708,7 @@ export default {
         id_cuenta: this.form.id,
         efectivo: num(this.paymentType.Efectivo),
         tarjeta: num(this.paymentType.Tarjeta),
+        recargoTarjeta: +(num(this.paymentType.Recargo) * num(this.paymentType.Tarjeta) / 100).toFixed(2),
         deposito: num(this.paymentType.Deposito),
         cheque: num(this.paymentType.Cheque),
         seguro: num(this.paymentType.Seguro),

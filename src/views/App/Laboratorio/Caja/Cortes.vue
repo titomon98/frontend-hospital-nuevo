@@ -589,8 +589,8 @@ export default {
           })
           // Total del corte y desglose por metodo de pago.
           const totalCorte = this.arrayDetalles.reduce((a, i) => a + i.cobrado, 0)
-          const campos = ['efectivo', 'tarjeta', 'deposito', 'cheque', 'seguro', 'transferencia']
-          const etiquetas = ['Efectivo', 'Tarjeta', 'Depósito', 'Cheque', 'Seguro', 'Transferencia']
+          const campos = ['efectivo', 'tarjeta', 'recargoTarjeta', 'deposito', 'cheque', 'seguro', 'transferencia']
+          const etiquetas = ['Efectivo', 'Tarjeta', 'Recargo tarjeta', 'Depósito', 'Cheque', 'Seguro', 'Transferencia']
           const metodos = {}
           campos.forEach(c => { metodos[c] = 0 })
           data.forEach(item => (item.detalle_pago || []).forEach(p => campos.forEach(c => { metodos[c] += parseFloat(p[c]) || 0 })))
