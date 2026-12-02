@@ -68,9 +68,8 @@
 
       <!-- Teléfono -->
       <div class="col-md-12 mb-3">
-        <label for="telefono">Teléfono</label>
+        <label for="telefono">Teléfono (opcional)</label>
         <input
-          required
           type="text"
           class="form-control"
           id="telefono"
@@ -84,9 +83,8 @@
 
       <!-- Correo -->
       <div class="col-md-12 mb-3">
-        <label for="correo">Correo</label>
+        <label for="correo">Correo (opcional)</label>
         <input
-          required
           type="email"
           class="form-control"
           id="correo"
@@ -440,8 +438,8 @@ export default {
         userType: { required },
         nombre: { required },
         apellidos: { required },
-        telefono: { required },
-        correo: { required }
+        telefono: {},
+        correo: {}
       }
     }
   },

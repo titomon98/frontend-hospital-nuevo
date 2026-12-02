@@ -161,7 +161,7 @@ const EnfermeriaRoutes = (prop) => [
   { path: 'pedidos', name: `${prop}.pedidos`, meta: { auth: true, name: 'pedidos', roles: [1, 3, 5, 9, 10, 11] }, component: PedidosFarmaciaParent },
   { path: 'emergencias', name: `${prop}.emergencias`, meta: { auth: true, name: 'emergencias', roles: [1, 3, 5, 9, 11] }, component: EmergenciasParent },
   { path: 'hospitalizacion', name: `${prop}.hospitalizacion`, meta: { auth: true, name: 'hospitalizacion', roles: [1, 3, 5, 9, 10, 11] }, component: HospitalizacionParent },
-  { path: 'hospitalizacionEnfermeras', name: `${prop}.hospitalizacionEnfermeras`, meta: { auth: true, name: 'hospitalizacionEnfermeras', roles: [1, 3, 5, 9, 10] }, component: HospitalizacionEnfermeras },
+  { path: 'hospitalizacionEnfermeras', name: `${prop}.hospitalizacionEnfermeras`, meta: { auth: true, name: 'hospitalizacionEnfermeras', roles: [1, 3, 5, 9] }, component: HospitalizacionEnfermeras },
   { path: 'honorarios', name: `${prop}.honorarios`, meta: { auth: true, name: 'honorarios', roles: [1, 3] }, component: Honorarios },
   { path: 'intensivo', name: `${prop}.intensivo`, meta: { auth: true, name: 'intensivo', roles: [1, 3, 5, 9, 10, 11] }, component: IntensivoParent },
   { path: 'quirofano', name: `${prop}.quirofano`, meta: { auth: true, name: 'quirofano', roles: [1, 3, 5, 9, 10] }, component: QuirofanoParent },
@@ -171,11 +171,11 @@ const EnfermeriaRoutes = (prop) => [
   { path: 'controlServicios', name: `${prop}.controlServicios`, meta: { auth: true, name: 'controlServicios', roles: [1, 3] }, component: ControlServicios },
   { path: 'CategoriaSalaOperaciones', name: `${prop}.CategoriaSalaOperaciones`, meta: { auth: true, name: 'CategoriaSalaOperaciones', roles: [1, 3, 5, 9] }, component: CategoriaSalaOperaciones },
   { path: 'ingresos', name: `${prop}.ingresos`, meta: { auth: true, name: 'ingresos', roles: [1, 3, 9, 10, 11] }, component: IngresosEnfermeria },
-  { path: 'ingresosemergencia', name: `${prop}.ingresosemergencia`, meta: { auth: true, name: 'ingresosemergencia', roles: [1, 3, 9, 10, 11] }, component: IngresosEmergencia },
+  { path: 'ingresosemergencia', name: `${prop}.ingresosemergencia`, meta: { auth: true, name: 'ingresosemergencia', roles: [1, 3, 9, 11] }, component: IngresosEmergencia },
   { path: 'reingresos', name: `${prop}.reingresos`, meta: { auth: true, name: 'reingresos', roles: [1] }, component: Reingresos },
   { path: 'egresos', name: `${prop}.egresos`, meta: { auth: true, name: 'egresos', roles: [1, 3, 9, 10, 11] }, component: EgresosParent },
   { path: 'AsignarHabitacion', name: `${prop}.AsignarHabitacion`, meta: { auth: true, name: 'AsignarHabitacion', roles: [1, 3, 9, 10, 11] }, component: AsignarHabitacion },
-  { path: 'VentaLibre', name: `${prop}.VentaLibre`, meta: { auth: true, name: 'VentaLibre', roles: [1, 3, 9, 10, 11] }, component: VentaLibre }
+  { path: 'VentaLibre', name: `${prop}.VentaLibre`, meta: { auth: true, name: 'VentaLibre', roles: [1, 3, 9, 11] }, component: VentaLibre }
 ]
 
 const FarmaciaRoutes = (prop) => [
