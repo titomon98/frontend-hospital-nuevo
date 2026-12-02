@@ -12,9 +12,15 @@
         <h6>{{ factura ? 'Verificar factura' : 'Generar factura' }}</h6>
         <b-table small hover :items="cuenta ? [cuenta] : []" :fields="fieldsAccounts"></b-table>
         <p v-if="cuenta" class="mb-1"><strong>Médico:</strong> {{ medicoCuenta || 'Sin registro' }}</p>
+        <p v-if="cuenta" class="mb-1"><strong>Fecha y hora de cobro:</strong> {{ fechaHoraGT(cuenta.fecha_cobro) }}</p>
+        <!-- Solo Gerencia/Administración: mover el cobro a otro corte (hora de Guatemala). -->
+        <b-form v-if="cuenta && puedeCambiarCobro" inline class="mb-2" @submit.prevent="cambiarFechaCobro()">
+          <b-form-input v-model="cobro.fecha" type="date" size="sm" class="mr-2 mb-1"></b-form-input>
+          <b-form-input v-model="cobro.hora" type="time" size="sm" class="mr-2 mb-1"></b-form-input>
+          <b-button type="submit" size="sm" variant="warning" class="mb-1" :disabled="guardando || !cobro.fecha || !cobro.hora">Cambiar fecha de cobro</b-button>
+        </b-form>
         <template v-if="laboratorio && cuenta">
           <p class="mb-1"><strong>Cobró:</strong> {{ cuenta.cobrado_por || 'Sin registro' }}</p>
-          <p class="mb-1"><strong>Fecha y hora de cobro:</strong> {{ fechaHoraGT(cuenta.fecha_cobro) }}</p>
           <h6 class="mt-2">Exámenes de la factura ({{ cuenta.cantidad_examenes || 0 }})</h6>
           <b-table small bordered :items="cuenta.examenes_detalle || []" :fields="fieldsExamenes" show-empty empty-text="Sin exámenes">
             <template #cell(nombre)="row">
@@ -129,6 +135,7 @@ export default {
   props: { laboratorio: { type: Boolean, default: false } },
   data () {
     return {
+      cobro: { fecha: '', hora: '' },
       from: 0,
       to: 0,
       total: 0,
@@ -190,6 +197,10 @@ export default {
       const c = this.cuenta || {}
       return this.laboratorio ? c.medico : ((c.expediente || {}).medico || {}).nombre
     },
+    // Gerencia/Administración del área pueden cambiar la fecha y hora de cobro.
+    puedeCambiarCobro () {
+      return (this.laboratorio ? [2, 4] : [1, 3]).includes(this.currentUser && this.currentUser.user_type)
+    },
     campoCuenta () {
       return this.laboratorio ? 'id_cuenta_laboratorio' : 'id_cuenta_hospital'
     },
@@ -247,6 +258,9 @@ export default {
       const exp = row.expediente || {}
       this.pacienteActual = `${exp.nombres || ''} ${exp.apellidos || ''}`.trim()
       this.cuenta = row
+      // Fecha de cobro (UTC) en hora de Guatemala para editarla.
+      const gt = row.fecha_cobro ? new Date(new Date(row.fecha_cobro).getTime() - 6 * 3600 * 1000).toISOString() : ''
+      this.cobro = { fecha: gt.slice(0, 10), hora: gt.slice(11, 16) }
       this.cargando = true
       this.$bvModal.show('modal-2-account')
       try {
@@ -308,6 +322,28 @@ export default {
       try {
         await axios.post(apiUrl + '/facturas/deactivate', this.cuerpo())
         this.terminar('Se ha cancelado la factura exitosamente')
+      } catch (e) {
+        this.error = this.mensajeError(e)
+      } finally {
+        this.guardando = false
+      }
+    },
+    async cambiarFechaCobro () {
+      const ok = await this.$bvModal.msgBoxConfirm(`¿Cambiar la fecha de cobro de ${this.pacienteActual} al ${this.cobro.fecha.split('-').reverse().join('/')} ${this.cobro.hora}? Si el corte de origen o de destino ya estaba cerrado, su cierre se eliminará para hacerlo de nuevo.`, {
+        title: 'Cambiar fecha de cobro', okTitle: 'Sí, cambiar', cancelTitle: 'No', okVariant: 'warning', centered: true
+      })
+      if (!ok) return
+      this.guardando = true
+      try {
+        const { data } = await axios.put(apiUrl + '/cierresCaja/fechaCobro', {
+          area: this.laboratorio ? 'laboratorio' : 'hospital',
+          id_cuenta: this.cuenta.id,
+          fecha: this.cobro.fecha,
+          hora: this.cobro.hora
+        })
+        const dia = d => d.split('-').reverse().join('/')
+        const borrados = data.cierres_eliminados.length ? ` Se eliminó el cierre de: ${data.cierres_eliminados.map(dia).join(', ')}.` : ''
+        this.terminar(`Fecha de cobro actualizada: entra en el corte del ${dia(data.dia_corte)}.${borrados}`)
       } catch (e) {
         this.error = this.mensajeError(e)
       } finally {
