@@ -157,6 +157,17 @@
         <b-button variant="danger" @click="closeModal('save 2')">Cancelar</b-button>
       </template>
     </b-modal>
+    <b-modal id="modal-reimprimir" title="Reimprimir voucher de honorarios" size="lg" hide-footer>
+      <b-form-group label="Fecha del voucher:">
+        <b-form-input type="date" v-model="fechaReimprimir" @change="cargarVouchers()"></b-form-input>
+      </b-form-group>
+      <b-table :items="vouchersReimprimir" :fields="camposReimprimir" small striped show-empty empty-text="No hay vouchers en esa fecha">
+        <template #cell(cantidad_pagada)="data">Q{{ (Number(data.value) || 0).toFixed(2) }}</template>
+        <template #cell(acciones)="data">
+          <b-button size="sm" variant="primary" @click="reimprimirVoucher(data.item)">Imprimir</b-button>
+        </template>
+      </b-table>
+    </b-modal>
     <b-row>
       <b-col md="12">
         <iq-card>
@@ -164,6 +175,9 @@
               <!-- En el template, cambia el botón de abrir modal -->
               <b-button @click="abrirModalVoucher()" class="col-sm" variant="primary">
                 Voucher Honorarios
+              </b-button>
+              <b-button @click="abrirReimprimir()" class="col-sm ml-2" variant="outline-primary">
+                Reimprimir voucher
               </b-button>
             </template>
             <template v-slot:headerTitle>
@@ -465,6 +479,15 @@ export default {
       fechaFiltro: null,
       medicoYaSeleccionado: false,
       numero_voucher: null,
+      fechaReimprimir: null,
+      vouchersReimprimir: [],
+      camposReimprimir: [
+        { key: 'id', label: 'No.' },
+        { key: 'nombre_medico', label: 'Médico' },
+        { key: 'cantidad_pagada', label: 'Cantidad' },
+        { key: 'created_by', label: 'Usuario' },
+        { key: 'acciones', label: '' }
+      ],
       dataMedicos: null,
       selectedMedico: null,
       medicos: [],
@@ -1263,11 +1286,8 @@ export default {
           console.error('Error al crear el voucher:', error)
         })
     },
-    generarPDFMedicos3 () {
-      const data = this.formVoucher
-      const Pacientes = this.pacientes.filter(p => this.honorariosElegidos.includes(p.id))
-      const numero = this.numero_voucher
-      const hoy = new Date()
+    // Sin argumentos usa el voucher recién creado; reimprimirVoucher pasa los datos guardados.
+    generarPDFMedicos3 (data = this.formVoucher, Pacientes = this.pacientes.filter(p => this.honorariosElegidos.includes(p.id)), numero = this.numero_voucher, hoy = new Date()) {
       const dd = String(hoy.getDate()).padStart(2, '0')
       const mm = String(hoy.getMonth() + 1).padStart(2, '0')
       const yyyy = hoy.getFullYear()
@@ -1511,6 +1531,48 @@ export default {
           this.alertErrorText = 'Hubo un problema al generar el reporte. Por favor, intente nuevamente.'
           this.showAlertError()
         })
+    },
+    abrirReimprimir () {
+      this.fechaReimprimir = this.selectedDate || moment().format('YYYY-MM-DD')
+      this.$bvModal.show('modal-reimprimir')
+      this.cargarVouchers()
+    },
+    async cargarVouchers () {
+      this.vouchersReimprimir = []
+      if (!this.fechaReimprimir) return
+      try {
+        const r = await axios.get(apiUrl + '/voucher/listByFecha', { params: { fecha: this.fechaReimprimir } })
+        this.vouchersReimprimir = r.data
+      } catch (e) {
+        this.$alert((e.response && e.response.data && e.response.data.msg) || 'No se pudieron cargar los vouchers', 'Error')
+      }
+    },
+    async reimprimirVoucher (item) {
+      try {
+        const { data } = await axios.get(apiUrl + '/voucher/detalle', { params: { id: item.id } })
+        const v = data.voucher
+        if (!data.pacientes.length) {
+          this.$alert('No se encontraron los honorarios de este voucher. Revise el reporte de honorarios del día.', 'Aviso')
+          return
+        }
+        if (data.aproximado) {
+          this.$alert('Voucher anterior a esta función: los pacientes se reconstruyeron por médico y hora de pago. Verifique antes de entregar.', 'Aviso')
+        }
+        const cantidad = Number(v.cantidad_pagada) || 0
+        const formulario = {
+          medico: { nombre: v.nombre_medico },
+          cantidad,
+          cantidadEscrita: numeroALetras(cantidad),
+          observaciones: v.observaciones,
+          total: Number(v.cantidad_entregada) || 0,
+          pago_efectivo: v.pago_efectivo,
+          pago_transferencia_hospital: v.pago_transferencia_hospital,
+          pago_transferencia_paciente: v.pago_transferencia_paciente
+        }
+        this.generarPDFMedicos3(formulario, data.pacientes, v.id, moment(v.fecha_creacion, 'YYYY-MM-DD').toDate())
+      } catch (e) {
+        this.$alert((e.response && e.response.data && e.response.data.msg) || 'No se pudo reimprimir el voucher', 'Error')
+      }
     },
     abrirModalVoucher () {
       // Fecha de hoy en formato YYYY-MM-DD (requerido por input type="date")
