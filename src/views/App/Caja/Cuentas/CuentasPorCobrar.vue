@@ -967,7 +967,7 @@ export default {
       })
       if (!ok) return
       try {
-        const r = await axios.put(apiUrl + '/consumos/anularDerechoEmergencia', { id_expediente: row.expediente ? row.expediente.id : row.id })
+        const r = await axios.put(apiUrl + '/consumos/anularDerechoEmergencia', { id_expediente: row.id_expediente || (row.expediente && row.expediente.id) || row.id })
         this.$bvToast.toast(r.data.msg, { title: 'Emergencia', variant: 'success', solid: true })
         this.$refs.vuetable.refresh()
       } catch (e) {
