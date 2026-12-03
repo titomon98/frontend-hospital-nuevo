@@ -318,6 +318,13 @@
               </div>
               <!-- Botones -->
               <template slot="actions" slot-scope="props">
+                <b-button
+                  v-if="[1, 3].includes(currentUser.user_type) && String(props.rowData.tipo_paciente || '').toLowerCase().includes('emergencia')"
+                  @click="anularDerechoEmergencia(props.rowData)"
+                  class="mb-2 button-spacing"
+                  size="sm"
+                  variant="danger"
+                >Anular derecho de emergencia</b-button>
                 <h5 v-if="props.rowData.expediente.estado == 1 || props.rowData.expediente.estado == 3 || props.rowData.expediente.estado == 4 || props.rowData.expediente.estado == 5">
                   <b-badge variant="light"
                     ><h6 class="success"><strong>PACIENTE NO EGRESADO</strong></h6></b-badge
@@ -952,6 +959,21 @@ export default {
 
     // Para pacientes de emergencia se muestra la Hoja de Emergencias; para el resto, el
     // detalle de hospitalización (cuenta total).
+    // Gerencia, Administración y médicos internos: anula el derecho de emergencia (Q250 + horas extra).
+    async anularDerechoEmergencia (row) {
+      const nombre = `${row.nombres || (row.expediente && row.expediente.nombres) || ''} ${row.apellidos || (row.expediente && row.expediente.apellidos) || ''}`.trim()
+      const ok = await this.$bvModal.msgBoxConfirm(`¿Anular el derecho de emergencia de ${nombre}? Ya no se le cobrará.`, {
+        title: 'Anular derecho de emergencia', okVariant: 'danger', okTitle: 'Anular', cancelTitle: 'Cancelar', centered: true
+      })
+      if (!ok) return
+      try {
+        const r = await axios.put(apiUrl + '/consumos/anularDerechoEmergencia', { id_expediente: row.expediente ? row.expediente.id : row.id })
+        this.$bvToast.toast(r.data.msg, { title: 'Emergencia', variant: 'success', solid: true })
+        this.$refs.vuetable.refresh()
+      } catch (e) {
+        this.$bvToast.toast((e.response && e.response.data && e.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde', { title: 'Emergencia', variant: 'danger', solid: true })
+      }
+    },
     verCuentaOHoja (rowData) {
       const tipo = (rowData.tipo_paciente || '').toString().toLowerCase()
       if (tipo.includes('emergencia')) {

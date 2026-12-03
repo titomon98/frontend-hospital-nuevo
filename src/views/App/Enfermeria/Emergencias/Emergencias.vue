@@ -1311,6 +1311,13 @@
                       @click="setEliminar(props.rowData); $bvModal.show('modal-eliminar-expediente')"
                   >Eliminar paciente</b-button>
                    <b-button
+                    v-if="[1, 3, 11].includes(currentUser.user_type)"
+                    @click="anularDerechoEmergencia(props.rowData)"
+                    class="mb-2 button-spacing"
+                    size="sm"
+                    variant="danger"
+                   >Anular derecho de emergencia</b-button>
+                   <b-button
                     @click="egresoEmergencia(props.rowData)"
                     class="mb-2 button-spacing"
                     size="sm"
@@ -3755,6 +3762,21 @@ export default {
       this.erroresEgresoTimer = setTimeout(() => {
         if (this.$refs['modal-errores-egreso']) this.$refs['modal-errores-egreso'].hide()
       }, 8000)
+    },
+    // Gerencia, Administración y médicos internos: anula el derecho de emergencia (Q250 + horas extra).
+    async anularDerechoEmergencia (row) {
+      const nombre = `${row.nombres || (row.expediente && row.expediente.nombres) || ''} ${row.apellidos || (row.expediente && row.expediente.apellidos) || ''}`.trim()
+      const ok = await this.$bvModal.msgBoxConfirm(`¿Anular el derecho de emergencia de ${nombre}? Ya no se le cobrará.`, {
+        title: 'Anular derecho de emergencia', okVariant: 'danger', okTitle: 'Anular', cancelTitle: 'Cancelar', centered: true
+      })
+      if (!ok) return
+      try {
+        const r = await axios.put(apiUrl + '/consumos/anularDerechoEmergencia', { id_expediente: row.expediente ? row.expediente.id : row.id })
+        this.$bvToast.toast(r.data.msg, { title: 'Emergencia', variant: 'success', solid: true })
+        this.$refs.vuetable.refresh()
+      } catch (e) {
+        this.$bvToast.toast((e.response && e.response.data && e.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde', { title: 'Emergencia', variant: 'danger', solid: true })
+      }
     },
     egresoEmergencia (data) {
       this.pacienteActual = this.nombreDe(data)
