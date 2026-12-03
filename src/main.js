@@ -127,6 +127,11 @@ Vue.directive('anti-doble', {
   }
 })
 
+// this.$alert(mensaje, titulo): usado en varias vistas pero nunca registrado; usa el modal de BootstrapVue.
+Vue.prototype.$alert = function (mensaje, titulo) {
+  return this.$bvModal.msgBoxOk(mensaje, { title: titulo, centered: true })
+}
+
 let vm = new Vue({
   router,
   store,
