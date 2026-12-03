@@ -331,7 +331,9 @@ export default {
   },
   computed: {
     cantidadEnLetras () {
-      return this.formVoucher.cantidad ? numeroALetras(this.formVoucher.cantidad) : ''
+      // Q0 es valido (honorarios de cortesia).
+      const c = this.formVoucher.cantidad
+      return c === null || c === '' || isNaN(c) ? '' : numeroALetras(Number(c))
     },
     ...mapGetters([
       'currentUser'
@@ -1262,8 +1264,13 @@ export default {
         })
     },
     crearVoucher () {
-      if (!this.honorariosElegidos.length || !this.formVoucher.cantidad) {
+      const c = this.formVoucher.cantidad
+      if (!this.honorariosElegidos.length || c === null || c === '' || isNaN(c)) {
         alert('Seleccione al menos un honorario a pagar.')
+        return
+      }
+      if (Number(c) < 0) {
+        alert('La cantidad no puede ser negativa.')
         return
       }
 
