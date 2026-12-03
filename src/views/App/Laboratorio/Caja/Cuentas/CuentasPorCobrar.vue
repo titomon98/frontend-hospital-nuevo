@@ -207,6 +207,18 @@
         >
       </template>
     </b-modal>
+    <!-- Detalle de examenes de la cuenta (aunque no este pagada). Gerencia/Administracion
+         de laboratorio pueden quitar un examen mal ingresado mientras no se cobre. -->
+    <b-modal id="modal-examenes" size="lg" :title="'Exámenes de ' + (detalleCuenta ? detalleCuenta.expediente.nombres + ' ' + detalleCuenta.expediente.apellidos : '')" hide-footer>
+      <b-table small striped :items="detalleExamenes" :fields="camposDetalle" show-empty empty-text="Sin exámenes">
+        <template #cell(acciones)="row">
+          <b-button v-if="puedeQuitarExamen && row.item.id_examen" size="sm" variant="danger" :disabled="quitando" @click="quitarExamen(row.item)">
+            <i class="ri-delete-bin-line"></i>
+          </b-button>
+        </template>
+      </b-table>
+      <div class="text-right"><strong>Total: Q{{ totalDetalle }}</strong></div>
+    </b-modal>
     <b-row>
       <b-col md="12">
         <iq-card>
@@ -287,6 +299,7 @@
               </div>
               <!-- Botones -->
               <template slot="actions" slot-scope="props">
+                <b-button class="mb-2 button-spacing" size="sm" variant="info" @click="verExamenes(props.rowData)">Ver exámenes</b-button>
                 <div class="button-container" v-if="props.rowData.solicitud_descuento == 3">
                   <b-button
                     @click="
@@ -367,6 +380,12 @@ export default {
     ...mapGetters([
       'currentUser'
     ]),
+    puedeQuitarExamen () {
+      return [2, 4].includes(Number(this.currentUser && this.currentUser.user_type))
+    },
+    totalDetalle () {
+      return this.detalleExamenes.reduce((a, e) => a + (parseFloat(String(e.costo).replace('Q', '')) || 0), 0).toFixed(2)
+    },
     // Descuento en quetzales, sea que se ingrese como cantidad o como porcentaje del pendiente.
     montoDescuento () {
       const valor = Number(this.discountAmount) || 0
@@ -386,6 +405,15 @@ export default {
       selectAssurance: null,
       discountAmount: 0,
       tipoDescuento: 'monto',
+      detalleCuenta: null,
+      detalleExamenes: [],
+      quitando: false,
+      camposDetalle: [
+        { key: 'Descripcion', label: 'Examen' },
+        { key: 'costo', label: 'Precio' },
+        { key: 'createdAt', label: 'Fecha' },
+        { key: 'acciones', label: '' }
+      ],
       form: {
         id: 0,
         nombres: '',
@@ -546,6 +574,36 @@ export default {
       } else {
         this.onState()
         this.$bvModal.hide('modal-1-traslado')
+      }
+    },
+    async verExamenes (row) {
+      this.detalleCuenta = row
+      this.detalleExamenes = []
+      this.$bvModal.show('modal-examenes')
+      try {
+        // Una fila puede agrupar varias cuentas de laboratorio del paciente.
+        const ids = row.cuentas && row.cuentas.length ? row.cuentas : [row.id]
+        const listas = await Promise.all(ids.map(id => axios.get(apiUrl + '/detalle/getByAccount', { params: { id_lab_cuenta: id } })
+          .then(r => r.data.map(e => ({ ...e, id_cuenta: id })))))
+        this.detalleExamenes = listas.flat()
+      } catch (e) {
+        console.error('Error cargando exámenes:', e)
+      }
+    },
+    async quitarExamen (examen) {
+      const ok = await this.$bvModal.msgBoxConfirm(`¿Quitar "${examen.Descripcion}" (${examen.costo}) de la cuenta? Se descuenta del total a cobrar.`, {
+        title: 'Quitar examen', okVariant: 'danger', okTitle: 'Quitar', cancelTitle: 'Cancelar', centered: true
+      })
+      if (!ok) return
+      this.quitando = true
+      try {
+        await axios.delete(apiUrl + '/examenes/eliminarExamen', { data: { id: examen.id_examen, id_cuenta: examen.id_cuenta } })
+        this.$refs.vuetable.refresh()
+        await this.verExamenes(this.detalleCuenta)
+      } catch (e) {
+        this.$bvToast.toast((e.response && e.response.data && e.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde', { title: 'Exámenes', variant: 'danger', solid: true })
+      } finally {
+        this.quitando = false
       }
     },
     setData (data) {

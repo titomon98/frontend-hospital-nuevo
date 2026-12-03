@@ -896,8 +896,9 @@ export default {
         nacimiento: {
           required
         },
+        // Opcional: los menores de edad no tienen CUI.
         cui: {
-          numeric, required
+          numeric
         },
         direccion: {
           required

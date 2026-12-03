@@ -597,9 +597,9 @@ export default {
     ...mapGetters({
       currentUser: 'currentUser'
     }),
-    // Precios solo para gerencia (2), administración (4) y caja (8) de laboratorio.
+    // Precios para gerencia (2), administración (4), aux. contabilidad (6) y caja (8) de laboratorio.
     verPrecios () {
-      return [2, 4, 8].includes(Number(this.currentUser && this.currentUser.user_type))
+      return [2, 4, 6, 8].includes(Number(this.currentUser && this.currentUser.user_type))
     },
     fieldsVisibles () {
       return this.verPrecios ? this.fields : this.fields.filter(f => !CAMPOS_PRECIO.includes(f.name))

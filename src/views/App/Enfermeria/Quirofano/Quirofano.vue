@@ -2290,7 +2290,7 @@ export default {
       return [1, 2, 3, 4].includes(this.currentUser?.user_type)
     },
     puedeVerPreciosExamenes () {
-      return [1, 3].includes(this.currentUser?.user_type)
+      return [1, 3, 5, 7].includes(this.currentUser?.user_type)
     },
     camposMedicamento1 () { return this.sinColumnasPrecio(this.fieldsConsumoInsumoMedicamento) },
     camposQuirurgico1 () { return this.sinColumnasPrecio(this.fieldsConsumoInsumoQuirurgico) },
