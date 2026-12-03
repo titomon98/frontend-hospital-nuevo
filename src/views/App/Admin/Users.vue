@@ -500,13 +500,18 @@ export default {
       }
     },
     onValidate (action) {
-      this.$v.$touch()
-      if (this.$v.$error !== true) {
-        if (action === 'save') {
-          this.onSave()
-        } else if (action === 'update') {
-          this.onUpdate()
-        }
+      // El modal de editar solo tiene usuario, contraseña y tipo: nombre/apellidos
+      // (vacíos en usuarios antiguos) no deben bloquearlo.
+      const campos = action === 'update' ? ['user', 'password', 'userType'] : Object.keys(this.$v.form).filter(k => !k.startsWith('$'))
+      campos.forEach(c => this.$v.form[c].$touch())
+      if (campos.some(c => this.$v.form[c].$invalid)) {
+        this.$bvModal.msgBoxOk('Revise que todos los campos requeridos estén llenos.', { title: 'Campos requeridos', centered: true })
+        return
+      }
+      if (action === 'save') {
+        this.onSave()
+      } else if (action === 'update') {
+        this.onUpdate()
       }
     },
     setData (data) {
