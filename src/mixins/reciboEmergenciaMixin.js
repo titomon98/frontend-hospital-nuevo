@@ -186,7 +186,9 @@ export default {
 
       this.TotalApagar = data.totalAPagar
       const nombreArchivo = (data.nombre || 'paciente').trim().replace(/\s+/g, '_').replace(/[\\/:*?"<>|]/g, '')
-      doc.save(`hoja_emergencia_${nombreArchivo}.pdf`)
+      // Se abre en otra pestaña para verla e imprimirla; si el navegador bloquea la
+      // ventana emergente, se descarga.
+      if (!window.open(doc.output('bloburl'), '_blank')) doc.save(`hoja_emergencia_${nombreArchivo}.pdf`)
     },
 
     numeroALetras,

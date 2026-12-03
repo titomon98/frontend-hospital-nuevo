@@ -615,6 +615,7 @@ export default {
       this.form.apellidos = data.expediente.apellidos
       this.form.state = data.estado
       this.form.id = data.id
+      this.form.cuentas = data.cuentas
       this.form.numero = data.numero
       this.form.total_pagado = data.total_pagado
       this.form.pendiente_de_pago = data.pendiente_de_pago
@@ -735,6 +736,7 @@ export default {
         axios.post(apiUrl + '/lab_cuentas/requestDiscount', {
           form: {
             id: this.form.id,
+            cuentas: this.form.cuentas,
             solicitud_descuento: 2,
             // El backend guarda el monto en quetzales; el porcentaje se convierte aquí.
             descuento: this.montoDescuento
@@ -761,9 +763,10 @@ export default {
         return
       }
       const me = this
-      // Cada ingreso a laboratorio se cobra por separado (una cuenta).
+      // Una fila = las ordenes de una misma estancia (o una orden externa): un solo cobro.
       axios.put(apiUrl + '/lab_cuentas/cobrarPaciente', {
         id_cuenta: this.form.id,
+        cuentas: this.form.cuentas,
         efectivo: num(this.paymentType.Efectivo),
         tarjeta: num(this.paymentType.Tarjeta),
         recargoTarjeta: +(num(this.paymentType.Recargo) * num(this.paymentType.Tarjeta) / 100).toFixed(2),

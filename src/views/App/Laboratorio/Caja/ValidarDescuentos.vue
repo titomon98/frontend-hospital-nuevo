@@ -552,6 +552,7 @@ export default {
       this.form.apellidos = data.expediente.apellidos
       this.form.state = data.estado
       this.form.id = data.id
+      this.form.cuentas = data.cuentas
       this.form.numero = data.numero
       this.form.total_pagado = data.total_pagado
       this.form.pendiente_de_pago = data.pendiente_de_pago
@@ -661,6 +662,7 @@ export default {
         axios.post(apiUrl + '/lab_cuentas/requestDiscount', {
           form: {
             id: this.form.id,
+            cuentas: this.form.cuentas,
             solicitud_descuento: 1,
             descuento: this.discountAmount
           }
@@ -680,6 +682,7 @@ export default {
       axios.post(apiUrl + '/lab_cuentas/requestDiscount', {
         form: {
           id: this.form.id,
+          cuentas: this.form.cuentas,
           solicitud_descuento: 0,
           descuento: this.discountAmount
         }

@@ -270,7 +270,7 @@
             >
               <!-- Ingreso / Egreso -->
               <div slot="ingresoEgreso" slot-scope="props" style="white-space: nowrap;">
-                <div><small class="text-muted">Ingreso:</small> {{ fechaHora(props.rowData.fecha_ingreso || (props.rowData.expediente && props.rowData.expediente.fecha_ingreso_reciente), props.rowData.hora_ingreso || (props.rowData.expediente && props.rowData.expediente.hora_ingreso_reciente)) }}</div>
+                <div><small class="text-muted">Ingreso:</small> {{ props.rowData.fecha_ingreso ? fechaHora(props.rowData.fecha_ingreso, props.rowData.hora_ingreso) : fechaHora(props.rowData.expediente && props.rowData.expediente.fecha_ingreso_reciente, props.rowData.expediente && props.rowData.expediente.hora_ingreso_reciente) }}</div>
                 <div><small class="text-muted">Egreso:</small> {{ props.rowData.fecha_egreso ? fechaHora(props.rowData.fecha_egreso, props.rowData.hora_egreso) : 'Sin egreso' }}</div>
               </div>
               <!-- Estado -->
