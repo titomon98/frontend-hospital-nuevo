@@ -153,7 +153,7 @@ const CajaRoutes = (prop) => [
   { path: 'expedientes', name: `${prop}.expedientes`, meta: { auth: true, name: 'expedientes', roles: [1, 3, 5, 7] }, component: Expedientes },
   { path: 'cuentaslist', name: `${prop}.cuentaslist`, meta: { auth: true, name: 'cuentaslist', roles: [1, 3, 5, 7] }, component: CuentasList },
   { path: 'ingresos', name: `${prop}.ingresos`, meta: { auth: true, name: 'ingresos', roles: [1, 3, 5, 7] }, component: Ingresos },
-  { path: 'reingresos', name: `${prop}.reingresos`, meta: { auth: true, name: 'reingresos', roles: [1, 3, 5, 7] }, component: Reingresos },
+  { path: 'reingresos', name: `${prop}.reingresos`, meta: { auth: true, name: 'reingresos', roles: [1, 3] }, component: Reingresos },
   { path: 'cajachica', name: `${prop}.cajachica`, meta: { auth: true, name: 'cajachica', roles: [1, 3, 5, 7] }, component: CajaChica }
 ]
 
@@ -172,7 +172,7 @@ const EnfermeriaRoutes = (prop) => [
   { path: 'CategoriaSalaOperaciones', name: `${prop}.CategoriaSalaOperaciones`, meta: { auth: true, name: 'CategoriaSalaOperaciones', roles: [1, 3, 5, 9] }, component: CategoriaSalaOperaciones },
   { path: 'ingresos', name: `${prop}.ingresos`, meta: { auth: true, name: 'ingresos', roles: [1, 3, 9, 10, 11] }, component: IngresosEnfermeria },
   { path: 'ingresosemergencia', name: `${prop}.ingresosemergencia`, meta: { auth: true, name: 'ingresosemergencia', roles: [1, 3, 9, 11] }, component: IngresosEmergencia },
-  { path: 'reingresos', name: `${prop}.reingresos`, meta: { auth: true, name: 'reingresos', roles: [1] }, component: Reingresos },
+  { path: 'reingresos', name: `${prop}.reingresos`, meta: { auth: true, name: 'reingresos', roles: [1, 3, 9, 10, 11] }, component: Reingresos },
   { path: 'egresos', name: `${prop}.egresos`, meta: { auth: true, name: 'egresos', roles: [1, 3, 9, 10, 11] }, component: EgresosParent },
   { path: 'AsignarHabitacion', name: `${prop}.AsignarHabitacion`, meta: { auth: true, name: 'AsignarHabitacion', roles: [1, 3, 9, 10, 11] }, component: AsignarHabitacion },
   { path: 'VentaLibre', name: `${prop}.VentaLibre`, meta: { auth: true, name: 'VentaLibre', roles: [1, 3, 9] }, component: VentaLibre }
