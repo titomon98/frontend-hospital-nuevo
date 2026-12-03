@@ -186,12 +186,21 @@ export default {
 
       this.TotalApagar = data.totalAPagar
       const nombreArchivo = (data.nombre || 'paciente').trim().replace(/\s+/g, '_').replace(/[\\/:*?"<>|]/g, '')
-      // Se abre en otra pestaña para verla e imprimirla; si el navegador bloquea la
-      // ventana emergente, se descarga.
-      if (!window.open(doc.output('bloburl'), '_blank')) doc.save(`hoja_emergencia_${nombreArchivo}.pdf`)
+      this.abrirPdfEnPestana(doc, 'Hoja de emergencia', `hoja_emergencia_${nombreArchivo}.pdf`)
     },
 
     numeroALetras,
+
+    // Nunca se descarga solo: se abre en otra pestaña (de ahí se imprime o descarga).
+    // Si el navegador bloquea la pestaña (dos PDF seguidos), se pide un clic para abrirla.
+    async abrirPdfEnPestana (doc, titulo, nombre) {
+      const url = URL.createObjectURL(new Blob([doc.output('blob')], { type: 'application/pdf' }))
+      if (window.open(url, '_blank')) return
+      const abrir = await this.$bvModal.msgBoxConfirm(`${titulo} lista (${nombre}).`, {
+        title: titulo, okTitle: 'Abrir en pestaña nueva', cancelTitle: 'Cerrar', centered: true
+      })
+      if (abrir) window.open(url, '_blank')
+    },
 
     // Si el expediente ya tiene datos de facturacion genera el recibo; si no, abre
     // el modal para capturarlos antes de generarlo.
@@ -291,7 +300,7 @@ export default {
       dibujarRecibo(12)
       dibujarRecibo(doc.internal.pageSize.getHeight() / 2 + 6)
 
-      doc.save('recibo_provisional.pdf')
+      this.abrirPdfEnPestana(doc, 'Recibo provisional', 'recibo_provisional.pdf')
     }
   }
 }
