@@ -319,6 +319,9 @@
           pagination-path
           @vuetable:pagination-data="onPaginationDataConsumo"
         >
+          <template slot="acciones" slot-scope="props">
+            <b-button v-if="[1, 3].includes(Number(currentUser.user_type))" size="sm" variant="danger" title="Eliminar servicio" @click="eliminarServicioRealizado(props.rowData)"><i class="ri-delete-bin-line"></i></b-button>
+          </template>
         </vuetable>
         <vuetable-pagination-bootstrap
           ref="paginationConsumo"
@@ -1487,6 +1490,11 @@ export default {
         }
       ],
       fieldsConsumo: [
+        {
+          name: '__slot:acciones',
+          title: 'Acciones',
+          dataClass: 'text-center'
+        },
         {
           name: 'servicio.descripcion',
           sortField: 'servicio.descripcion',
@@ -2995,6 +3003,20 @@ export default {
     },
     // Eliminar un consumo ya registrado (solo roles 1 y 3). Repone inventario en el
     // backend y recalcula los totales mostrados. area: 1=medicamento/anestesico, 2=comun, 3=quirurgico.
+    async eliminarServicioRealizado (rowData) {
+      const nombre = (rowData.servicio && rowData.servicio.descripcion) || 'este servicio'
+      const confirmado = await this.$bvModal.msgBoxConfirm(`¿Eliminar el servicio "${nombre}"? Ya no se cobrará en la cuenta.`, {
+        title: 'Confirmar eliminación', okVariant: 'danger', okTitle: 'Eliminar', cancelTitle: 'Cancelar'
+      })
+      if (!confirmado) return
+      try {
+        await axios.put(apiUrl + '/consumos/deactivateControl', { delete: { id: rowData.id, responsable: this.currentUser.user } })
+        this.$refs.vuetableConsumos.refresh()
+      } catch (error) {
+        this.alertErrorText = error.response?.data?.msg || 'No se pudo eliminar el servicio'
+        this.showAlertError()
+      }
+    },
     async eliminarConsumoRealizado (rowData, area) {
       const nombre = rowData.medicamento?.nombre || rowData.quirurgico?.nombre || rowData.comune?.nombre || 'este insumo'
       // La fila de un paquete se elimina con todos los consumos de esa aplicacion.
