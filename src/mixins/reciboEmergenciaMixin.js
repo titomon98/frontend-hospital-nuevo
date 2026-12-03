@@ -197,7 +197,7 @@ export default {
       const url = URL.createObjectURL(new Blob([doc.output('blob')], { type: 'application/pdf' }))
       if (window.open(url, '_blank')) return
       const abrir = await this.$bvModal.msgBoxConfirm(`${titulo} lista (${nombre}).`, {
-        title: titulo, okTitle: 'Abrir en pestaña nueva', cancelTitle: 'Cerrar', centered: true
+        title: titulo, okTitle: `Imprimir ${titulo.toLowerCase()}`, cancelTitle: 'Cerrar', centered: true
       })
       if (abrir) window.open(url, '_blank')
     },
