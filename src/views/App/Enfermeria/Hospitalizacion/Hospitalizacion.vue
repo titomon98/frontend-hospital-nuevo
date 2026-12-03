@@ -2638,7 +2638,7 @@ export default {
         })
         .catch((error) => {
           console.error(error)
-          me.alertErrorText = 'Error al agregar honorarios'
+          me.alertErrorText = (error.response && error.response.data && error.response.data.msg) || 'Error al agregar honorarios'
           me.showAlertError()
         })
     },
