@@ -312,7 +312,7 @@
           :query-params="makeQueryParamsConsumo"
           :per-page="perPage"
           :reactive-api-url="true"
-          :fields="[9, 10].includes(currentUser.user_type) ? fieldsConsumo2 : fieldsConsumo"
+          :fields="[1, 3].includes(Number(currentUser.user_type)) ? fieldsConsumo : fieldsConsumo2"
           pagination-path
           @vuetable:pagination-data="onPaginationDataConsumo"
         >

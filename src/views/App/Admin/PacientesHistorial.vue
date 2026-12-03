@@ -80,7 +80,7 @@
       </template>
     </b-modal>
 
-    <!-- Ver servicios consumidos (rol 9/10, sin columna subtotal) -->
+    <!-- Ver servicios consumidos (todos menos Gerencia/Administración, sin columna subtotal) -->
     <b-modal id="modal-ver-servicio2" size="lg" ref="modal-ver-servicio2" title="Ver servicios">
       <b-alert
         :show="alertCountDownError"
@@ -876,7 +876,8 @@ export default {
     },
     /* VER SERVICIOS (consumos) - usa la cuenta activa/más reciente vía /consumos/getId */
     mostrarVerServicio (id) {
-      if ([9, 10].includes(this.currentUser.user_type)) {
+      // Subtotal de servicios: solo Gerencia (1) y Administración (3).
+      if (![1, 3].includes(Number(this.currentUser.user_type))) {
         this.$refs['modal-ver-servicio2'].show()
       } else {
         this.$refs['modal-ver-servicio'].show()
