@@ -1049,7 +1049,7 @@
               <td>{{ row.nombre }}</td>
               <td>{{ puedeVerPreciosExamenes ? ('Q' + row.total) : row.cui }}</td>
               <td>{{ row.nombre_examen }}</td>
-              <td>{{ row.fecha_hora }}</td>
+              <td>{{ row.fecha_hora | fechaHora }}</td>
             </tr>
           </tbody>
         </table>

@@ -11,3 +11,8 @@ Vue.filter('formatDate', function (value) {
     return moment(String(value)).fromNow()
   }
 })
+
+// Fecha/hora UTC de la BD -> hora local (GT) legible: 04/12/2026 4:09 PM
+Vue.filter('fechaHora', function (value) {
+  return value ? moment(value).format('DD/MM/YYYY h:mm A') : ''
+})

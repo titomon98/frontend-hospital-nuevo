@@ -190,7 +190,7 @@
                 <td>{{ row.nombre }}</td>
                 <td>{{ row.cui }}</td>
                 <td>{{ row.nombre_examen }}</td>
-                <td>{{ row.fecha_hora }}</td>
+                <td>{{ row.fecha_hora | fechaHora }}</td>
               </tr>
             </tbody>
           </table>
