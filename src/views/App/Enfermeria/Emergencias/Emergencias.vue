@@ -746,7 +746,7 @@
               :row-class="getRowClass"
             >
               <template slot="acciones" slot-scope="props">
-                <b-button v-if="[1, 3].includes(currentUser.user_type)" size="sm" variant="danger" title="Eliminar consumo" @click="eliminarConsumoRealizado(props.rowData, 1)"><i class="ri-delete-bin-line"></i></b-button>
+                <b-button v-if="[1, 3, 11].includes(currentUser.user_type)" size="sm" variant="danger" title="Eliminar consumo" @click="eliminarConsumoRealizado(props.rowData, 1)"><i class="ri-delete-bin-line"></i></b-button>
               </template>
             </vuetable>
             <vuetable-pagination-bootstrap
@@ -771,7 +771,7 @@
               :row-class="getRowClass"
             >
               <template slot="acciones" slot-scope="props">
-                <b-button v-if="[1, 3].includes(currentUser.user_type)" size="sm" variant="danger" title="Eliminar consumo" @click="eliminarConsumoRealizado(props.rowData, 1)"><i class="ri-delete-bin-line"></i></b-button>
+                <b-button v-if="[1, 3, 11].includes(currentUser.user_type)" size="sm" variant="danger" title="Eliminar consumo" @click="eliminarConsumoRealizado(props.rowData, 1)"><i class="ri-delete-bin-line"></i></b-button>
               </template>
             </vuetable>
             <vuetable-pagination-bootstrap
@@ -794,7 +794,7 @@
               :row-class="getRowClass"
             >
               <template slot="acciones" slot-scope="props">
-                <b-button v-if="[1, 3].includes(currentUser.user_type)" size="sm" variant="danger" title="Eliminar consumo" @click="eliminarConsumoRealizado(props.rowData, 3)"><i class="ri-delete-bin-line"></i></b-button>
+                <b-button v-if="[1, 3, 11].includes(currentUser.user_type)" size="sm" variant="danger" title="Eliminar consumo" @click="eliminarConsumoRealizado(props.rowData, 3)"><i class="ri-delete-bin-line"></i></b-button>
               </template>
             </vuetable>
             <vuetable-pagination-bootstrap
@@ -817,7 +817,7 @@
               :row-class="getRowClass"
             >
               <template slot="acciones" slot-scope="props">
-                <b-button v-if="[1, 3].includes(currentUser.user_type)" size="sm" variant="danger" title="Eliminar consumo" @click="eliminarConsumoRealizado(props.rowData, 2)"><i class="ri-delete-bin-line"></i></b-button>
+                <b-button v-if="[1, 3, 11].includes(currentUser.user_type)" size="sm" variant="danger" title="Eliminar consumo" @click="eliminarConsumoRealizado(props.rowData, 2)"><i class="ri-delete-bin-line"></i></b-button>
               </template>
             </vuetable>
             <vuetable-pagination-bootstrap
@@ -3249,7 +3249,7 @@ export default {
       this.formMe.precio_venta = medicine_.precio_venta
       this.formMe.existencias_actuales = medicine_.existencias_actuales
     },
-    // Eliminar un consumo ya registrado (solo roles 1 y 3). Repone inventario en el
+    // Eliminar un consumo ya registrado (roles 1 y 3; en Emergencia tambien medicos internos, 11). Repone inventario en el
     // backend y recalcula los totales mostrados. area: 1=medicamento/anestesico, 2=comun, 3=quirurgico.
     async eliminarServicioRealizado (rowData) {
       const nombre = (rowData.servicio && rowData.servicio.descripcion) || 'este servicio'
