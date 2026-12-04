@@ -65,6 +65,10 @@
                     PACIENTE AMBULATORIO
                   </button>
                 </div>
+                <!-- Fecha y hora de ingreso -->
+                <div slot="ingreso" slot-scope="props">
+                  {{ props.rowData.fecha_ingreso_reciente ? getIngreso(props.rowData) : '' }}
+                </div>
                 <!-- Estado -->
                 <div slot="estado" slot-scope="props">
                   <button v-if="props.rowData.estado === 1" type="button" class="btn btn-success" disabled>INGRESADO EN HOSPITAL</button>
@@ -233,8 +237,11 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
-          name: '__slot:tipo_paciente',
-          title: 'Tipo de paciente'
+          name: '__slot:estado',
+          title: 'Estado',
+          titleClass: '',
+          dataClass: 'text-muted',
+          width: '25%'
         },
         {
           name: 'medico.nombre',
@@ -242,9 +249,9 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
-          name: 'nacimiento',
-          sortField: 'nacimiento',
-          title: 'Fecha de nacimiento',
+          name: '__slot:ingreso',
+          sortField: 'fecha_ingreso_reciente',
+          title: 'Fecha y hora de ingreso',
           dataClass: 'list-item-heading'
         },
         {
@@ -271,11 +278,8 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
-          name: '__slot:estado',
-          title: 'Estado',
-          titleClass: '',
-          dataClass: 'text-muted',
-          width: '25%'
+          name: '__slot:tipo_paciente',
+          title: 'Tipo de paciente'
         }
       ],
       fieldsHabitaciones: [
@@ -320,6 +324,12 @@ export default {
       axios.get(url).then(function (response) {
         me.resultsList = response.data
       })
+    },
+    // fecha_ingreso_reciente (DATE) + hora_ingreso_reciente (TIME, puede venir vacia).
+    getIngreso (row) {
+      const fecha = moment(row.fecha_ingreso_reciente, 'YYYY-MM-DD').format('DD/MM/YYYY')
+      const hora = row.hora_ingreso_reciente ? moment(row.hora_ingreso_reciente, 'HH:mm:ss').format('h:mm A') : ''
+      return `${fecha} ${hora}`.trim()
     },
     getFecha (fecha) {
       let formato = moment(fecha).format('DD-MM-YYYY hh:mm')
