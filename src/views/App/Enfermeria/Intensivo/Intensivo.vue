@@ -1793,6 +1793,7 @@ export default {
         { key: 'total', label: 'Total' },
         { key: 'createdAt', label: 'Fecha y Hora' },
         { key: 'created_by', label: 'Ingresado por' },
+        { key: 'updated_by', label: 'Modificado por' },
         { key: 'acciones', label: 'Acciones' }
       ],
       pagination: {
@@ -2799,7 +2800,8 @@ export default {
           descripcion: item.descripcion,
           total: item.total,
           createdAt: item.createdAt,
-          created_by: item.created_by || item.updated_by
+          created_by: item.created_by || item.updated_by,
+          updated_by: item.updated_by || ''
         }
       })
       this.pagination.total = paginationData.total
@@ -3580,8 +3582,9 @@ export default {
         await axios.patch(apiUrl + '/detalle_honorarios/updateTotal', {
           id: item.id,
           total: item.total,
-          updated_by: this.currentUser.nombre || this.currentUser.usuario
+          updated_by: this.currentUser.user
         })
+        item.updated_by = this.currentUser.user
         this.alertVariant = 'success'
         this.showAlert()
         this.alertText = 'Honorario actualizado correctamente'
