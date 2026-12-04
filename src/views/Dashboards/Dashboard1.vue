@@ -255,11 +255,6 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
-          name: 'edad',
-          title: 'Edad',
-          dataClass: 'list-item-heading'
-        },
-        {
           name: 'genero',
           sortField: 'genero',
           title: 'Género',
@@ -352,20 +347,6 @@ export default {
           search: this.search
         }
     },
-    calcularEdad (Fecha) {
-      if (!Fecha) return ''
-      const FECHA = moment(Fecha, 'DD-MM-YYYY').format('YYYY-MM-DD')
-      const hoy = new Date()
-      const nacimiento = new Date(FECHA)
-      let edad = hoy.getFullYear() - nacimiento.getFullYear()
-      const mesCumpleanos = nacimiento.getMonth()
-      const diaCumpleanos = nacimiento.getDate()
-
-      if (hoy.getMonth() < mesCumpleanos || (hoy.getMonth() === mesCumpleanos && hoy.getDate() < diaCumpleanos)) {
-        edad--
-      }
-      return edad
-    },
     makeQueryParamsHabitaciones (sortOrder, currentPage, perPage) {
       return sortOrder[0]
         ? {
@@ -404,14 +385,6 @@ export default {
       this.to = paginationData.to
       this.total = paginationData.total
       this.lastPage = paginationData.last_page
-      this.items = paginationData.data.map(item => {
-        item.nacimiento = moment(item.nacimiento).format('DD/MM/YYYY')
-        item.edad = this.calcularEdad(item.nacimiento)
-        return {
-          nacimiento: item.nacimiento,
-          edad: item.edad
-        }
-      })
       this.$refs.pagination.setPaginationData(paginationData)
     },
     onChangePage (page) {
