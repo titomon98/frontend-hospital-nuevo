@@ -255,6 +255,11 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
+          name: 'habitacione.numero',
+          title: 'Habitación',
+          dataClass: 'list-item-heading'
+        },
+        {
           name: 'genero',
           sortField: 'genero',
           title: 'Género',
