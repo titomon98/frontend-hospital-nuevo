@@ -69,6 +69,10 @@
                 <div slot="ingreso" slot-scope="props">
                   {{ props.rowData.fecha_ingreso_reciente ? getIngreso(props.rowData) : '' }}
                 </div>
+                <!-- Edad (de expedientes.nacimiento) -->
+                <div slot="edad" slot-scope="props">
+                  {{ getEdad(props.rowData.nacimiento) }}
+                </div>
                 <!-- Estado -->
                 <div slot="estado" slot-scope="props">
                   <button v-if="props.rowData.estado === 1" type="button" class="btn btn-success" disabled>INGRESADO EN HOSPITAL</button>
@@ -255,6 +259,12 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
+          name: '__slot:edad',
+          sortField: 'nacimiento',
+          title: 'Edad',
+          dataClass: 'list-item-heading'
+        },
+        {
           name: 'habitacione.numero',
           title: 'Habitación',
           dataClass: 'list-item-heading'
@@ -326,6 +336,13 @@ export default {
       })
     },
     // fecha_ingreso_reciente (DATE) + hora_ingreso_reciente (TIME, puede venir vacia).
+    // Edad en anos cumplidos. Vacia si no hay fecha valida (los expedientes pendientes traen 0001-01-01).
+    getEdad (nacimiento) {
+      const n = moment(nacimiento, 'YYYY-MM-DD', true)
+      if (!n.isValid() || n.year() < 1900) return ''
+      const edad = moment().diff(n, 'years')
+      return edad >= 0 ? `${edad} años` : ''
+    },
     getIngreso (row) {
       const fecha = moment(row.fecha_ingreso_reciente, 'YYYY-MM-DD').format('DD/MM/YYYY')
       const hora = row.hora_ingreso_reciente ? moment(row.hora_ingreso_reciente, 'HH:mm:ss').format('h:mm A') : ''
