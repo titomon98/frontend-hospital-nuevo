@@ -81,11 +81,14 @@
           :query-params="makeQueryParamsReceta"
           :per-page="perPage"
           :reactive-api-url="true"
-          :fields="fieldsReceta"
+          :fields="[...fieldsReceta, { name: '__slot:imprimir', title: '' }]"
           pagination-path
           @vuetable:pagination-data="onPaginationDataReceta"
           :row-class="tituloVer === 'Ver notas de enfermería del paciente' ? getRowClass : () => ''"
         >
+          <template slot="imprimir" slot-scope="props">
+            <b-button size="sm" variant="outline-primary" title="Imprimir receta (media carta)" @click="imprimirReceta(props.rowData, pacienteActual)"><i class="ri-printer-line"></i> Imprimir</b-button>
+          </template>
         </vuetable>
         <vuetable-pagination-bootstrap
           ref="paginationReceta"
@@ -1265,6 +1268,7 @@ import { required } from '@vuelidate/validators'
 import axios from 'axios'
 import { apiUrl } from '../../../../config/constant'
 import moment from 'moment'
+import { imprimirReceta } from '../../../../Utils/receta'
 import { mapGetters } from 'vuex'
 import JsPDF from 'jspdf'
 import 'jspdf-autotable'
@@ -3019,6 +3023,7 @@ export default {
         this.showAlertError()
       }
     },
+    imprimirReceta,
     async eliminarConsumoRealizado (rowData, area) {
       const nombre = rowData.medicamento?.nombre || rowData.quirurgico?.nombre || rowData.comune?.nombre || 'este insumo'
       // La fila de un paquete se elimina con todos los consumos de esa aplicacion.
