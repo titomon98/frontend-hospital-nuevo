@@ -267,7 +267,8 @@ export default {
       this.total = paginationData.total
       this.lastPage = paginationData.last_page
       this.items = paginationData.data.map(item => {
-        item.ingreso = moment.utc(item.ingreso).format('DD/MM/YYYY HH:mm')
+        // detalle_habitaciones.ingreso se guarda en UTC: mostrar en hora de Guatemala (GT-6).
+        item.ingreso = moment.utc(item.ingreso).utcOffset(-360).format('DD/MM/YYYY HH:mm')
         item.costo_base = parseInt(item.costo_base)
         return {
           numero_cuenta: item.numero_cuenta,
