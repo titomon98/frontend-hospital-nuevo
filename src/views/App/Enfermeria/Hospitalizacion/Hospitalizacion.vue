@@ -337,7 +337,7 @@
       </template>
     </b-modal>
     <!-- Queda abierto al guardar; con datos escritos solo se cierra con Cancelar o la X. -->
-    <b-modal id="modal-add-honorarios" size="lg" ref="modal-add-honorarios" :title-html="tpModal('Agregar honorarios a medico')"
+    <b-modal id="modal-add-honorarios" size="xl" ref="modal-add-honorarios" :title-html="tpModal('Agregar honorarios a medico')"
       :no-close-on-backdrop="honorarioConDatos" :no-close-on-esc="honorarioConDatos" @hidden="limpiarHonorario">
       <b-alert
         :show="alertCountDownError"
@@ -387,7 +387,7 @@
         </b-form-group>
       </b-form>
         <h5 class="mt-4">HONORARIOS REGISTRADOS</h5>
-      <b-table striped hover :items="honorarios" :fields="fieldsHonorarios">
+      <b-table striped hover small responsive :items="honorarios" :fields="fieldsHonorarios">
         <template #cell(medico)="row">
           {{ row.item.medico }}
         </template>
@@ -397,7 +397,7 @@
               v-model="row.item.total"
               type="number"
               size="sm"
-              style="width:110px;"
+              style="width:100px; min-width:100px;"
               @keyup.enter="updateHonorarioTotal(row.item)"
             />
             <b-button size="sm" variant="primary" @click="updateHonorarioTotal(row.item)">
