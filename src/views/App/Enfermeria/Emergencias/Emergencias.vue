@@ -1115,6 +1115,7 @@
               <th>{{ puedeVerPreciosExamenes ? 'Precio' : 'CUI' }}</th>
               <th>Examen Realizado</th>
               <th>Fecha y Hora</th>
+              <th>Registrado por</th>
             </tr>
           </thead>
           <tbody>
@@ -1135,6 +1136,7 @@
               <td>{{ puedeVerPreciosExamenes ? ('Q' + row.total) : row.cui }}</td>
               <td>{{ row.nombre_examen }}</td>
               <td>{{ row.fecha_hora | fechaHora }}</td>
+              <td>{{ row.registrado_por }}</td>
             </tr>
           </tbody>
         </table>
