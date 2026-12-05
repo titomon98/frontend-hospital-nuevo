@@ -1302,6 +1302,7 @@ export default {
         })
         .catch(error => {
           console.error('Error al crear el voucher:', error)
+          alert((error.response && error.response.data && error.response.data.msg) || 'No se pudo crear el voucher.')
         })
     },
     // Sin argumentos usa el voucher recién creado; reimprimirVoucher pasa los datos guardados.
