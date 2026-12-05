@@ -534,7 +534,14 @@ export default {
           // Lo cobrado de verdad en la caja (sus pagos); si no hay pagos, el total de la cuenta.
           const pagos = item.detalle_pago || []
           const cobrado = pagos.length ? pagos.reduce((a, p) => a + (parseFloat(p.total) || 0), 0) : (parseFloat(item.total) || 0)
+          // Examenes de laboratorio externo: el % va sumado al precio (Q100 + 20% = Q120);
+          // al laboratorio externo se le paga total / (1 + %), igual que el reporte de comisiones.
+          const externos = (item.examenes_detalle || []).filter(e => e.comision_porcentaje > 0)
+          const aPagarExterno = Math.round(externos.reduce((a, e) => a + (parseFloat(e.total) || 0) / (1 + e.comision_porcentaje / 100), 0) * 100) / 100
           return {
+            porcentaje: [...new Set(externos.map(e => e.comision_porcentaje + '%'))].join(', '),
+            aPagarExterno,
+            externo: externos.length ? 'Q' + aPagarExterno.toFixed(2) : '',
             paciente: `${item.expediente ? item.expediente.nombres : ''} ${item.expediente ? item.expediente.apellidos : ''}`.trim(),
             medico: item.medico || examen.referido || '',
             cobro: item.cobrado_por || 'Sin registro',
@@ -608,6 +615,8 @@ export default {
               { header: 'Cobró', dataKey: 'cobro' },
               { header: 'Factura', dataKey: 'factura' },
               { header: 'Total de la factura', dataKey: 'total' },
+              { header: '% externo', dataKey: 'porcentaje' },
+              { header: 'A pagar lab. externo', dataKey: 'externo' },
               { header: 'Fecha', dataKey: 'fecha' }
             ],
             body: this.arrayDetalles,
@@ -631,6 +640,11 @@ export default {
           if (y > this.pdf.internal.pageSize.getHeight() - 9) { this.pdf.addPage(); y = 1.5 }
           this.pdf.setFontSize(10).setFont(undefined, 'bold')
           this.pdf.text('Total del corte: Q' + totalCorte.toFixed(2), 1.5, y)
+          const totalExterno = this.arrayDetalles.reduce((a, i) => a + i.aPagarExterno, 0)
+          if (totalExterno > 0) {
+            y += 0.5
+            this.pdf.text('Total a pagar a laboratorios externos: Q' + totalExterno.toFixed(2), 1.5, y)
+          }
           autoTable(this.pdf, {
             columns: [{ header: 'Método', dataKey: 'metodo' }, { header: 'Monto', dataKey: 'monto' }],
             body: campos.map((c, i) => ({ metodo: etiquetas[i], monto: 'Q' + metodos[c].toFixed(2) }))
