@@ -232,6 +232,24 @@
         >
       </template>
     </b-modal>
+    <!-- Turnos 24x48: se configura una vez; luego se repite cada 3 dias (entran 7:00, salen 9:00 del dia siguiente). -->
+    <b-modal id="modal-turnos" ref="modal-turnos" title="Turnos 24×48" size="lg" @show="cargarTurnos" @hidden="turnos = []">
+      <p class="mb-2">¿Cuándo entró cada persona a su último turno? Entran a las 7:00 AM y salen a las 9:00 AM del día siguiente.</p>
+      <table class="table">
+        <thead><tr><th>Nombre</th><th>Tipo</th><th>Entró</th></tr></thead>
+        <tbody>
+          <tr v-for="t in turnos" :key="t.id">
+            <td>{{ `${t.nombre || ''} ${t.apellidos || ''}`.trim() || t.user }}</td>
+            <td>{{ t.tipo_usuario ? t.tipo_usuario.nombre : '' }}</td>
+            <td><b-form-select v-model="t.grupo" :options="opcionesTurno" size="sm"></b-form-select></td>
+          </tr>
+        </tbody>
+      </table>
+      <template #modal-footer>
+        <b-button variant="primary" @click="guardarTurnos()">Guardar</b-button>
+        <b-button variant="danger" @click="$bvModal.hide('modal-turnos')">Cancelar</b-button>
+      </template>
+    </b-modal>
     <b-row>
       <b-col md="12">
         <iq-card>
@@ -266,6 +284,7 @@
             </template>
             <template v-slot:headerAction>
             <b-button variant="primary"  v-b-modal.modal-1>AGREGAR NUEVO</b-button>
+            <b-button variant="outline-primary" class="ml-2" v-b-modal.modal-turnos>TURNOS 24×48</b-button>
           </template>
           <template v-slot:body>
             <datatable-heading
@@ -380,6 +399,13 @@ export default {
       total: 0,
       perPage: 5,
       search: '',
+      turnos: [],
+      opcionesTurno: [
+        { value: 'ayer', text: 'Ayer' },
+        { value: 'hoy', text: 'Hoy' },
+        { value: 'manana', text: 'Mañana' },
+        { value: null, text: 'Sin turno (sin restricción)' }
+      ],
       form: {
         id: 0,
         user: '',
@@ -456,6 +482,16 @@ export default {
     }
   },
   methods: {
+    cargarTurnos () {
+      axios.get(apiUrl + '/user/turnos')
+        .then(r => { this.turnos = r.data })
+        .catch(() => alert('No se pudieron cargar los turnos.'))
+    },
+    guardarTurnos () {
+      axios.put(apiUrl + '/user/turnos', { turnos: this.turnos.map(t => ({ id: t.id, grupo: t.grupo })) })
+        .then(() => { alert('Turnos guardados.'); this.$bvModal.hide('modal-turnos') })
+        .catch(() => alert('No se pudieron guardar los turnos.'))
+    },
     openModal (modal, action) {
       switch (modal) {
         case 'save': {
