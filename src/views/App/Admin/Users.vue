@@ -581,6 +581,7 @@ export default {
         .catch((error) => {
           // this.errorMessage = error.message;
           console.error('Error!', error)
+          alert((error.response && error.response.data && error.response.data.message) || 'Ha ocurrido un error, por favor intente más tarde')
         })
     },
     /* Guardar */
@@ -595,6 +596,7 @@ export default {
         .catch((error) => {
           // this.errorMessage = error.message;
           console.error('Error!', error)
+          alert((error.response && error.response.data && error.response.data.message) || 'Ha ocurrido un error, por favor intente más tarde')
         })
     },
     onState () {
