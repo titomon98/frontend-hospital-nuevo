@@ -415,6 +415,18 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
+          name: 'nombre',
+          sortField: 'nombre',
+          title: 'Nombre',
+          dataClass: 'list-item-heading'
+        },
+        {
+          name: 'apellidos',
+          sortField: 'apellidos',
+          title: 'Apellidos',
+          dataClass: 'list-item-heading'
+        },
+        {
           name: 'tipo_usuario.nombre',
           sortField: 'user',
           title: 'Tipo de usuario',
