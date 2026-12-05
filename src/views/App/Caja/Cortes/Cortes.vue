@@ -1062,6 +1062,8 @@ export default {
           total: item.total_hospital,
           totalPagado: 'Q' + (parseFloat(item.total_hospital) || 0).toFixed(2),
           totalHospital: parseFloat(item.total_hospital) || 0,
+          totalDescuento: parseFloat(item.total_descuento) || 0,
+          descuento: (parseFloat(item.total_descuento) || 0) > 0 ? 'Q' + parseFloat(item.total_descuento).toFixed(2) : '',
           totalHonorarios: parseFloat(item.total_honorarios) || 0,
           totalLaboratorio: parseFloat(item.total_laboratorio) || 0,
           totalFull: parseFloat(item.total_pagado) || 0,
@@ -1098,11 +1100,13 @@ export default {
           var subtotales = {}
           categorias.forEach(cat => { grupos[cat] = []; subtotales[cat] = 0 })
           var totalHospitalCorte = 0
+          var totalDescuentoCorte = 0
           this.arrayDetalles.forEach(item => {
             var cat = categorias.indexOf(item.categoria) !== -1 ? item.categoria : 'Hospitalización'
             grupos[cat].push(item)
             subtotales[cat] += item.totalHospital
             totalHospitalCorte += item.totalHospital
+            totalDescuentoCorte += item.totalDescuento
           })
           // Métodos de pago SOLO de la porción de hospital (los honorarios van en su
           // propio corte). Cada pago se escala por la razón hospital de su cuenta, así
@@ -1166,6 +1170,7 @@ export default {
                 { header: 'Nombre del paciente', dataKey: 'paciente' },
                 { header: 'Médico tratante', dataKey: 'medico' },
                 { header: 'Factura', dataKey: 'factura' },
+                { header: 'Descuento', dataKey: 'descuento' },
                 { header: 'Total de la factura', dataKey: 'totalPagado' },
                 { header: 'Fecha', dataKey: 'fecha' }
               ],
@@ -1185,6 +1190,10 @@ export default {
           this.pdf.setFontSize(11).setFont(undefined, 'bold')
           this.pdf.text('Total hospital: Q.' + totalHospitalCorte.toFixed(2), 1.5, yTot)
           yTot += 0.5
+          if (totalDescuentoCorte > 0) {
+            this.pdf.text('Total descuentos: Q.' + totalDescuentoCorte.toFixed(2), 1.5, yTot)
+            yTot += 0.5
+          }
           this.pdf.setFontSize(9).setFont(undefined, 'normal')
           this.pdf.text('Métodos de pago (hospital)', 1.5, yTot)
           // Métodos de pago en tabla (más estético).
