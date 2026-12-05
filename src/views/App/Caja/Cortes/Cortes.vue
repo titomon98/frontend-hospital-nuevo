@@ -115,6 +115,9 @@
             </b-col>
           </b-row>
           <div class="mt-2"><strong>Total entregado: Q{{ totalEntregado.toFixed(2) }}</strong></div>
+          <div v-if="honorariosElegidos.length && !entregadoCuadra" class="mt-1 text-danger">
+            El total entregado debe ser igual a la cantidad seleccionada (Q{{ (Number(formVoucher.cantidad) || 0).toFixed(2) }}).
+          </div>
         </b-form-group>
 
         <!-- Honorarios pendientes del medico (de cualquier fecha): se eligen los que se pagan hoy. -->
@@ -153,7 +156,7 @@
       </b-form>
 
       <template #modal-footer="{}">
-        <b-button variant="primary" @click="crearVoucher()">Crear</b-button>
+        <b-button variant="primary" :disabled="!entregadoCuadra" @click="crearVoucher()">Crear</b-button>
         <b-button variant="danger" @click="closeModal('save 2')">Cancelar</b-button>
       </template>
     </b-modal>
@@ -355,6 +358,10 @@ export default {
       return (parseFloat(this.formVoucher.pago_efectivo) || 0) +
         (parseFloat(this.formVoucher.pago_transferencia_hospital) || 0) +
         (parseFloat(this.formVoucher.pago_transferencia_paciente) || 0)
+    },
+    // Lo entregado (desglose) debe coincidir al centavo con la suma de honorarios elegidos.
+    entregadoCuadra () {
+      return Math.round(this.totalEntregado * 100) === Math.round((Number(this.formVoucher.cantidad) || 0) * 100)
     }
   },
   data () {
@@ -1271,6 +1278,10 @@ export default {
       }
       if (Number(c) < 0) {
         alert('La cantidad no puede ser negativa.')
+        return
+      }
+      if (!this.entregadoCuadra) {
+        alert(`El total entregado (Q${this.totalEntregado.toFixed(2)}) debe ser igual a la cantidad seleccionada (Q${(Number(c) || 0).toFixed(2)}).`)
         return
       }
 
