@@ -1306,7 +1306,10 @@ export default {
 
       axios.post(apiUrl + '/voucher/create', this.formVoucher)
         .then(response => {
-          this.generarPDFMedicos3()
+          // Fecha de pago = dia en que se cobro la cuenta (la decide el backend), y el numero real.
+          const v = response.data || {}
+          const fecha = v.fecha_creacion ? moment.utc(v.fecha_creacion).format('YYYY-MM-DD') : null
+          this.generarPDFMedicos3(undefined, undefined, v.id || this.numero_voucher, fecha ? moment(fecha, 'YYYY-MM-DD').toDate() : new Date())
           this.closeModal('save 2')
         })
         .catch(error => {
