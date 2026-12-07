@@ -1545,7 +1545,8 @@ export default {
       const fechaInicio = this.selectedDate
       const fechaFin = this.selectedDate
       Promise.all([
-        axios.get(apiUrl + '/reporte/medicos/honorarios', { params: { fechaInicio: fechaInicio, fechaFin: fechaFin } }),
+        // porCobro: pagados el dia de su voucher; sin pagar, los de cuentas cobradas en el dia.
+        axios.get(apiUrl + '/reporte/medicos/honorarios', { params: { fechaInicio: fechaInicio, fechaFin: fechaFin, porCobro: 1 } }),
         // Cuentas cobradas del dia: de aqui sale el desglose por metodo de pago de honorarios.
         axios.get(apiUrl + '/cuentas/listCortesPerDate', { params: { fecha_corte: this.selectedDate } })
       ])
