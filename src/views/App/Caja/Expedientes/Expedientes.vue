@@ -281,9 +281,6 @@
                     :class="{'is-invalid': $v.form.nombre_encargado.$error}"
                     placeholder="Ingresar nombre"
                   ></b-form-input>
-                  <div v-if="$v.form.nombre_encargado.required.$invalid" class="invalid-feedback">
-                    Debe ingresar el nombre del encargado
-                  </div>
                 </b-form-group>
               </b-col>
               <b-col md="2">
@@ -293,9 +290,6 @@
                     :class="{'is-invalid': $v.form.contacto_encargado.$error}"
                     placeholder="Ingresar telefono"
                   ></b-form-input>
-                  <div v-if="$v.form.contacto_encargado.required.$invalid" class="invalid-feedback">
-                    Debe ingresar el telefono
-                  </div>
                   <div v-if="$v.form.contacto_encargado.numeric.$invalid" class="invalid-feedback">
                     Debe ingresar unicamente numeros
                   </div>
@@ -903,11 +897,11 @@ export default {
         direccion: {
           required
         },
+        // Encargado opcional: hay pacientes sin nadie que quiera quedar como encargado.
         nombre_encargado: {
-          required, ValidateName: helpers.regex(/^[A-ZÁÉÍÓÚÜÑ\s]+$/)
+          ValidateName: helpers.regex(/^[A-ZÁÉÍÓÚÜÑ\s]+$/)
         },
         contacto_encargado: {
-          required,
           numeric
         },
         cui_encargado: {
