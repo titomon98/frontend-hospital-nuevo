@@ -14,7 +14,7 @@
         <p v-if="cuenta" class="mb-1"><strong>Médico:</strong> {{ medicoCuenta || 'Sin registro' }}</p>
         <p v-if="cuenta" class="mb-1"><strong>Fecha y hora de cobro:</strong> {{ fechaHoraGT(cuenta.fecha_cobro) }}</p>
         <!-- Solo Gerencia/Administración: mover el cobro a otro corte (hora de Guatemala). -->
-        <b-form v-if="cuenta && puedeCambiarCobro" inline class="mb-2" @submit.prevent="cambiarFechaCobro()">
+        <b-form v-if="cuenta && puedeCambiarCobro && !ventaLibre" inline class="mb-2" @submit.prevent="cambiarFechaCobro()">
           <b-form-input v-model="cobro.fecha" type="date" size="sm" class="mr-2 mb-1"></b-form-input>
           <b-form-input v-model="cobro.hora" type="time" size="sm" class="mr-2 mb-1"></b-form-input>
           <b-button type="submit" size="sm" variant="warning" class="mb-1" :disabled="guardando || !cobro.fecha || !cobro.hora">Cambiar fecha de cobro</b-button>
@@ -78,15 +78,21 @@
             </div>
           </template>
           <template v-slot:body>
+            <!-- Hospital: cuentas de pacientes o ventas libres cobradas. -->
+            <b-nav v-if="!laboratorio" tabs class="mb-3">
+              <b-nav-item :active="!ventaLibre" @click="cambiarTipo(false)">Cuentas</b-nav-item>
+              <b-nav-item :active="ventaLibre" @click="cambiarTipo(true)">Venta libre</b-nav-item>
+            </b-nav>
             <datatable-heading :changePageSize="changePageSizes" :searchChange="searchChange" :from="from" :to="to" :total="total" :perPage="perPage"></datatable-heading>
             <vuetable
               ref="vuetable"
+              :key="ventaLibre ? 'venta-libre' : 'cuentas'"
               class="table-divided order-with-arrow"
               :api-url="apiBase"
               :query-params="makeQueryParams"
               :per-page="perPage"
               :reactive-api-url="true"
-              :fields="fields"
+              :fields="ventaLibre ? fieldsVentaLibre : fields"
               pagination-path
               @vuetable:pagination-data="onPaginationData"
             >
@@ -155,7 +161,16 @@ export default {
       form: formVacio(),
       archivo: null,
       imagenNueva: '',
-      apiBase: apiUrl + (this.laboratorio ? '/lab_cuentas/payList' : '/cuentas/payList'),
+      ventaLibre: false,
+      fieldsVentaLibre: [
+        { name: '__slot:actions', title: 'Acciones', dataClass: 'text-muted' },
+        { name: 'id', title: 'No. venta', dataClass: 'list-item-heading', callback: id => `VL-${id}` },
+        { name: 'comprador', title: 'Comprador', dataClass: 'list-item-heading' },
+        { name: 'tipo_comprador', title: 'Tipo', dataClass: 'list-item-heading' },
+        { name: 'total', title: 'Total', dataClass: 'list-item-heading' },
+        { name: 'fecha_cobro', title: 'Fecha de cobro', dataClass: 'list-item-heading', callback: fechaHoraGT },
+        { name: '__slot:factura', title: 'Factura', dataClass: 'list-item-heading' }
+      ],
       fields: [
         { name: '__slot:actions', title: 'Acciones', dataClass: 'text-muted' },
         { name: 'expediente.nombres', sortField: 'expediente.nombres', title: 'Nombres', dataClass: 'list-item-heading' },
@@ -202,7 +217,10 @@ export default {
       return (this.laboratorio ? [2, 4] : [1, 3]).includes(this.currentUser && this.currentUser.user_type)
     },
     campoCuenta () {
-      return this.laboratorio ? 'id_cuenta_laboratorio' : 'id_cuenta_hospital'
+      return this.laboratorio ? 'id_cuenta_laboratorio' : this.ventaLibre ? 'id_venta_libre' : 'id_cuenta_hospital'
+    },
+    apiBase () {
+      return apiUrl + (this.laboratorio ? '/lab_cuentas/payList' : this.ventaLibre ? '/venta_libre/list' : '/cuentas/payList')
     },
     imagenGuardada () {
       const img = this.factura && this.factura.imagen
@@ -259,8 +277,8 @@ export default {
     async abrir (row) {
       this.limpiar()
       const exp = row.expediente || {}
-      this.pacienteActual = `${exp.nombres || ''} ${exp.apellidos || ''}`.trim()
-      this.cuenta = row
+      this.pacienteActual = this.ventaLibre ? row.comprador : `${exp.nombres || ''} ${exp.apellidos || ''}`.trim()
+      this.cuenta = this.ventaLibre ? { ...row, numero: `VL-${row.id}`, total_pagado: row.total } : row
       // Fecha de cobro (UTC) en hora de Guatemala para editarla.
       const gt = row.fecha_cobro ? new Date(new Date(row.fecha_cobro).getTime() - 6 * 3600 * 1000).toISOString() : ''
       this.cobro = { fecha: gt.slice(0, 10), hora: gt.slice(11, 16) }
@@ -274,7 +292,7 @@ export default {
         // en los exámenes (laboratorio) o en el ingreso (expediente). Si no hay, se piden.
         const dato = (factura, ...otros) => String([factura, ...otros].find(v => v && String(v).trim()) || '').trim().toUpperCase()
         this.form = {
-          nombre: dato(f && f.nombre, row.nombre_factura, exp.nombre_factura),
+          nombre: dato(f && f.nombre, row.nombre_factura, exp.nombre_factura, this.ventaLibre && row.comprador),
           nit: dato(f && f.nit, row.nit_factura, exp.nit_factura),
           numero: (f && f.numero) || '',
           referencia: (f && f.referencia_factura) || ''
@@ -287,8 +305,9 @@ export default {
     },
     cuerpo () {
       return {
-        id_cuenta_hospital: this.laboratorio ? 0 : this.cuenta.id,
+        id_cuenta_hospital: this.laboratorio || this.ventaLibre ? 0 : this.cuenta.id,
         id_cuenta_laboratoio: this.laboratorio ? this.cuenta.id : 0,
+        id_venta_libre: this.ventaLibre ? this.cuenta.id : 0,
         nombre: this.form.nombre,
         nit: this.form.nit,
         numero: this.form.numero,
@@ -383,8 +402,12 @@ export default {
         order: sortOrder[0] ? sortOrder[0].direction : 'desc',
         page: currentPage,
         limit: this.perPage,
-        search: this.search
+        search: this.search,
+        ...(this.ventaLibre ? { estado: 2 } : {}) // solo ventas libres cobradas
       }
+    },
+    cambiarTipo (ventaLibre) {
+      this.ventaLibre = ventaLibre
     },
     changePageSizes (perPage) {
       this.perPage = perPage
