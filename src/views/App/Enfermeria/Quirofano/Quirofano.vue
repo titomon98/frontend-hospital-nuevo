@@ -1207,7 +1207,7 @@
       </template>
       <b-row>
       <b-col sm="12">
-        <ExamenesPorOrden :items="item_examenes" :ver-precios="puedeVerPreciosExamenes" :puede-eliminar="puedeEliminarEstudio" @ver-resultado="verResultado" @eliminar="eliminarExamenRealizado" />
+        <ExamenesPorOrden :items="item_examenes" :ver-precios="puedeVerPreciosExamenes" :puede-eliminar="puedeEliminarEstudio" :puede-revisar="[1, 9].includes(Number(currentUser.user_type))" @revisado="ver_examen_realizado(formExamen.id_expediente)" @ver-resultado="verResultado" @eliminar="eliminarExamenRealizado" />
       </b-col>
       </b-row>
     </b-modal>
