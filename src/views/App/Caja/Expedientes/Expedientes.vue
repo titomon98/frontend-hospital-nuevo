@@ -527,6 +527,10 @@
             <template v-slot:headerAction>
           </template>
           <template v-slot:body>
+            <b-nav tabs class="mb-3">
+              <b-nav-item :active="area === 'hospitalizacion'" @click="cambiarArea('hospitalizacion')">Hospitalización</b-nav-item>
+              <b-nav-item :active="area === 'emergencia'" @click="cambiarArea('emergencia')">Emergencias</b-nav-item>
+            </b-nav>
             <datatable-heading
               :changePageSize="changePageSizes"
               :searchChange="searchChange"
@@ -689,6 +693,7 @@ export default {
       total: 0,
       perPage: 5,
       search: '',
+      area: 'hospitalizacion',
       form: {
         id: 0,
         name: '',
@@ -1055,15 +1060,21 @@ export default {
           order: sortOrder[0] ? sortOrder[0].direction : 'desc',
           page: currentPage,
           limit: this.perPage,
-          search: this.search
+          search: this.search,
+          area: this.area
         }
         : {
           criterio: sortOrder[0] ? sortOrder[0].sortField : 'createdAt',
           order: sortOrder[0] ? sortOrder[0].direction : 'desc',
           page: currentPage,
           limit: this.perPage,
-          search: this.search
+          search: this.search,
+          area: this.area
         }
+    },
+    cambiarArea (area) {
+      this.area = area
+      this.$refs.vuetable.refresh()
     },
     changePageSizes (perPage) {
       this.perPage = perPage
