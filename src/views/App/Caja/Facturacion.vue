@@ -239,7 +239,10 @@ export default {
     facturaDe (idCuenta) {
       return this.factsList.find(f => f[this.campoCuenta] === idCuenta && f.estado === 1)
     },
+    // Lo ya guardado queda bloqueado, salvo para Gerencia/Administración/Contabilidad
+    // del área, que pueden corregir la factura aunque el corte ya esté cerrado.
     bloqueado (campo) {
+      if ((this.laboratorio ? [2, 4, 6] : [1, 3, 5]).includes(this.currentUser && this.currentUser.user_type)) return false
       return !!(this.factura && this.factura[campo] && String(this.factura[campo]).trim())
     },
     limpiar () {
