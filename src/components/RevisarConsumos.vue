@@ -14,10 +14,11 @@
 
       <div v-if="cargando" class="text-center my-3"><b-spinner small></b-spinner> Cargando...</div>
 
-      <b-table v-else :items="consumosVisibles" :fields="fields" small responsive class="mb-2">
+      <b-table v-else :items="gruposVisibles" :fields="fields" small responsive class="mb-2">
+        <template #cell(cantidad)="row">{{ totalDe(row.item) }}<small v-if="row.item.items.length > 1" class="text-muted"> ({{ row.item.items.length }} registros)</small></template>
         <template #cell(cantidad_real)="row">
           <b-form-input
-            v-if="!row.item.reviewed_by"
+            v-if="!revisado(row.item)"
             type="number"
             min="0"
             size="sm"
@@ -25,17 +26,17 @@
             :disabled="!puedeModificar"
             v-model="row.item._real"
           ></b-form-input>
-          <span v-else>{{ row.item.cantidad }}</span>
+          <span v-else>{{ totalDe(row.item) }}</span>
         </template>
         <template #cell(estado)="row">
-          <b-badge v-if="row.item.reviewed_by" :variant="row.item.inconsistente ? 'danger' : 'success'">
-            {{ row.item.inconsistente ? 'Inconsistencia' : 'Confirmado' }}
+          <b-badge v-if="revisado(row.item)" :variant="inconsistente(row.item) ? 'danger' : 'success'">
+            {{ inconsistente(row.item) ? 'Inconsistencia' : 'Confirmado' }}
           </b-badge>
           <span v-else class="text-muted">Pendiente</span>
         </template>
         <template #cell(accion)="row">
           <b-button
-            v-if="!row.item.reviewed_by"
+            v-if="!revisado(row.item)"
             size="sm"
             variant="success"
             :disabled="guardando"
@@ -46,7 +47,7 @@
 
       <div class="d-flex justify-content-between align-items-center">
         <span>
-          <strong>{{ confirmados }}/{{ consumosVisibles.length }}</strong> confirmados
+          <strong>{{ confirmados }}/{{ gruposVisibles.length }}</strong> confirmados
           <span v-if="todosConfirmados" class="text-success ml-2">— revisión completada por: {{ revisadoPor }}</span>
         </span>
         <b-button variant="secondary" size="sm" @click="cerrar">Cerrar</b-button>
@@ -60,6 +61,43 @@ import axios from 'axios'
 import { apiUrl } from '../config/constant'
 import { mapGetters } from 'vuex'
 
+const redondear = (n) => Math.round(n * 100) / 100
+const ORDEN_RUBRO = ['medicamento', 'anestesico', 'quirurgico', 'comun']
+
+// Agrupa los consumos por rubro + producto, en orden alfabetico dentro de cada rubro.
+function agrupar (consumos, labels) {
+  const mapa = {}
+  for (const c of consumos) {
+    const key = `${c.rubro}|${c.tipo}|${c.nombre}`
+    if (!mapa[key]) mapa[key] = { key, rubro: c.rubro, rubro_label: labels[c.rubro] || c.rubro, nombre: c.nombre, items: [] }
+    mapa[key].items.push(c)
+  }
+  const unicos = (arr) => [...new Set(arr.filter(Boolean))].join(', ')
+  return Object.values(mapa)
+    .map(g => ({
+      ...g,
+      items: g.items.sort((a, b) => a.id - b.id),
+      administrado_en: unicos(g.items.map(c => c.administrado_en)),
+      ingresado_por: unicos(g.items.map(c => c.ingresado_por)),
+      _real: redondear(g.items.reduce((a, c) => a + parseFloat(c.cantidad), 0))
+    }))
+    .sort((a, b) => (ORDEN_RUBRO.indexOf(a.rubro) - ORDEN_RUBRO.indexOf(b.rubro)) || a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }))
+}
+
+// Reparte `objetivo` entre las cantidades registradas: sobrante al ultimo registro,
+// faltante se descuenta desde el mas reciente hacia atras.
+function repartir (cantidades, objetivo) {
+  const r = [...cantidades]
+  let diff = redondear(objetivo - r.reduce((a, n) => a + n, 0))
+  if (diff > 0) r[r.length - 1] = redondear(r[r.length - 1] + diff)
+  for (let k = r.length - 1; diff < 0 && k >= 0; k--) {
+    const quita = Math.min(r[k], -diff)
+    r[k] = redondear(r[k] - quita)
+    diff = redondear(diff + quita)
+  }
+  return r
+}
+
 export default {
   name: 'RevisarConsumos',
   props: {
@@ -70,6 +108,7 @@ export default {
   data () {
     return {
       consumos: [],
+      grupos: [],
       cargando: false,
       guardando: false,
       alertText: '',
@@ -77,6 +116,7 @@ export default {
         { key: 'rubro_label', label: 'Rubro' },
         { key: 'nombre', label: 'Consumo' },
         { key: 'administrado_en', label: 'Administrado en' },
+        { key: 'ingresado_por', label: 'Ingresado por' },
         { key: 'cantidad', label: 'Cant. registrada' },
         { key: 'cantidad_real', label: 'Cant. real usada' },
         { key: 'estado', label: 'Estado' },
@@ -104,10 +144,11 @@ export default {
     puedeRevisar () { return [1, 3, 9, 11].includes(this.currentUser && this.currentUser.user_type) },
     puedeModificar () { return [1, 3].includes(this.currentUser && this.currentUser.user_type) },
     // Si viene rubro (pestaña activa), se muestran solo los consumos de ese rubro.
-    consumosVisibles () { return this.rubro ? this.consumos.filter(c => c.rubro === this.rubro) : this.consumos },
-    confirmados () { return this.consumosVisibles.filter(c => c.reviewed_by).length },
-    todosConfirmados () { return this.consumosVisibles.length > 0 && this.confirmados >= this.consumosVisibles.length },
-    revisadoPor () { return [...new Set(this.consumosVisibles.filter(c => c.reviewed_by).map(c => c.reviewed_by))].join(', ') }
+    // Un renglon por producto (mismo rubro y nombre), en orden alfabetico.
+    gruposVisibles () { return this.rubro ? this.grupos.filter(g => g.rubro === this.rubro) : this.grupos },
+    confirmados () { return this.gruposVisibles.filter(g => this.revisado(g)).length },
+    todosConfirmados () { return this.gruposVisibles.length > 0 && this.confirmados >= this.gruposVisibles.length },
+    revisadoPor () { return [...new Set(this.gruposVisibles.flatMap(g => g.items).filter(c => c.reviewed_by).map(c => c.reviewed_by))].join(', ') }
   },
   methods: {
     async abrir () {
@@ -126,11 +167,8 @@ export default {
         const { data } = await axios.get(apiUrl + '/revisionConsumos/consumos/' + this.idCuenta, {
           params: { area: this.areaActual }
         })
-        this.consumos = (data || []).map(c => ({
-          ...c,
-          _real: c.cantidad,
-          rubro_label: this.rubroLabels[c.rubro] || c.rubro
-        }))
+        this.consumos = data || []
+        this.grupos = agrupar(this.consumos, this.rubroLabels)
       } catch (error) {
         console.error(error)
         this.alertText = 'No se pudieron cargar los consumos.'
@@ -138,32 +176,45 @@ export default {
         this.cargando = false
       }
     },
-    async confirmar (item) {
-      const real = parseFloat(item._real)
+    totalDe (g) { return redondear(g.items.reduce((a, c) => a + parseFloat(c.cantidad), 0)) },
+    revisado (g) { return g.items.every(c => c.reviewed_by) },
+    inconsistente (g) { return g.items.some(c => Number(c.inconsistente) === 1) },
+    // Confirma todos los registros pendientes del grupo. Si la cantidad real del grupo
+    // difiere (solo gerencia/admin), la diferencia se aplica a los registros mas recientes.
+    async confirmar (g) {
+      const real = parseFloat(g._real)
       if (isNaN(real) || real < 0) {
-        this.alertText = 'Ingresá una cantidad real válida para ' + item.nombre + '.'
+        this.alertText = 'Ingresá una cantidad real válida para ' + g.nombre + '.'
         return
       }
-      if (real !== parseFloat(item.cantidad) && !this.puedeModificar) {
+      if (real !== this.totalDe(g) && !this.puedeModificar) {
         this.alertText = 'Solo gerencia/administración puede modificar la cantidad.'
         return
       }
+      const pendientes = g.items.filter(c => !c.reviewed_by)
+      const yaConfirmado = redondear(g.items.filter(c => c.reviewed_by).reduce((a, c) => a + parseFloat(c.cantidad), 0))
+      if (real < yaConfirmado) {
+        this.alertText = `La cantidad real de ${g.nombre} no puede ser menor a lo ya confirmado (${yaConfirmado}).`
+        return
+      }
+      const reales = repartir(pendientes.map(c => parseFloat(c.cantidad)), real - yaConfirmado)
       this.guardando = true
       try {
-        const { data } = await axios.post(apiUrl + '/revisionConsumos/confirmarConsumo', {
-          id_consumo: item.id,
-          tipo: item.tipo,
-          cantidad_real: real,
-          id_cuenta: this.idCuenta,
-          movimiento: this.movimiento,
-          user: this.currentUser.user,
-          user_type: this.currentUser.user_type
-        })
-        item.reviewed_by = this.currentUser.user
-        item.inconsistente = real !== parseFloat(item.cantidad) ? 1 : 0
-        item.cantidad = real.toFixed(2)
-        if (data && data.finalizado) {
-          this.$emit('finalizado', data.estado)
+        for (let k = 0; k < pendientes.length; k++) {
+          const item = pendientes[k]
+          const { data } = await axios.post(apiUrl + '/revisionConsumos/confirmarConsumo', {
+            id_consumo: item.id,
+            tipo: item.tipo,
+            cantidad_real: reales[k],
+            id_cuenta: this.idCuenta,
+            movimiento: this.movimiento,
+            user: this.currentUser.user,
+            user_type: this.currentUser.user_type
+          })
+          item.inconsistente = reales[k] !== parseFloat(item.cantidad) ? 1 : 0
+          item.cantidad = reales[k].toFixed(2)
+          item.reviewed_by = this.currentUser.user
+          if (data && data.finalizado) this.$emit('finalizado', data.estado)
         }
       } catch (error) {
         this.alertText = (error.response && error.response.data && error.response.data.msg) ||
