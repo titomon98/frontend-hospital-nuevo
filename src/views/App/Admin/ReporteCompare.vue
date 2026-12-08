@@ -3856,18 +3856,18 @@ export default {
 
       axios.post(apiUrl + '/voucher/create', this.formVoucher)
         .then(response => {
-          this.generarPDFMedicos3()
+          // Fecha de pago = dia en que se cobro la cuenta (la guarda el backend en fecha_creacion).
+          const v = response.data || {}
+          this.generarPDFMedicos3(v.fecha_creacion ? moment.utc(v.fecha_creacion).format('YYYY-MM-DD') : this.fechaActual, v.id || this.numero_voucher)
           this.closeModal('save')
         })
         .catch(error => {
           console.error('Error al crear el voucher:', error)
         })
     },
-    generarPDFMedicos3 () {
+    generarPDFMedicos3 (fechaInicio = this.fechaActual, numero = this.numero_voucher) {
       const data = this.formVoucher
       const Pacientes = this.pacientes
-      const numero = this.numero_voucher
-      const fechaInicio = this.fechaActual
 
       try {
         const doc = new JsPDF()
