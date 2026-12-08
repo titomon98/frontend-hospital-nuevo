@@ -354,6 +354,13 @@ export default {
       const [y, m, d] = this.selectedDate.split('-')
       return `${d}-${m}-${y}`
     },
+    // "08-12-2026 - martes 08 de diciembre de 2026" para los títulos de los cortes.
+    fechaCorteTitulo () {
+      if (!this.selectedDate) return ''
+      const [y, m, d] = this.selectedDate.split('-').map(Number)
+      const larga = new Date(y, m - 1, d).toLocaleDateString('es-GT', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).replace(',', '')
+      return `${this.selectedDateFormatted} - ${larga}`
+    },
     totalEntregado () {
       return (parseFloat(this.formVoucher.pago_efectivo) || 0) +
         (parseFloat(this.formVoucher.pago_transferencia_hospital) || 0) +
@@ -885,7 +892,7 @@ export default {
       doc.setFontSize(7).setFont(undefined, 'bold')
       doc.text('Hospital de Especialidades', 1.5, 3.3)
       doc.setFontSize(10).setFont(undefined, 'bold')
-      doc.text('Corte de métodos de pago ' + this.selectedDateFormatted, 5, altura)
+      doc.text('Corte de métodos de pago ' + this.fechaCorteTitulo, 5, altura)
       altura += 0.5
       doc.text('Fecha de generación: ' + moment(new Date()).format('DD/MM/YYYY'), 5, altura)
       altura += 0.5
@@ -1112,7 +1119,7 @@ export default {
           // propio corte). Cada pago se escala por la razón hospital de su cuenta, así
           // el total de métodos de pago coincide con el total de hospital.
           var { camposPago, etiquetasPago, totalesPago, totalMetodosPago } = this.metodosPagoPor(data, 'total_hospital')
-          this.pdf.text('Corte del día ' + this.selectedDateFormatted, 5, altura)
+          this.pdf.text('Corte del día ' + this.fechaCorteTitulo, 5, altura)
           this.pdfName = 'Corte del día ' + this.selectedDateFormatted + '.pdf'
           altura = altura + 0.5
         }
@@ -1441,7 +1448,7 @@ export default {
         doc.setFontSize(7).setFont(undefined, 'bold')
         doc.text('Hospital de Especialidades', 15, 33)
         doc.setFontSize(10).setFont(undefined, 'bold')
-        doc.text('Corte de honorarios del día ' + this.selectedDateFormatted, 50, 10)
+        doc.text('Corte de honorarios del día ' + this.fechaCorteTitulo, 50, 10)
         doc.text('Fecha de generación: ' + moment(new Date()).format('DD/MM/YYYY'), 50, 15)
         doc.text('Informe generado por: ' + this.currentUser.user, 50, 20)
         this.lineasCierre(doc, this.cierre, 50, 25, 5)
