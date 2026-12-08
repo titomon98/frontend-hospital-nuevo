@@ -114,27 +114,31 @@
                   name="flavour-1"
                 ></b-form-checkbox-group>
               </b-form-group>
-              <div v-if="selectedPayment.indexOf(1) !== -1">
-                Efectivo
-                <b-input :type="'number'" id="CashTypeInput" ref="CashTypeInput" v-model="paymentType.Efectivo" />
-              </div>
+              <!-- Montos por método y por rubro: así el corte de hospital y el de honorarios
+                   reflejan exactamente cómo se pagó cada uno. -->
+              <template v-if="metodosElegidos.length && rubrosACobrar.length">
+                <b-row class="font-weight-bold mb-1">
+                  <b-col cols="3"></b-col>
+                  <b-col v-for="r in rubrosACobrar" :key="r">{{ ETIQUETA_RUBRO[r] }} (Q{{ desgloseCobro[r].pendiente.toFixed(2) }})</b-col>
+                </b-row>
+                <b-row v-for="m in metodosElegidos" :key="m.value" class="mb-1 align-items-center">
+                  <b-col cols="3">{{ m.text }}</b-col>
+                  <b-col v-for="r in rubrosACobrar" :key="r">
+                    <b-input type="number" min="0" step="0.01" v-model="porRubro[r][CAMPO_METODO[m.value]]" />
+                  </b-col>
+                </b-row>
+                <b-row class="mb-2">
+                  <b-col cols="3"><strong>Suma</strong></b-col>
+                  <b-col v-for="r in rubrosACobrar" :key="r">
+                    <b-badge :variant="cuadraRubro(r) ? 'success' : 'danger'">Q{{ sumaRubro(r).toFixed(2) }} de Q{{ desgloseCobro[r].pendiente.toFixed(2) }}</b-badge>
+                  </b-col>
+                </b-row>
+              </template>
               <div v-if="selectedPayment.indexOf(2) !== -1">
-                Tarjeta
-                <b-input :type="'number'" id="CardTypeInput" ref="CardTypeInput" v-model="paymentType.Tarjeta" />
-                Recargo (%)
+                Recargo de tarjeta (%)
                 <b-input :type="'number'" id="CardRechargeTypeInput" ref="CardRechargeTypeInput" v-model="paymentType.Recargo" />
               </div>
-              <div v-if="selectedPayment.indexOf(3) !== -1">
-                Depósito
-                <b-input :type="'number'" id="DepositTypeInput" ref="DepositTypeInput" v-model="paymentType.Deposito" />
-              </div>
-              <div v-if="selectedPayment.indexOf(4) !== -1">
-                Cheque
-                <b-input :type="'number'" id="CheckTypeInput" ref="CheckTypeInput" v-model="paymentType.Cheque" />
-              </div>
               <div v-if="selectedPayment.indexOf(5) !== -1">
-                Seguro
-                <b-input :type="'number'" id="InsuranceTypeInput" ref="InsuranceTypeInput" v-model="paymentType.Seguro" />
                 Seleccione un seguro
                 <v-select
                   ref="selectAssurance"
@@ -143,12 +147,8 @@
                   label="no_poliza"
                   value="id"></v-select>
               </div>
-              <div v-if="selectedPayment.indexOf(6) !== -1">
-                Transferencia
-                <b-input :type="'number'" id="InsuranceTypeInput" ref="InsuranceTypeInput" v-model="paymentType.Transferencia" />
-              </div>
               <div>
-                <strong> TOTAL INGRESADO: {{ parseFloat(this.paymentType.Efectivo) + parseFloat(this.paymentType.Tarjeta) + ((parseFloat(this.paymentType.Recargo) || 0) * (parseFloat(this.paymentType.Tarjeta) || 0) / 100) + parseFloat(this.paymentType.Deposito) + parseFloat(this.paymentType.Cheque) + parseFloat(this.paymentType.Seguro) + parseFloat(this.paymentType.Transferencia) }}</strong>
+                <strong> TOTAL INGRESADO: {{ (totalIngresado + recargoTarjeta).toFixed(2) }}</strong>
               </div>
               <div>
                 <strong> TOTAL A PAGAR: {{ desgloseCobro ? (desgloseCobro.hospital.pendiente + desgloseCobro.honorarios.pendiente).toFixed(2) : totalPayment }}</strong>
@@ -427,6 +427,11 @@ import logoHospital from '@/assets/images/logo.png'
 import 'jspdf-autotable'
 
 import cuentaParcialPdfMixin from '../../../../mixins/cuentaParcialPdfMixin'
+// Metodo de pago (valor del checkbox) -> campo que espera el backend.
+const CAMPO_METODO = { 1: 'efectivo', 2: 'tarjeta', 3: 'deposito', 4: 'cheque', 5: 'seguro', 6: 'transferencia' }
+const ETIQUETA_RUBRO = { hospital: 'Hospital', honorarios: 'Honorarios' }
+const metodosEnCero = () => Object.fromEntries(Object.values(CAMPO_METODO).map(c => [c, 0]))
+
 export default {
   name: 'CuentasPorCobrarHospital',
   mixins: [cuentaParcialPdfMixin],
@@ -452,6 +457,20 @@ export default {
     ...mapGetters([
       'currentUser'
     ]),
+    metodosElegidos () {
+      return this.paymentOptions.filter(o => this.selectedPayment.includes(o.value))
+    },
+    // Rubros con saldo pendiente: solo esos se cobran.
+    rubrosACobrar () {
+      return this.desgloseCobro ? ['hospital', 'honorarios'].filter(r => this.desgloseCobro[r].pendiente > 0) : []
+    },
+    totalIngresado () {
+      return this.rubrosACobrar.reduce((a, r) => a + this.sumaRubro(r), 0)
+    },
+    recargoTarjeta () {
+      const tarjeta = this.rubrosACobrar.reduce((a, r) => a + this.montoDe(r, 'tarjeta'), 0)
+      return this.selectedPayment.includes(2) ? +((parseFloat(this.paymentType.Recargo) || 0) * tarjeta / 100).toFixed(2) : 0
+    },
     filasDesglose () {
       if (!this.desgloseCobro) return []
       const d = this.desgloseCobro
@@ -501,6 +520,9 @@ export default {
         { text: 'Seguro', value: 5 },
         { text: 'Transferencia', value: 6 }
       ],
+      porRubro: { hospital: metodosEnCero(), honorarios: metodosEnCero() },
+      CAMPO_METODO,
+      ETIQUETA_RUBRO,
       paymentType: {
         Efectivo: 0,
         Tarjeta: 0,
@@ -643,8 +665,20 @@ export default {
         this.desgloseCobro = null
       }
     },
+    // Monto de un metodo en un rubro (0 si el metodo no esta elegido).
+    montoDe (rubro, campo) {
+      const metodo = Object.keys(CAMPO_METODO).find(k => CAMPO_METODO[k] === campo)
+      return this.selectedPayment.includes(Number(metodo)) ? (parseFloat(this.porRubro[rubro][campo]) || 0) : 0
+    },
+    sumaRubro (rubro) {
+      return Math.round(Object.values(CAMPO_METODO).reduce((a, c) => a + this.montoDe(rubro, c), 0) * 100) / 100
+    },
+    cuadraRubro (rubro) {
+      return Math.abs(this.sumaRubro(rubro) - this.desgloseCobro[rubro].pendiente) < 0.01
+    },
     resetPaymentInputs () {
       this.selectedPayment = []
+      this.porRubro = { hospital: metodosEnCero(), honorarios: metodosEnCero() }
       this.paymentType.Efectivo = 0
       this.paymentType.Tarjeta = 0
       this.paymentType.Recargo = 0
@@ -655,31 +689,31 @@ export default {
       this.selectAssurance = null
     },
     async onCobrarCuenta () {
-      const paymentSum = parseFloat(this.paymentType.Efectivo || 0) +
-        parseFloat(this.paymentType.Tarjeta || 0) +
-        parseFloat(this.paymentType.Deposito || 0) +
-        parseFloat(this.paymentType.Cheque || 0) +
-        parseFloat(this.paymentType.Seguro || 0) +
-        parseFloat(this.paymentType.Transferencia || 0)
-      // Sin abonos: se debe pagar todo lo pendiente de hospital + honorarios.
-      const pendiente = this.desgloseCobro.hospital.pendiente + this.desgloseCobro.honorarios.pendiente
-      if (Math.abs(paymentSum - pendiente) >= 0.01) {
-        this.alertErrorText = `El total ingresado (Q${paymentSum.toFixed(2)}) no concuerda con el total a pagar (Q${pendiente.toFixed(2)}). Se debe pagar todo.`
+      // Sin abonos: cada rubro pendiente se paga completo, con los metodos que indico la cajera.
+      const falta = this.rubrosACobrar.find(r => !this.cuadraRubro(r))
+      if (!this.rubrosACobrar.length || falta) {
+        this.alertErrorText = falta
+          ? `Los métodos de ${ETIQUETA_RUBRO[falta]} suman Q${this.sumaRubro(falta).toFixed(2)} y deben sumar Q${this.desgloseCobro[falta].pendiente.toFixed(2)}.`
+          : 'No hay saldo pendiente de hospital ni de honorarios.'
         this.showAlertError()
         return
       }
+      const porCategoria = Object.fromEntries(this.rubrosACobrar.map(r => [r, Object.fromEntries(Object.values(CAMPO_METODO).map(c => [c, this.montoDe(r, c)]))]))
+      const total = (campo) => this.rubrosACobrar.reduce((a, r) => a + this.montoDe(r, campo), 0)
+      const paymentSum = this.totalIngresado
       try {
         const { data } = await axios.put(apiUrl + '/cuentas/cobrarCategoria', {
           id: this.selectedAccount,
           monto: paymentSum,
-          efectivo: this.paymentType.Efectivo,
-          tarjeta: this.paymentType.Tarjeta,
-          recargoTarjeta: +((parseFloat(this.paymentType.Recargo) || 0) * (parseFloat(this.paymentType.Tarjeta) || 0) / 100).toFixed(2),
-          deposito: this.paymentType.Deposito,
-          cheque: this.paymentType.Cheque,
-          seguro: this.paymentType.Seguro,
-          transferencia: this.paymentType.Transferencia,
-          id_seguro: parseFloat(this.paymentType.Seguro || 0) > 0 && this.selectAssurance ? this.selectAssurance.id : 0,
+          efectivo: total('efectivo'),
+          tarjeta: total('tarjeta'),
+          recargoTarjeta: this.recargoTarjeta,
+          deposito: total('deposito'),
+          cheque: total('cheque'),
+          seguro: total('seguro'),
+          transferencia: total('transferencia'),
+          por_categoria: porCategoria,
+          id_seguro: total('seguro') > 0 && this.selectAssurance ? this.selectAssurance.id : 0,
           id_expediente: this.expediente
         })
         this.resetPaymentInputs()
