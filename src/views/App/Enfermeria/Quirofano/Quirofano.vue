@@ -1814,7 +1814,7 @@ export default {
         {
           name: 'created_by',
           sortField: 'created_by',
-          title: 'Ingresado por',
+          title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
         {
@@ -1869,7 +1869,7 @@ export default {
         {
           name: 'created_by',
           sortField: 'created_by',
-          title: 'Ingresado por',
+          title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
         {
@@ -1924,7 +1924,7 @@ export default {
         {
           name: 'created_by',
           sortField: 'created_by',
-          title: 'Ingresado por',
+          title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
         {
@@ -1962,7 +1962,7 @@ export default {
         {
           name: 'created_by',
           sortField: 'created_by',
-          title: 'Ingresado por',
+          title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
         {
@@ -2000,7 +2000,7 @@ export default {
         {
           name: 'created_by',
           sortField: 'created_by',
-          title: 'Ingresado por',
+          title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
         {
@@ -2038,7 +2038,7 @@ export default {
         {
           name: 'created_by',
           sortField: 'created_by',
-          title: 'Ingresado por',
+          title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
         {
@@ -3688,9 +3688,7 @@ export default {
       const confirmado = await this.$bvModal.msgBoxConfirm(
         esPaquete
           ? `¿Eliminar "${rowData.descripcion || 'el paquete'}"? Se eliminarán también todos los consumos que generó este paquete (solo los de esta aplicación) y se repondrán al inventario.`
-          : rowData.registros > 1
-            ? `"${nombre}" tiene ${rowData.registros} registros. Se eliminará solo el más reciente (cantidad ${rowData.cantidad_ultimo}) y se repondrá al inventario. ¿Continuar?`
-            : `¿Eliminar el consumo "${nombre}"? Se repondrá al inventario.`,
+          : `¿Eliminar el consumo "${nombre}"? Se repondrá al inventario.`,
         { title: 'Confirmar eliminación', okVariant: 'danger', okTitle: 'Eliminar', cancelTitle: 'Cancelar' }
       )
       if (!confirmado) return
@@ -3708,8 +3706,7 @@ export default {
         await axios.put(apiUrl + endpoints[area], {
           delete: {
             id: rowData.id,
-            // Renglon agrupado: se elimina el registro mas reciente (id y cantidad de ese registro).
-            cantidad: rowData.cantidad_ultimo ?? rowData.cantidad,
+            cantidad: rowData.cantidad,
             responsable: this.currentUser.user,
             ...fkPorArea[area]
           }
