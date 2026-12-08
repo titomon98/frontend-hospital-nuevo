@@ -1247,6 +1247,7 @@ import Multiselect from 'vue-multiselect'
 import RevisarConsumos from '../../../../components/RevisarConsumos'
 import ExamenesPorOrden from '../../../../components/ExamenesPorOrden'
 import { claseFilaDiaNoche } from '../../../../config/fechas'
+import { camposRevision } from '../../../../config/revisionConsumo'
 import { cargarDetalle, excelDetalle } from '../../../../Utils/detalleCuenta'
 import HistorialCuentaModal from '../../../../components/HistorialCuentaModal'
 
@@ -1570,6 +1571,7 @@ export default {
           title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
+        ...camposRevision,
         {
           name: 'createdAt',
           sortField: 'createdAt',
@@ -1625,6 +1627,7 @@ export default {
           title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
+        ...camposRevision,
         {
           name: 'createdAt',
           sortField: 'createdAt',
@@ -1680,6 +1683,7 @@ export default {
           title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
+        ...camposRevision,
         {
           name: 'createdAt',
           sortField: 'createdAt',
@@ -1718,6 +1722,7 @@ export default {
           title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
+        ...camposRevision,
         {
           name: 'createdAt',
           sortField: 'createdAt',
@@ -1756,6 +1761,7 @@ export default {
           title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
+        ...camposRevision,
         {
           name: 'createdAt',
           sortField: 'createdAt',
@@ -1794,6 +1800,7 @@ export default {
           title: 'Administrado por',
           dataClass: 'list-item-heading'
         },
+        ...camposRevision,
         {
           name: 'createdAt',
           sortField: 'createdAt',
@@ -3003,7 +3010,9 @@ export default {
       const confirmado = await this.$bvModal.msgBoxConfirm(
         esPaquete
           ? `¿Eliminar "${rowData.descripcion || 'el paquete'}"? Se eliminarán también todos los consumos que generó este paquete (solo los de esta aplicación) y se repondrán al inventario.`
-          : `¿Eliminar el consumo "${nombre}"? Se repondrá al inventario.`,
+          : rowData.registros > 1
+            ? `"${nombre}" tiene ${rowData.registros} registros sin revisar. Se eliminará solo el más reciente (cantidad ${rowData.cantidad_ultimo}) y se repondrá al inventario. ¿Continuar?`
+            : `¿Eliminar el consumo "${nombre}"? Se repondrá al inventario.`,
         { title: 'Confirmar eliminación', okVariant: 'danger', okTitle: 'Eliminar', cancelTitle: 'Cancelar' }
       )
       if (!confirmado) return
@@ -3021,7 +3030,8 @@ export default {
         await axios.put(apiUrl + endpoints[area], {
           delete: {
             id: rowData.id,
-            cantidad: rowData.cantidad,
+            // Renglon agrupado (no revisados): se elimina el registro mas reciente.
+            cantidad: rowData.cantidad_ultimo ?? rowData.cantidad,
             responsable: this.currentUser.user,
             ...fkPorArea[area]
           }

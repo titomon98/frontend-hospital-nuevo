@@ -847,7 +847,8 @@ export default {
       this.$refs.vuetable_Quirurgico.changePage(page)
     },
     setData (data, area) {
-      this.consumoToDelete = data
+      // Renglon agrupado (no revisados): se elimina solo el registro mas reciente.
+      this.consumoToDelete = { ...data, cantidad: data.cantidad_ultimo ?? data.cantidad }
       this.consumoToDelete.area = area
       this.consumoToDelete.responsable = this.currentUser.user
     },
