@@ -630,7 +630,7 @@ export default {
         {
           name: 'created_by',
           sortField: 'created_by',
-          title: 'Administrado por',
+          title: 'Ingresado por',
           dataClass: 'list-item-heading'
         },
         {
@@ -680,7 +680,7 @@ export default {
         {
           name: 'created_by',
           sortField: 'created_by',
-          title: 'Administrado por',
+          title: 'Ingresado por',
           dataClass: 'list-item-heading'
         },
         {
@@ -730,7 +730,7 @@ export default {
         {
           name: 'created_by',
           sortField: 'created_by',
-          title: 'Administrado por',
+          title: 'Ingresado por',
           dataClass: 'list-item-heading'
         },
         {
