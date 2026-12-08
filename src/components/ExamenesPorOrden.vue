@@ -50,7 +50,7 @@ export function agruparOrdenes (examenes) {
   const mapa = {}
   examenes.forEach(e => {
     const clave = `${e.id_cuenta}|${e.created_by}|${String(e.fecha_hora).slice(0, 16)}`
-    const o = mapa[clave] || (mapa[clave] = { clave, fecha: e.fecha_hora, referido: e.referido || '', registrado_por: e.registrado_por, total: 0, examenes: [] })
+    const o = mapa[clave] || (mapa[clave] = { clave, fecha: e.fecha_hora, medico: e.medico || '', registrado_por: e.registrado_por, total: 0, examenes: [] })
     if (e.revision !== 'incorrecto') o.total += parseFloat(e.total) || 0
     o.examenes.push(e)
   })
@@ -79,7 +79,7 @@ export default {
       return [
         { key: 'numero', label: 'Orden' },
         { key: 'fecha', label: 'Fecha de solicitud' },
-        { key: 'referido', label: 'Médico referido' },
+        { key: 'medico', label: 'Médico' },
         ...(this.verPrecios ? [{ key: 'total', label: 'Total' }] : []),
         { key: 'registrado_por', label: 'Ingresado por' }
       ]
