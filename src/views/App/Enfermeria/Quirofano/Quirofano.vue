@@ -1207,39 +1207,7 @@
       </template>
       <b-row>
       <b-col sm="12">
-        <table class="table">
-          <thead>
-            <tr>
-              <th>Acciones</th>
-              <th>Nombre</th>
-              <th>{{ puedeVerPreciosExamenes ? 'Precio' : 'CUI' }}</th>
-              <th>Examen Realizado</th>
-              <th>Fecha y Hora</th>
-              <th>Registrado por</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="row in item_examenes" :key="row.id">
-              <td>
-                <b-button @click="verResultado(row.id)" variant="success">Ver resultado</b-button>
-                <b-button
-                  v-if="puedeEliminarEstudio"
-                  @click="eliminarExamenRealizado(row)"
-                  variant="danger"
-                  size="sm"
-                  class="ml-1"
-                  :disabled="parseFloat(row.pagado) !== 0"
-                  :title="parseFloat(row.pagado) !== 0 ? 'No se puede eliminar: el estudio ya tiene un pago registrado' : 'Eliminar estudio'"
-                >Eliminar estudio</b-button>
-              </td>
-              <td>{{ row.nombre }}</td>
-              <td>{{ puedeVerPreciosExamenes ? ('Q' + row.total) : row.cui }}</td>
-              <td>{{ row.nombre_examen }}</td>
-              <td>{{ row.fecha_hora | fechaHora }}</td>
-              <td>{{ row.registrado_por }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <ExamenesPorOrden :items="item_examenes" :ver-precios="puedeVerPreciosExamenes" :puede-eliminar="puedeEliminarEstudio" @ver-resultado="verResultado" @eliminar="eliminarExamenRealizado" />
       </b-col>
       </b-row>
     </b-modal>
@@ -1480,6 +1448,7 @@ import 'jspdf-autotable'
 import { totalOxigeno } from '../../../../Utils/oxigeno'
 import Multiselect from 'vue-multiselect'
 import RevisarConsumos from '../../../../components/RevisarConsumos'
+import ExamenesPorOrden from '../../../../components/ExamenesPorOrden'
 import { claseFilaDiaNoche } from '../../../../config/fechas'
 import { cargarDetalle, excelDetalle } from '../../../../Utils/detalleCuenta'
 import HistorialCuentaModal from '../../../../components/HistorialCuentaModal'
@@ -1493,7 +1462,8 @@ export default {
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
     'datatable-heading': DatatableHeading,
     Multiselect,
-    'revisar-consumos': RevisarConsumos
+    'revisar-consumos': RevisarConsumos,
+    ExamenesPorOrden
   },
   setup () {
     return { $v: useVuelidate() }
