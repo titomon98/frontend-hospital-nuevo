@@ -106,7 +106,7 @@
               <b-form-input type="number" v-model="formVoucher.pago_efectivo" placeholder="Q0.00"></b-form-input>
             </b-col>
             <b-col md="4">
-              <label>Transferencia del hospital:</label>
+              <label>Depósito a médico:</label>
               <b-form-input type="number" v-model="formVoucher.pago_transferencia_hospital" placeholder="Q0.00"></b-form-input>
             </b-col>
             <b-col md="4">
@@ -1399,7 +1399,7 @@ export default {
             head: [['Desglose de lo entregado', 'Monto']],
             body: [
               ['Efectivo', `Q${ef.toFixed(2)}`],
-              ['Transferencia del hospital', `Q${th.toFixed(2)}`],
+              ['Depósito a médico', `Q${th.toFixed(2)}`],
               ['Transferencia del paciente', `Q${tp.toFixed(2)}`],
               ['Total entregado', `Q${(ef + th + tp).toFixed(2)}`]
             ],
