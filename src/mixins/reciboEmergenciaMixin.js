@@ -85,7 +85,7 @@ export default {
         doc.text(lineas, 20, y)
         y += lineas.length * 7
       }
-      escribirLargo(`MOTIVO DE LA CONSULTA: ${data.motivo || ''}`)
+      // Sin nota de ingreso (motivo) ni de egreso (observaciones): cortaban la hoja.
       escribirLargo(`DIAGNÓSTICO: ${data.diagnostico || ''}`)
       escribirLargo(`TRATAMIENTO: ${data.tratamiento || ''}`)
       doc.text(`MÉDICO TRATANTE: ${data.medico}`, 20, y)
@@ -180,8 +180,6 @@ export default {
       doc.text('_________________', 150, totalY += 1)
       totalY -= 1
 
-      doc.text('OBSERVACIONES:', 20, totalY += 14)
-      doc.text(data.observaciones || '', 20, totalY += 7)
       doc.text('NOMBRE Y FIRMA MÉDICO INTERNO:', 20, totalY += 50)
 
       this.TotalApagar = data.totalAPagar
