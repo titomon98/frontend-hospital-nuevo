@@ -829,13 +829,13 @@ export default {
       }
     },
     // Escribe en el PDF quién hizo el corte y quién lo validó; devuelve la nueva altura.
-    lineasCierre (doc, cierre, x, altura) {
+    lineasCierre (doc, cierre, x, altura, paso = 0.5) {
       doc.setFontSize(10).setFont(undefined, 'bold')
       doc.text('Corte realizado por: ' + (cierre ? cierre.created_by : 'Caja sin cerrar'), x, altura)
       const validado = !cierre ? 'Pendiente' : !cierre.validado_por ? 'Pendiente de validación'
         : cierre.validado_por + (cierre.corregido_por ? ' (corregido por ' + cierre.corregido_por + ')' : '')
-      doc.text('Validado por: ' + validado, x, altura + 0.5)
-      return altura + 1
+      doc.text('Validado por: ' + validado, x, altura + paso)
+      return altura + 2 * paso
     },
     async getReport () {
       const [response, cierre] = await Promise.all([
@@ -1436,22 +1436,20 @@ export default {
 
         const doc = new JsPDF({ format: 'letter' })
 
-        doc.addImage(logo, 'JPEG', 14, 20, 30, 25)
-        doc.setFontSize(14).setFont(undefined, 'bold')
-        doc.text('HOSPITAL DE ESPECIALIDADES DE OCCIDENTE S.A. QUETZALTENANGO', 110, 20, { align: 'center' })
-        doc.setFontSize(10).setFont(undefined, 'normal')
-        doc.text('6ta. Calle 12-28 Zona 3 Quetzaltenango', 110, 26, { align: 'center' })
-        doc.text('Tels: 7763-5225-7763-6167-7763-5226 Fax 7763-5223', 105, 32, { align: 'center' })
-
-        doc.setFontSize(16).setFont(undefined, 'bold')
-        doc.text('Corte de Honorarios Medicos', 105, 50, { align: 'center' })
-        doc.setFontSize(12).setFont(undefined, 'normal')
-        doc.text(`Del día: ${moment(fechaInicio).format('DD/MM/YYYY')}`, 105, 58, { align: 'center' })
+        // Encabezado igual al corte de hospital (sin direccion), en mm.
+        doc.addImage(logo, 'PNG', 15, 2, 30, 30)
+        doc.setFontSize(7).setFont(undefined, 'bold')
+        doc.text('Hospital de Especialidades', 15, 33)
+        doc.setFontSize(10).setFont(undefined, 'bold')
+        doc.text('Corte de honorarios del día ' + this.selectedDateFormatted, 50, 10)
+        doc.text('Fecha de generación: ' + moment(new Date()).format('DD/MM/YYYY'), 50, 15)
+        doc.text('Informe generado por: ' + this.currentUser.user, 50, 20)
+        this.lineasCierre(doc, this.cierre, 50, 25, 5)
         doc.setFontSize(12).setFont(undefined, 'bold')
-        doc.text(`Por total: Q${mp.totalMetodosPago.toFixed(2)}`, 14, 66)
+        doc.text(`Por total: Q${mp.totalMetodosPago.toFixed(2)}`, 14, 42)
 
         // Cada seccion solo aparece si tiene informacion; se van apilando hacia abajo.
-        let y = 76
+        let y = 52
         const seccion = (titulo, dibujar) => {
           if (y > doc.internal.pageSize.getHeight() - 70) { doc.addPage(); y = 20 }
           doc.setFontSize(14).setFont(undefined, 'bold')
@@ -1498,16 +1496,18 @@ export default {
         }
 
         // Resumen de pagos al medico del dia
-        const resumen = data.resumenPagos || { efectivo: 0, transferenciaMedico: 0, totalPendiente: 0 }
+        const resumen = data.resumenPagos || {}
         const efectivo = Number(resumen.efectivo) || 0
         const transferenciaMedico = Number(resumen.transferenciaMedico) || 0
+        const transferenciaPaciente = Number(resumen.transferenciaPaciente) || 0
         const totalPendiente = Number(resumen.totalPendiente) || 0
-        if (efectivo + transferenciaMedico + totalPendiente > 0) {
+        if (efectivo + transferenciaMedico + transferenciaPaciente + totalPendiente > 0) {
           seccion('Resumen de pagos del día', startY => doc.autoTable({
             body: [
               ['Efectivo', `Q${efectivo.toFixed(2)}`],
-              ['Transferencia a médico', `Q${transferenciaMedico.toFixed(2)}`],
-              ['Total entregado', `Q${(efectivo + transferenciaMedico).toFixed(2)}`],
+              ['Depósito a médico', `Q${transferenciaMedico.toFixed(2)}`],
+              ['Transferencia del paciente', `Q${transferenciaPaciente.toFixed(2)}`],
+              ['Total entregado', `Q${(efectivo + transferenciaMedico + transferenciaPaciente).toFixed(2)}`],
               ['Total pendiente de pago', `Q${totalPendiente.toFixed(2)}`]
             ],
             startY,
@@ -1548,12 +1548,14 @@ export default {
       const fechaInicio = this.selectedDate
       const fechaFin = this.selectedDate
       Promise.all([
+        this.cierreDelDia(),
         // porCobro: pagados el dia de su voucher; sin pagar, los de cuentas cobradas en el dia.
         axios.get(apiUrl + '/reporte/medicos/honorarios', { params: { fechaInicio: fechaInicio, fechaFin: fechaFin, porCobro: 1 } }),
         // Cuentas cobradas del dia: de aqui sale el desglose por metodo de pago de honorarios.
         axios.get(apiUrl + '/cuentas/listCortesPerDate', { params: { fecha_corte: this.selectedDate } })
       ])
-        .then(([response, cortes]) => {
+        .then(([cierre, response, cortes]) => {
+          this.cierre = cierre
           this.dataMedicos = response.data
           this.cortesDia = cortes.data
           this.generarPDFMedicos()

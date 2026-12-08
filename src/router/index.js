@@ -175,7 +175,7 @@ const EnfermeriaRoutes = (prop) => [
   { path: 'reingresos', name: `${prop}.reingresos`, meta: { auth: true, name: 'reingresos', roles: [1, 3, 9, 10, 11] }, component: Reingresos },
   { path: 'egresos', name: `${prop}.egresos`, meta: { auth: true, name: 'egresos', roles: [1, 3, 9, 10, 11] }, component: EgresosParent },
   { path: 'AsignarHabitacion', name: `${prop}.AsignarHabitacion`, meta: { auth: true, name: 'AsignarHabitacion', roles: [1, 3, 9, 10, 11] }, component: AsignarHabitacion },
-  { path: 'VentaLibre', name: `${prop}.VentaLibre`, meta: { auth: true, name: 'VentaLibre', roles: [1, 3, 9] }, component: VentaLibre }
+  { path: 'VentaLibre', name: `${prop}.VentaLibre`, meta: { auth: true, name: 'VentaLibre', roles: [1, 3, 9, 11] }, component: VentaLibre }
 ]
 
 const FarmaciaRoutes = (prop) => [
