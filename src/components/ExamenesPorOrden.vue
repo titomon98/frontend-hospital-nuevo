@@ -117,8 +117,9 @@ export default {
     }
   },
   watch: {
-    // Al abrir otro paciente se selecciona su orden más reciente.
-    items () { if (!this.ordenes.some(o => o.clave === this.seleccionada)) this.seleccionada = null }
+    // Al abrir otro paciente se selecciona su orden más reciente. Se ignora la lista vacía:
+    // al recargar (p. ej. tras revisar) el padre vacía primero y no debe perderse la orden elegida.
+    items (lista) { if (lista.length && !this.ordenes.some(o => o.clave === this.seleccionada)) this.seleccionada = null }
   }
 }
 </script>
