@@ -102,7 +102,7 @@
         >
       </template>
     </b-modal>
-    <b-modal size="lg" id="modal-add-evolucion" ref="modal-add-evolucion" :title-html="tpModal('Evolución de paciente')" @hidden="avisoModal = ''">
+    <b-modal size="lg" id="modal-add-evolucion" ref="modal-add-evolucion" :title-html="tpModal('Evolución de paciente')" @hidden="avisoModal = ''; cancelarEdicionNota()">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -119,6 +119,7 @@
         max-rows="12"
         placeholder="Ingresar evolución de paciente"
       ></b-form-textarea>
+      <div v-if="notaEditando" class="small text-warning mt-1">Editando una nota ya registrada. <b-link @click="cancelarEdicionNota">Cancelar edición</b-link></div>
       <h5 class="mt-4">EVOLUCIONES REGISTRADAS</h5>
       <vuetable
           ref="vuetableRecetas"
@@ -127,11 +128,17 @@
           :query-params="makeQueryParamsReceta"
           :per-page="perPage"
           :reactive-api-url="true"
-          :fields="fieldsReceta"
+          :fields="[...fieldsReceta, { name: '__slot:acciones', title: '' }]"
           pagination-path
           @vuetable:pagination-data="onPaginationDataReceta"
           :row-class="tituloVer === 'Ver notas de enfermería del paciente' ? getRowClass : () => ''"
         >
+          <template slot="acciones" slot-scope="props">
+            <div v-if="puedeEditarNota(props.rowData)" class="text-nowrap">
+              <b-button size="sm" variant="outline-primary" title="Editar" @click="editarNota('evoluciones', 'evolucion', props.rowData)"><i class="ri-edit-line"></i></b-button>
+              <b-button size="sm" variant="outline-danger" title="Anular" @click="anularNota('evoluciones', props.rowData)"><i class="ri-delete-bin-line"></i></b-button>
+            </div>
+          </template>
         </vuetable>
         <vuetable-pagination-bootstrap
           ref="paginationReceta"
@@ -139,14 +146,14 @@
         />
       <template #modal-footer="{}">
         <b-button variant="primary" @click="saveEvolucion()"
-          >Guardar</b-button
+          >{{ notaEditando ? 'Guardar cambios' : 'Guardar' }}</b-button
         >
         <b-button variant="danger" @click="closeModal('add-evolucion')"
           >Cerrar</b-button
         >
       </template>
     </b-modal>
-    <b-modal size="lg" id="modal-add-orden" ref="modal-add-orden" :title-html="tpModal('Orden médica')" @hidden="avisoModal = ''">
+    <b-modal size="lg" id="modal-add-orden" ref="modal-add-orden" :title-html="tpModal('Orden médica')" @hidden="avisoModal = ''; cancelarEdicionNota()">
       <b-alert
         :show="alertCountDownError"
         dismissible
@@ -163,6 +170,7 @@
         max-rows="12"
         placeholder="Agregar órden médica"
       ></b-form-textarea>
+      <div v-if="notaEditando" class="small text-warning mt-1">Editando una nota ya registrada. <b-link @click="cancelarEdicionNota">Cancelar edición</b-link></div>
       <h5 class="mt-4">ÓRDENES MÉDICAS REGISTRADAS</h5>
       <vuetable
           ref="vuetableRecetas"
@@ -171,11 +179,17 @@
           :query-params="makeQueryParamsReceta"
           :per-page="perPage"
           :reactive-api-url="true"
-          :fields="fieldsReceta"
+          :fields="[...fieldsReceta, { name: '__slot:acciones', title: '' }]"
           pagination-path
           @vuetable:pagination-data="onPaginationDataReceta"
           :row-class="tituloVer === 'Ver notas de enfermería del paciente' ? getRowClass : () => ''"
         >
+          <template slot="acciones" slot-scope="props">
+            <div v-if="puedeEditarNota(props.rowData)" class="text-nowrap">
+              <b-button size="sm" variant="outline-primary" title="Editar" @click="editarNota('ordenes', 'orden', props.rowData)"><i class="ri-edit-line"></i></b-button>
+              <b-button size="sm" variant="outline-danger" title="Anular" @click="anularNota('ordenes', props.rowData)"><i class="ri-delete-bin-line"></i></b-button>
+            </div>
+          </template>
         </vuetable>
         <vuetable-pagination-bootstrap
           ref="paginationReceta"
@@ -183,7 +197,7 @@
         />
       <template #modal-footer="{}">
         <b-button variant="primary" @click="saveOrden()"
-          >Guardar</b-button
+          >{{ notaEditando ? 'Guardar cambios' : 'Guardar' }}</b-button
         >
         <b-button variant="danger" @click="closeModal('add-orden')"
           >Cerrar</b-button
@@ -1181,6 +1195,7 @@ import { intervaloReferencia } from '../../../../Utils/referenciaLab'
 import { xray } from '../../../../config/pluginInit'
 import DatatableHeading from '../../../Tables/DatatableHeading'
 import revisionConsumosMixin from '../../../../mixins/revisionConsumos'
+import editarNotasMixin from '../../../../mixins/editarNotas'
 import Vuetable from 'vuetable-2/src/components/Vuetable'
 import VuetablePaginationBootstrap from '../../../../components/common/VuetablePaginationBootstrap'
 import useVuelidate from '@vuelidate/core'
@@ -1202,7 +1217,7 @@ import { cargarDetalle, excelDetalle } from '../../../../Utils/detalleCuenta'
 import HistorialCuentaModal from '../../../../components/HistorialCuentaModal'
 
 export default {
-  mixins: [revisionConsumosMixin],
+  mixins: [revisionConsumosMixin, editarNotasMixin],
   name: 'Intensivo',
   components: {
     HistorialCuentaModal,
@@ -2408,6 +2423,7 @@ export default {
     },
     saveEvolucion () {
       const me = this
+      if (me.notaEditando) return me.guardarEdicionNota()
       if (me.form.evolucion !== null) {
         axios.post(apiUrl + '/evoluciones/create', {
           form: me.form, user: me.currentUser.user })
@@ -2431,6 +2447,7 @@ export default {
     },
     saveOrden () {
       const me = this
+      if (me.notaEditando) return me.guardarEdicionNota()
       if (me.form.orden !== null) {
         axios.post(apiUrl + '/ordenes/create', {
           form: me.form, user: me.currentUser.user })
