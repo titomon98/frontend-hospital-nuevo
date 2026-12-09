@@ -11,6 +11,9 @@
         <b-tab v-for="t in tabsTablas" :key="t.key" :title="`${t.titulo} (${t.filas.length})`" lazy>
           <tabla-manejo :filas="t.filas" :campo-total="t.campoTotal" :columnas="t.columnas" />
         </b-tab>
+        <b-tab :title="`Laboratorios (${examenesLab.length})`" lazy>
+          <examenes-por-orden :items="examenesLab" ver-precios solo-lectura />
+        </b-tab>
         <b-tab :title="`Servicios (${totalServicios})`" lazy>
           <div v-for="g in gruposServicios" :key="g.key" class="mb-4">
             <h5>{{ g.titulo }}</h5>
@@ -86,6 +89,8 @@ import axios from 'axios'
 import { apiUrl } from '../config/constant'
 import { camposDe, suma } from '../Utils/manejo'
 import TablaManejo from './TablaManejo'
+import ExamenesPorOrden from './ExamenesPorOrden'
+import moment from 'moment'
 import cuentaParcialPdfMixin from '../mixins/cuentaParcialPdfMixin'
 import expedienteDocsMixin from '../mixins/expedienteDocsMixin'
 import { cargarDetalle, excelDetalle } from '../Utils/detalleCuenta'
@@ -98,7 +103,7 @@ const filasCobrables = (filas) => (filas || []).filter(f => f.estado === undefin
 
 export default {
   name: 'DetalleManejoModal',
-  components: { TablaManejo },
+  components: { TablaManejo, ExamenesPorOrden },
   mixins: [cuentaParcialPdfMixin, expedienteDocsMixin],
   data () {
     return {
@@ -139,11 +144,25 @@ export default {
         { key: 'quir', titulo: 'Material quirúrgico', filas: cobrables(d.quirurgicos), campoTotal: 'total', columnas },
         { key: 'anest', titulo: 'Anestésicos', filas: cobrables(d.anestesicos), campoTotal: 'total', columnas },
         { key: 'com', titulo: 'Material común', filas: cobrables(d.comunes), campoTotal: 'total', columnas },
-        { key: 'lab', titulo: 'Laboratorios', filas: d.laboratorio, campoTotal: 'total' },
         { key: 'hon', titulo: 'Detalle de honorarios', filas: d.honorarios, campoTotal: 'total' },
         { key: 'sala', titulo: 'Sala de operaciones', filas: d.sala, campoTotal: 'total' },
         { key: 'hab', titulo: 'Habitaciones', filas: d.habitaciones, campoTotal: 'costo_habitacion' }
       ]
+    },
+    // Exámenes cobrables (estado 4 = anulado/incorrecto) con la forma que usa ExamenesPorOrden:
+    // una orden = misma cuenta de laboratorio, mismo usuario, mismo minuto.
+    examenesLab () {
+      return (this.data.laboratorio || []).filter(e => Number(e.estado) !== 4).map(e => ({
+        id: e.id,
+        id_cuenta: e.id_lab_cuentas,
+        created_by: e.created_by,
+        registrado_por: e.created_by,
+        // createdAt llega ya en hora GT como 'DD/MM/YYYY HH:mm'.
+        fecha_hora: moment(e.createdAt, 'DD/MM/YYYY HH:mm').format('YYYY-MM-DDTHH:mm'),
+        medico: (e.comision && e.comision !== 'NO APLICA') ? e.comision : (e.referido || ''),
+        nombre_examen: e.examen,
+        total: e.total
+      }))
     },
     gruposServicios () {
       const s = this.data.servicios

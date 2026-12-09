@@ -74,7 +74,9 @@ export default {
     items: { type: Array, default: () => [] },
     verPrecios: Boolean,
     puedeEliminar: Boolean,
-    puedeRevisar: Boolean
+    puedeRevisar: Boolean,
+    // Solo consulta (Detalle completo): sin revisión ni acciones.
+    soloLectura: Boolean
   },
   data () {
     return { seleccionada: null, revisando: false }
@@ -86,6 +88,14 @@ export default {
     detalle () { return this.actual ? this.actual.examenes : [] },
     totalDetalle () { return this.detalle.filter(e => e.revision !== 'incorrecto').reduce((a, e) => a + (parseFloat(e.total) || 0), 0).toFixed(2) },
     camposOrdenes () {
+      if (this.soloLectura) {
+        return [
+          { key: 'numero', label: 'No. de orden' },
+          { key: 'fecha', label: 'Fecha y hora de solicitud' },
+          { key: 'medico', label: 'Médico referido' },
+          { key: 'total', label: 'Total' }
+        ]
+      }
       return [
         { key: 'numero', label: 'Orden' },
         { key: 'fecha', label: 'Fecha de solicitud' },
@@ -95,6 +105,7 @@ export default {
       ]
     },
     camposDetalle () {
+      if (this.soloLectura) return [{ key: 'nombre_examen', label: 'Examen' }, { key: 'total', label: 'Precio' }]
       return [
         { key: 'tipo_examen', label: 'Tipo' },
         { key: 'nombre_examen', label: 'Examen' },
