@@ -1045,6 +1045,9 @@
       <b-form @submit="$event.preventDefault()">
         <b-row class="ml-2">
           <b-col md="3">
+            <FechaRealizacionExamen v-model="formExamen.fecha_realizacion" :seleccionados="selectedExamenes" @repreciar="selectedExamenes = $event" />
+          </b-col>
+          <b-col md="3">
             <b-form-group label="Nombre del medico:">
               <v-select
                 name="medico"
@@ -1382,6 +1385,7 @@ import 'jspdf-autotable'
 import Multiselect from 'vue-multiselect'
 import RevisarConsumos from '../../../../components/RevisarConsumos'
 import ExamenesPorOrden from '../../../../components/ExamenesPorOrden'
+import FechaRealizacionExamen from '../../../../components/FechaRealizacionExamen'
 import { claseFilaDiaNoche } from '../../../../config/fechas'
 import { camposRevision } from '../../../../config/revisionConsumo'
 import HistorialCuentaModal from '../../../../components/HistorialCuentaModal'
@@ -1396,7 +1400,8 @@ export default {
     'datatable-heading': DatatableHeading,
     Multiselect,
     'revisar-consumos': RevisarConsumos,
-    ExamenesPorOrden
+    ExamenesPorOrden,
+    FechaRealizacionExamen
   },
   setup () {
     return { $v: useVuelidate() }
@@ -2046,6 +2051,7 @@ export default {
       selectedExamenes: [],
       TotalAPagar2: 0,
       formExamen: {
+        fecha_realizacion: '',
         id: 0,
         nombre: '',
         apellido: '',
@@ -2551,6 +2557,7 @@ export default {
           this.formExamen.edad = 0
           this.formExamen.comision = ''
           this.formExamen.total = 0
+          this.formExamen.fecha_realizacion = ''
           this.formExamen.correo = ''
           this.formExamen.whatsapp = ''
           this.formExamen.numero_muestra = ''
@@ -3631,7 +3638,8 @@ export default {
       axios.get(apiUrl + '/examenesAlmacenados/getSearch',
         {
           params: {
-            search: search
+            search: search,
+            fecha: this.formExamen.fecha_realizacion || undefined
           }
         }
       ).then((response) => {
@@ -3641,7 +3649,7 @@ export default {
     onSearch_id_examenes_almacenados (search, loading) {
       // Buscar por texto en el servidor y REEMPLAZAR las opciones (no acumular),
       // para que el desplegable muestre solo lo que coincide con lo escrito.
-      axios.get(apiUrl + '/examenesAlmacenadosBuscar/getSearch', { params: { search: search, page: 1, perPage: 20 } })
+      axios.get(apiUrl + '/examenesAlmacenadosBuscar/getSearch', { params: { search: search, page: 1, perPage: 20, fecha: this.formExamen.fecha_realizacion || undefined } })
         .then((response) => {
           this.examenes_almacenadosCache = (response.data && response.data.data) || []
         })

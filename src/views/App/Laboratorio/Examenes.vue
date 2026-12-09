@@ -215,6 +215,7 @@
         </b-row>
         <b-row class="ml-2">
           <b-col md="12">
+            <FechaRealizacionExamen v-model="form.fecha_realizacion" :seleccionados="selectedExamenes" @repreciar="selectedExamenes = $event" />
             <b-form-group label="Exámenes:">
               <div v-if="isLoading">
                 <p>Cargando...</p>
@@ -564,6 +565,7 @@ import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import logo from '../../../../src/assets/images/logoLab.jpg'
 import Multiselect from 'vue-multiselect'
+import FechaRealizacionExamen from '../../../components/FechaRealizacionExamen'
 import JsPDF from 'jspdf'
 import { mapGetters } from 'vuex'
 import { intervaloReferencia } from '../../../Utils/referenciaLab'
@@ -579,7 +581,8 @@ export default {
     'datatable-heading': DatatableHeading,
     IqCard,
     /* quillEditor */
-    Multiselect
+    Multiselect,
+    FechaRealizacionExamen
   },
   setup () {
     return { $v: useVuelidate() }
@@ -681,6 +684,7 @@ export default {
       examenId: null,
       form: {
         id: 0,
+        fecha_realizacion: '',
         nombre: '',
         apellido: '',
         edad: null,
@@ -1042,6 +1046,7 @@ export default {
           this.selectedExpediente = null
           this.encargados = []
           this.TotalAPagar = 0
+          this.form.fecha_realizacion = ''
           this.isLoading = false
           this.selectedExamenes = []
           this.currentPageExa = 1
@@ -1200,7 +1205,8 @@ export default {
       const params = {
         search: search,
         page: this.currentPageExa,
-        perPage: 20
+        perPage: 20,
+        fecha: this.form.fecha_realizacion || undefined
       }
 
       axios.get(apiUrl + '/examenesAlmacenadosBuscar/getSearch', { params })

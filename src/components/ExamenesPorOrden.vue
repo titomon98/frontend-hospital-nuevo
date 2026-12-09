@@ -13,6 +13,7 @@
         :tbody-tr-class="e => e && e.revision === 'incorrecto' ? 'table-danger text-muted' : ''">
         <template #cell(nombre_examen)="row">
           <s v-if="row.item.revision === 'incorrecto'">{{ row.value }}</s><span v-else>{{ row.value }}</span>
+          <small v-if="row.item.fecha_realizacion" class="d-block text-muted">Realizado: {{ row.item.fecha_realizacion | fechaHora }}</small>
         </template>
         <template #cell(total)="row">Q{{ row.item.total }}</template>
         <template #cell(revision)="row">
