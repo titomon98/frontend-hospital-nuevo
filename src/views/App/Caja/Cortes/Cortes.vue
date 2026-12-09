@@ -310,7 +310,6 @@ import CierreCaja from '../../../../components/CierreCaja'
 import moment from 'moment'
 import logo from '../../../../../src/assets/images/logo.png'
 import { numeroALetras } from '../../../../Utils/numeroALetras'
-import { sinLabExterno, totalLabExterno } from '../../../../Utils/labExterno'
 
 export default {
   name: 'Bank',
@@ -703,10 +702,10 @@ export default {
         // Los servicios se muestran sumados dentro de material médico quirúrgico.
         const OxigenoTotal = totalOxigeno(data.consumos)
         const MaterialQuirurgicoConServicios = ConsumoQuirurgicosTotal + ConsumoTotal - OxigenoTotal
-        const ExamenesTotal = data.examenes.reduce((acc, item) => acc + parseFloat(item.total), 0) + totalLabExterno(data.honorarios) // % de laboratorios externos: va con el laboratorio
+        const ExamenesTotal = data.examenes.reduce((acc, item) => acc + parseFloat(item.total), 0)
         const ServicioSalaOperacionesTotal = data.salaOperaciones.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const TotalHonorarios = sinLabExterno(data.honorarios).reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const medicosOrdenados = sinLabExterno(data.honorarios).sort((a, b) => b.total - a.total)
+        const TotalHonorarios = data.honorarios.reduce((acc, item) => acc + parseFloat(item.total), 0)
+        const medicosOrdenados = data.honorarios.sort((a, b) => b.total - a.total)
 
         const TotalGeneral = ConsumoTotal + ConsumoComunTotal + ConsumoMedicamentosTotal + ConsumoAnestesicosTotal + ConsumoQuirurgicosTotal + ServicioSalaOperacionesTotal + hospitalizacion
         const TotalGeneral2 = ConsumoTotal + ConsumoComunTotal + ConsumoMedicamentosTotal + ConsumoAnestesicosTotal + ConsumoQuirurgicosTotal + ServicioSalaOperacionesTotal + hospitalizacion

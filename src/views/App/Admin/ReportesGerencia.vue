@@ -356,14 +356,8 @@ export default {
         if (p.cargos.habitaciones.length) {
           y = this.tabla(doc, y, [['Habitación', 'Costo base', 'Ingreso', 'Salida']], p.cargos.habitaciones.map(h => [h.tipo, h.costo_base, h.ingreso, h.salida]))
         }
-        // Reporte interno: el % de laboratorios externos va aparte, con el nombre del laboratorio.
-        const honorarios = p.cargos.honorarios.filter(h => !h.lab_externo)
-        const labsExternos = p.cargos.honorarios.filter(h => h.lab_externo)
-        if (honorarios.length) {
-          y = this.tabla(doc, y, [['Médico', 'Honorario', 'Total']], honorarios.map(h => [h.medico, h.descripcion, h.total]))
-        }
-        if (labsExternos.length) {
-          y = this.tabla(doc, y, [[{ content: 'LABORATORIOS EXTERNOS', colSpan: 3 }], ['Laboratorio', 'Descripción', 'Total']], labsExternos.map(h => [h.lab_etiqueta, h.descripcion, h.total]))
+        if (p.cargos.honorarios.length) {
+          y = this.tabla(doc, y, [['Médico', 'Honorario', 'Total']], p.cargos.honorarios.map(h => [h.medico, h.descripcion, h.total]))
         }
         if (p.cargos.cirugias.length) {
           y = this.tabla(doc, y, [['Categoría', 'Descripción', 'Horas', 'Total']], p.cargos.cirugias.map(c => [c.categoria, c.descripcion, c.horas, c.total]))

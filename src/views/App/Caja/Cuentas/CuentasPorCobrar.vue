@@ -1130,13 +1130,11 @@ export default {
 
       // Para el paciente la hoja suma todo; el laboratorio se cobra en su caja.
       doc.text('LABORATORIOS ....................................................................................', 20, totalY += 7)
-      // El % de laboratorios externos es honorario, pero al paciente se le muestra con laboratorio.
-      const labExterno = Number(data.totalLabExterno) || 0
-      doc.text(`Q. ${(data.totalExamenes + labExterno).toFixed(2)}`, 150, totalY -= 1)
+      doc.text(`Q. ${data.totalExamenes.toFixed(2)}`, 150, totalY -= 1)
       doc.text('_________________', 150, totalY += 1)
       totalY -= 1
 
-      const subtotal = subtotalConsumos + data.totalDerechoEmergencia + (Number(data.totalExamenes) || 0) + labExterno
+      const subtotal = subtotalConsumos + data.totalDerechoEmergencia + (Number(data.totalExamenes) || 0)
 
       doc.text('SUBTOTAL ....................................................................................................', 20, totalY += 7)
       doc.text(`Q. ${subtotal.toFixed(2)}`, 150, totalY -= 1)
@@ -1149,7 +1147,7 @@ export default {
       totalY -= 1
 
       doc.text('HONORARIOS ...............................................................................................', 20, totalY += 7)
-      doc.text(`Q. ${(data.totalHonorarios - labExterno).toFixed(2)}`, 150, totalY -= 1)
+      doc.text(`Q. ${data.totalHonorarios.toFixed(2)}`, 150, totalY -= 1)
       doc.text('_________________', 150, totalY += 1)
       totalY -= 1
 

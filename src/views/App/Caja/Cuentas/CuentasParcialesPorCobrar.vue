@@ -268,7 +268,6 @@ import { mapGetters } from 'vuex'
 import JsPDF from 'jspdf'
 import 'jspdf-autotable'
 import { totalOxigeno } from '../../../../Utils/oxigeno'
-import { sinLabExterno, totalLabExterno } from '../../../../Utils/labExterno'
 
 export default {
   name: 'CuentasPorCobrarHospital',
@@ -670,10 +669,10 @@ export default {
         const ConsumoComunTotal = data.consumosComunes.reduce((acc, item) => acc + parseFloat(item.total), 0)
         const ConsumoMedicamentosTotal = data.consumosMedicamentos.reduce((acc, item) => acc + parseFloat(item.total), 0)
         const ConsumoQuirurgicosTotal = data.consumosQuirurgicos.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const ExamenesTotal = data.examenes.reduce((acc, item) => acc + parseFloat(item.total), 0) + totalLabExterno(data.honorarios) // % de laboratorios externos: va con el laboratorio
+        const ExamenesTotal = data.examenes.reduce((acc, item) => acc + parseFloat(item.total), 0)
         const ServicioSalaOperacionesTotal = data.salaOperaciones.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const TotalHonorarios = sinLabExterno(data.honorarios).reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const medicosOrdenados = sinLabExterno(data.honorarios).sort((a, b) => b.total - a.total)
+        const TotalHonorarios = data.honorarios.reduce((acc, item) => acc + parseFloat(item.total), 0)
+        const medicosOrdenados = data.honorarios.sort((a, b) => b.total - a.total)
 
         const TotalGeneral =
           ConsumoTotal +
