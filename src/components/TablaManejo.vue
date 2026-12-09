@@ -3,7 +3,7 @@
     <p v-if="!filas.length" class="text-muted">Sin registros.</p>
     <template v-else>
       <p v-if="campoTotal" class="mb-1"><strong>Total (registros activos):</strong> Q{{ suma(filas, campoTotal).toFixed(2) }}</p>
-      <b-table small striped bordered responsive sticky-header="400px" :items="filas" :fields="campos" :tbody-tr-class="claseFila"></b-table>
+      <b-table small striped bordered responsive sticky-header="400px" :items="filas" :fields="campos"></b-table>
     </template>
   </div>
 </template>
@@ -39,14 +39,6 @@ export default {
         .sort((a, b) => orden(a.key) - orden(b.key)) // sort estable: el resto conserva su orden
     }
   },
-  methods: {
-    suma,
-    // Registros anulados (estado distinto de 1): tachados; no suman al total.
-    claseFila (f) { return f && f.estado !== undefined && f.estado !== null && Number(f.estado) !== 1 ? 'text-muted tachado' : '' }
-  }
+  methods: { suma }
 }
 </script>
-
-<style scoped>
-::v-deep .tachado td { text-decoration: line-through; }
-</style>

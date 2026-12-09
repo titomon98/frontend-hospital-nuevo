@@ -93,6 +93,9 @@ import { cargarDetalle, excelDetalle } from '../Utils/detalleCuenta'
 const ESTADOS_INTERNADO = [1, 3, 4, 5, 91, 93, 94, 95]
 
 // Todo lo registrado en una cuenta, sin resumir (Gerencia: los 3 de manejo).
+// Consumos y servicios: solo lo que se cobra (estado 1); los anulados no se muestran.
+const filasCobrables = (filas) => (filas || []).filter(f => f.estado === undefined || f.estado === null || Number(f.estado) === 1)
+
 export default {
   name: 'DetalleManejoModal',
   components: { TablaManejo },
@@ -126,15 +129,16 @@ export default {
     },
     tabsTablas () {
       const d = this.data
+      const cobrables = filasCobrables
       // Consumos: solo estas columnas, en este orden.
       const columnas = [['producto', 'Nombre'], ['presentacion', 'Clase (presentación)'], ['cantidad', 'Cantidad administrada'],
         ['total', 'Total precio de venta'], ['created_by', 'Suministrado por'], ['createdAt', 'Fecha y hora de suministro'],
         ['reviewed_by', 'Revisado por'], ['inconsistente', 'Inconsistencia']]
       return [
-        { key: 'med', titulo: 'Medicamentos', filas: d.medicamentos, campoTotal: 'total', columnas },
-        { key: 'quir', titulo: 'Material quirúrgico', filas: d.quirurgicos, campoTotal: 'total', columnas },
-        { key: 'anest', titulo: 'Anestésicos', filas: d.anestesicos, campoTotal: 'total', columnas },
-        { key: 'com', titulo: 'Material común', filas: d.comunes, campoTotal: 'total', columnas },
+        { key: 'med', titulo: 'Medicamentos', filas: cobrables(d.medicamentos), campoTotal: 'total', columnas },
+        { key: 'quir', titulo: 'Material quirúrgico', filas: cobrables(d.quirurgicos), campoTotal: 'total', columnas },
+        { key: 'anest', titulo: 'Anestésicos', filas: cobrables(d.anestesicos), campoTotal: 'total', columnas },
+        { key: 'com', titulo: 'Material común', filas: cobrables(d.comunes), campoTotal: 'total', columnas },
         { key: 'lab', titulo: 'Laboratorios', filas: d.laboratorio, campoTotal: 'total' },
         { key: 'hon', titulo: 'Detalle de honorarios', filas: d.honorarios, campoTotal: 'total' },
         { key: 'sala', titulo: 'Sala de operaciones', filas: d.sala, campoTotal: 'total' },
@@ -143,11 +147,12 @@ export default {
     },
     gruposServicios () {
       const s = this.data.servicios
+      const cobrables = filasCobrables
       return [
-        { key: 'calentador', titulo: 'Calentador', filas: s.calentador },
-        { key: 'oxigeno', titulo: 'Oxígeno', filas: s.oxigeno },
-        { key: 'ventilador', titulo: 'Ventilador', filas: s.ventilador },
-        { key: 'otros', titulo: 'Otros servicios', filas: s.otros }
+        { key: 'calentador', titulo: 'Calentador', filas: cobrables(s.calentador) },
+        { key: 'oxigeno', titulo: 'Oxígeno', filas: cobrables(s.oxigeno) },
+        { key: 'ventilador', titulo: 'Ventilador', filas: cobrables(s.ventilador) },
+        { key: 'otros', titulo: 'Otros servicios', filas: cobrables(s.otros) }
       ]
     },
     totalServicios () {
