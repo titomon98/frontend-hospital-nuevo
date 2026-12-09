@@ -15,7 +15,7 @@
           <s v-if="row.item.revision === 'incorrecto'">{{ row.value }}</s><span v-else>{{ row.value }}</span>
           <small v-if="row.item.fecha_realizacion" class="d-block text-muted">Realizado: {{ row.item.fecha_realizacion | fechaHora }}</small>
         </template>
-        <template #cell(total)="row">Q{{ row.item.total }}</template>
+        <template #cell(total)="row">Q{{ (parseFloat(row.item.total) || 0).toFixed(2) }}</template>
         <template #cell(revision)="row">
           <span v-if="row.item.lab_externo" class="small text-muted">—</span>
           <template v-else-if="row.item.revision">
