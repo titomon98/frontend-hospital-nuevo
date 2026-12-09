@@ -19,7 +19,7 @@
         <template #cell(revision)="row">
           <template v-if="row.item.revision">
             <b-badge :variant="row.item.revision === 'correcto' ? 'success' : 'danger'">{{ row.item.revision === 'correcto' ? 'Correcto' : 'Incorrecto' }}</b-badge>
-            <div class="small">{{ row.item.revisado_por }}</div>
+            <div class="small">{{ row.item.revisado_por }}<span v-if="row.item.revisado_at"> · {{ row.item.revisado_at | fechaHora }}</span></div>
           </template>
           <template v-else-if="puedeRevisar">
             <b-button size="sm" variant="outline-success" :disabled="revisando" @click="revisar(row.item, 'correcto')">Correcto</b-button>

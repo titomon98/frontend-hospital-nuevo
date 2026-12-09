@@ -14,7 +14,14 @@
 
       <div v-if="cargando" class="text-center my-3"><b-spinner small></b-spinner> Cargando...</div>
 
-      <b-table v-else :items="gruposVisibles" :fields="fields" small responsive class="mb-2">
+      <b-form-checkbox v-if="!cargando" v-model="soloPendientes" switch class="mb-2">Solo pendientes</b-form-checkbox>
+      <div v-if="!cargando && !dias.length" class="text-muted mb-2">{{ soloPendientes ? 'No hay consumos pendientes de revisar.' : 'Sin consumos.' }}</div>
+      <template v-for="d in (cargando ? [] : dias)">
+      <h6 :key="d.dia + '-t'" class="mt-3 mb-1">
+        {{ d.titulo }}
+        <small :class="d.pendientes ? 'text-danger' : 'text-success'">— {{ d.pendientes ? d.pendientes + ' pendiente(s)' : 'todo revisado' }}</small>
+      </h6>
+      <b-table :key="d.dia" :items="d.grupos" :fields="fields" small responsive class="mb-2">
         <template #cell(cantidad)="row">{{ totalDe(row.item) }}<small v-if="row.item.items.length > 1" class="text-muted"> ({{ row.item.items.length }} registros)</small></template>
         <template #cell(ingresado_por)="row">{{ ingresadoPor(row.item) }}</template>
         <template #cell(cantidad_real)="row">
@@ -34,6 +41,7 @@
             {{ inconsistente(row.item) ? 'Inconsistencia' : 'Confirmado' }}
           </b-badge>
           <span v-else class="text-muted">Pendiente</span>
+          <div v-if="revisado(row.item)" class="small text-muted">{{ revisionDe(row.item) }}</div>
         </template>
         <template #cell(accion)="row">
           <b-button
@@ -45,6 +53,7 @@
           >Confirmar</b-button>
         </template>
       </b-table>
+      </template>
 
       <div class="d-flex justify-content-between align-items-center">
         <span>
@@ -65,12 +74,18 @@ import { mapGetters } from 'vuex'
 const redondear = (n) => Math.round(n * 100) / 100
 const ORDEN_RUBRO = ['medicamento', 'anestesico', 'quirurgico', 'comun']
 
-// Agrupa los consumos por rubro + producto, en orden alfabetico dentro de cada rubro.
+// Dia (hora de Guatemala) en que se registro: 'YYYY-MM-DD'.
+const diaGT = (f) => f ? new Date(f).toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' }) : ''
+const fechaHoraGT = (f) => new Date(f).toLocaleString('es-GT', { timeZone: 'America/Guatemala', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })
+
+// Agrupa los consumos por dia de registro + rubro + producto, en orden alfabetico dentro
+// de cada rubro: cada dia nuevo de hospitalizacion trae sus propios pendientes.
 function agrupar (consumos, labels) {
   const mapa = {}
   for (const c of consumos) {
-    const key = `${c.rubro}|${c.tipo}|${c.nombre}`
-    if (!mapa[key]) mapa[key] = { key, rubro: c.rubro, rubro_label: labels[c.rubro] || c.rubro, nombre: c.nombre, items: [] }
+    const dia = diaGT(c.createdAt)
+    const key = `${dia}|${c.rubro}|${c.tipo}|${c.nombre}`
+    if (!mapa[key]) mapa[key] = { key, dia, rubro: c.rubro, rubro_label: labels[c.rubro] || c.rubro, nombre: c.nombre, items: [] }
     mapa[key].items.push(c)
   }
   const unicos = (arr) => [...new Set(arr.filter(Boolean))].join(', ')
@@ -112,6 +127,7 @@ export default {
       cargando: false,
       guardando: false,
       alertText: '',
+      soloPendientes: false,
       fields: [
         { key: 'rubro_label', label: 'Rubro' },
         { key: 'nombre', label: 'Consumo' },
@@ -146,6 +162,23 @@ export default {
     // Si viene rubro (pestaña activa), se muestran solo los consumos de ese rubro.
     // Un renglon por producto (mismo rubro y nombre), en orden alfabetico.
     gruposVisibles () { return this.rubro ? this.grupos.filter(g => g.rubro === this.rubro) : this.grupos },
+    // Grupos por dia, del mas reciente al mas antiguo.
+    dias () {
+      const porDia = {}
+      this.gruposVisibles
+        .filter(g => !this.soloPendientes || !this.revisado(g))
+        .forEach(g => { (porDia[g.dia] = porDia[g.dia] || []).push(g) })
+      return Object.keys(porDia).sort().reverse().map(dia => {
+        const [y, m, d] = dia.split('-').map(Number)
+        const titulo = dia ? new Date(y, m - 1, d).toLocaleDateString('es-GT', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Sin fecha'
+        return {
+          dia,
+          titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1).replace(',', ''),
+          grupos: porDia[dia],
+          pendientes: this.gruposVisibles.filter(g => g.dia === dia && !this.revisado(g)).length
+        }
+      })
+    },
     confirmados () { return this.gruposVisibles.filter(g => this.revisado(g)).length },
     todosConfirmados () { return this.gruposVisibles.length > 0 && this.confirmados >= this.gruposVisibles.length },
     revisadoPor () { return [...new Set(this.gruposVisibles.flatMap(g => g.items).filter(c => c.reviewed_by).map(c => c.reviewed_by))].join(', ') }
@@ -185,6 +218,12 @@ export default {
       })
       return [...porPersona].map(([quien, cantidad]) => `${quien} (${cantidad})`).join(', ')
     },
+    // "Revisado por Ana López el 08/12/2026 10:30" (la revision mas reciente del grupo).
+    revisionDe (g) {
+      const ultima = g.items.filter(c => c.reviewed_by).sort((a, b) => new Date(b.reviewed_at || 0) - new Date(a.reviewed_at || 0))[0]
+      if (!ultima) return ''
+      return `Revisado por ${ultima.revisado_por || ultima.reviewed_by}${ultima.reviewed_at ? ' el ' + fechaHoraGT(ultima.reviewed_at) : ''}`
+    },
     totalDe (g) { return redondear(g.items.reduce((a, c) => a + parseFloat(c.cantidad), 0)) },
     revisado (g) { return g.items.every(c => c.reviewed_by) },
     inconsistente (g) { return g.items.some(c => Number(c.inconsistente) === 1) },
@@ -223,6 +262,7 @@ export default {
           item.inconsistente = reales[k] !== parseFloat(item.cantidad) ? 1 : 0
           item.cantidad = reales[k].toFixed(2)
           item.reviewed_by = this.currentUser.user
+          item.reviewed_at = new Date().toISOString()
           if (data && data.finalizado) this.$emit('finalizado', data.estado)
         }
       } catch (error) {
