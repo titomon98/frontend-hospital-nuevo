@@ -16,6 +16,7 @@
 
       <b-table v-else :items="gruposVisibles" :fields="fields" small responsive class="mb-2">
         <template #cell(cantidad)="row">{{ totalDe(row.item) }}<small v-if="row.item.items.length > 1" class="text-muted"> ({{ row.item.items.length }} registros)</small></template>
+        <template #cell(ingresado_por)="row">{{ ingresadoPor(row.item) }}</template>
         <template #cell(cantidad_real)="row">
           <b-form-input
             v-if="!revisado(row.item)"
@@ -78,7 +79,6 @@ function agrupar (consumos, labels) {
       ...g,
       items: g.items.sort((a, b) => a.id - b.id),
       administrado_en: unicos(g.items.map(c => c.administrado_en)),
-      ingresado_por: unicos(g.items.map(c => c.ingresado_por)),
       _real: redondear(g.items.reduce((a, c) => a + parseFloat(c.cantidad), 0))
     }))
     .sort((a, b) => (ORDEN_RUBRO.indexOf(a.rubro) - ORDEN_RUBRO.indexOf(b.rubro)) || a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }))
@@ -175,6 +175,15 @@ export default {
       } finally {
         this.cargando = false
       }
+    },
+    // Cantidad que ingresó cada persona: "Fabiola Mul (2), Lesly De Leon (1)".
+    ingresadoPor (g) {
+      const porPersona = new Map()
+      g.items.forEach(c => {
+        const quien = c.ingresado_por || 'Sin registro'
+        porPersona.set(quien, redondear((porPersona.get(quien) || 0) + parseFloat(c.cantidad)))
+      })
+      return [...porPersona].map(([quien, cantidad]) => `${quien} (${cantidad})`).join(', ')
     },
     totalDe (g) { return redondear(g.items.reduce((a, c) => a + parseFloat(c.cantidad), 0)) },
     revisado (g) { return g.items.every(c => c.reviewed_by) },
