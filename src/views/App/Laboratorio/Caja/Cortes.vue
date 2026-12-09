@@ -634,11 +634,12 @@ export default {
               return [
                 { paciente: { content: `${titulo} (${filas.length})`, colSpan: 9, styles: negrita } },
                 ...filas,
-                { paciente: { content: 'Subtotal ' + titulo.toLowerCase(), colSpan: 5, styles: { fontStyle: 'bold' } }, valorOriginal: 'Q' + sub('original').toFixed(2), valorDescuento: 'Q' + sub('descuento').toFixed(2), total: 'Q' + sub('cobrado').toFixed(2) }
+                { subtotal: true, paciente: { content: 'Subtotal ' + titulo.toLowerCase(), colSpan: 5 }, valorOriginal: 'Q' + sub('original').toFixed(2), valorDescuento: 'Q' + sub('descuento').toFixed(2), total: 'Q' + sub('cobrado').toFixed(2) }
               ]
             }),
             margin: { top: 5, bottom: 2.5, left: 1.5, right: 1.5 },
             styles: { fontSize: 8 },
+            didParseCell: (d) => { if (d.section === 'body' && d.row.raw.subtotal) d.cell.styles.fontStyle = 'bold' },
             headStyles: {
               fillColor: [21, 21, 21],
               textColor: [225, 225, 225],
