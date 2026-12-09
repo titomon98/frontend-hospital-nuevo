@@ -312,7 +312,8 @@ ANTE MI
       function escribirTexto (texto, x, y, size = 10, fontStyle = 'normal') {
         doc.setFontSize(size)
         doc.setFont('helvetica', fontStyle)
-        doc.text(texto, x, y)
+        // jsPDF truena con null/undefined o numeros: un dato sin llenar rompia todo el PDF.
+        doc.text(texto == null ? '' : String(texto), x, y)
       }
 
       dibujarRect(10, 5, 200, 250)

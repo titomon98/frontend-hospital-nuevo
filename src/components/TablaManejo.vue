@@ -11,7 +11,11 @@
 <script>
 import { camposDe, suma } from '../Utils/manejo'
 
-// Tabla con todas las columnas que trae cada registro (DetalleManejoModal).
+// Tabla con todas las columnas que trae cada registro (DetalleManejoModal), con el nombre
+// (medicamento, servicio, examen...) y los montos primero. Sin columnas de descripción.
+const PRIMERO = ['producto', 'servicio', 'examen', 'medico', 'sala', 'habitacion', 'tipo', 'presentacion', 'cantidad', 'precio_venta', 'precio', 'subtotal', 'total']
+const orden = (k) => (PRIMERO.includes(k) ? PRIMERO.indexOf(k) : PRIMERO.length)
+
 export default {
   name: 'TablaManejo',
   props: {
@@ -19,7 +23,11 @@ export default {
     campoTotal: { type: String, default: '' }
   },
   computed: {
-    campos () { return camposDe(this.filas) }
+    campos () {
+      return camposDe(this.filas)
+        .filter(c => !/(^|_)descripcion$/.test(c.key))
+        .sort((a, b) => orden(a.key) - orden(b.key)) // sort estable: el resto conserva su orden
+    }
   },
   methods: { suma }
 }
