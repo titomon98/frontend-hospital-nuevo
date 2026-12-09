@@ -3,7 +3,7 @@
     <p v-if="!filas.length" class="text-muted">Sin registros.</p>
     <template v-else>
       <p v-if="campoTotal" class="mb-1"><strong>Total (registros activos):</strong> Q{{ suma(filas, campoTotal).toFixed(2) }}</p>
-      <b-table small striped bordered responsive sticky-header="400px" :items="filas" :fields="campos"></b-table>
+      <b-table small striped bordered responsive sticky-header="400px" :items="filas" :fields="campos" :tbody-tr-class="claseFila"></b-table>
     </template>
   </div>
 </template>
@@ -20,15 +20,33 @@ export default {
   name: 'TablaManejo',
   props: {
     filas: { type: Array, default: () => [] },
-    campoTotal: { type: String, default: '' }
+    campoTotal: { type: String, default: '' },
+    // Opcional: solo estas columnas y en este orden, [[clave, etiqueta], ...].
+    columnas: { type: Array, default: null }
   },
   computed: {
     campos () {
+      if (this.columnas) {
+        const base = Object.fromEntries(camposDe(this.filas).map(c => [c.key, c]))
+        return this.columnas.map(([key, label]) => ({
+          ...(base[key] || { key }),
+          label,
+          ...(key === 'inconsistente' ? { formatter: v => (Number(v) === 1 ? 'Sí' : 'No') } : {})
+        }))
+      }
       return camposDe(this.filas)
         .filter(c => !/(^|_)descripcion$/.test(c.key))
         .sort((a, b) => orden(a.key) - orden(b.key)) // sort estable: el resto conserva su orden
     }
   },
-  methods: { suma }
+  methods: {
+    suma,
+    // Registros anulados (estado distinto de 1): tachados; no suman al total.
+    claseFila (f) { return f && f.estado !== undefined && f.estado !== null && Number(f.estado) !== 1 ? 'text-muted tachado' : '' }
+  }
 }
 </script>
+
+<style scoped>
+::v-deep .tachado td { text-decoration: line-through; }
+</style>

@@ -9,7 +9,7 @@
       </b-form-group>
       <b-tabs content-class="mt-3" small>
         <b-tab v-for="t in tabsTablas" :key="t.key" :title="`${t.titulo} (${t.filas.length})`" lazy>
-          <tabla-manejo :filas="t.filas" :campo-total="t.campoTotal" />
+          <tabla-manejo :filas="t.filas" :campo-total="t.campoTotal" :columnas="t.columnas" />
         </b-tab>
         <b-tab :title="`Servicios (${totalServicios})`" lazy>
           <div v-for="g in gruposServicios" :key="g.key" class="mb-4">
@@ -126,11 +126,15 @@ export default {
     },
     tabsTablas () {
       const d = this.data
+      // Consumos: solo estas columnas, en este orden.
+      const columnas = [['producto', 'Nombre'], ['presentacion', 'Clase (presentación)'], ['cantidad', 'Cantidad administrada'],
+        ['total', 'Total precio de venta'], ['created_by', 'Suministrado por'], ['createdAt', 'Fecha y hora de suministro'],
+        ['reviewed_by', 'Revisado por'], ['inconsistente', 'Inconsistencia']]
       return [
-        { key: 'med', titulo: 'Medicamentos', filas: d.medicamentos, campoTotal: 'total' },
-        { key: 'quir', titulo: 'Material quirúrgico', filas: d.quirurgicos, campoTotal: 'total' },
-        { key: 'anest', titulo: 'Anestésicos', filas: d.anestesicos, campoTotal: 'total' },
-        { key: 'com', titulo: 'Material común', filas: d.comunes, campoTotal: 'total' },
+        { key: 'med', titulo: 'Medicamentos', filas: d.medicamentos, campoTotal: 'total', columnas },
+        { key: 'quir', titulo: 'Material quirúrgico', filas: d.quirurgicos, campoTotal: 'total', columnas },
+        { key: 'anest', titulo: 'Anestésicos', filas: d.anestesicos, campoTotal: 'total', columnas },
+        { key: 'com', titulo: 'Material común', filas: d.comunes, campoTotal: 'total', columnas },
         { key: 'lab', titulo: 'Laboratorios', filas: d.laboratorio, campoTotal: 'total' },
         { key: 'hon', titulo: 'Detalle de honorarios', filas: d.honorarios, campoTotal: 'total' },
         { key: 'sala', titulo: 'Sala de operaciones', filas: d.sala, campoTotal: 'total' },
