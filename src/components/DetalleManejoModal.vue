@@ -1,6 +1,6 @@
 <template>
   <div>
-  <b-modal id="DetalleManejo" :title="titulo" size="xl" scrollable no-close-on-backdrop no-close-on-esc>
+  <b-modal id="DetalleManejo" :title="titulo" size="xl" dialog-class="modal-detalle-amplio" scrollable no-close-on-backdrop no-close-on-esc>
     <b-alert :show="!!error" variant="danger" class="text-white bg-danger">{{ error }}</b-alert>
     <div v-if="cargando" class="text-center my-3"><b-spinner small></b-spinner> Cargando...</div>
     <div v-else-if="data">
@@ -217,3 +217,8 @@ export default {
   }
 }
 </script>
+
+<style>
+/* Detalle completo casi a pantalla completa (el xl de Bootstrap se queda en 1140px). */
+.modal-detalle-amplio { max-width: 95vw; }
+</style>
