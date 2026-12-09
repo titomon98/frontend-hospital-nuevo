@@ -163,6 +163,8 @@ import { mapGetters } from 'vuex'
 import CierreCaja from '../../../../components/CierreCaja'
 import moment from 'moment'
 import logoLab from '../../../../../src/assets/images/logoLab.jpg'
+// Grupos del corte (tipo_paciente lo calcula el backend; ambulatorios cuentan como hospitalizados).
+const TIPOS_PACIENTE = [['Hospitalizado', 'PACIENTES HOSPITALIZADOS'], ['Externo', 'PACIENTES EXTERNOS'], ['Emergencia', 'EMERGENCIAS']]
 
 export default {
   name: 'Bank',
@@ -539,6 +541,9 @@ export default {
           const cobrado = pagos.length ? pagos.reduce((a, p) => a + (parseFloat(p.total) || 0), 0) : Math.max(0, original - descuento)
           return {
             paciente: `${item.expediente ? item.expediente.nombres : ''} ${item.expediente ? item.expediente.apellidos : ''}`.trim(),
+            tipo: item.tipo_paciente || 'Externo',
+            examenes: (item.examenes || []).join(', '),
+            cantidadExamenes: (item.examenes || []).length,
             medico: item.medico || examen.referido || '',
             cobro: item.cobrado_por || 'Sin registro',
             factura: item.numero_factura || 'no hay numero de factura registrado',
@@ -611,6 +616,7 @@ export default {
           autoTable(this.pdf, {
             columns: [
               { header: 'Nombre del paciente', dataKey: 'paciente' },
+              { header: 'Exámenes', dataKey: 'examenes' },
               { header: 'Médico tratante', dataKey: 'medico' },
               { header: 'Cobró', dataKey: 'cobro' },
               { header: 'Factura', dataKey: 'factura' },
@@ -619,14 +625,49 @@ export default {
               { header: 'Pagado', dataKey: 'total' },
               { header: 'Fecha', dataKey: 'fecha' }
             ],
-            body: this.arrayDetalles,
+            // Separado por tipo de paciente, cada grupo con su subtotal.
+            body: TIPOS_PACIENTE.flatMap(([tipo, titulo]) => {
+              const filas = this.arrayDetalles.filter(i => i.tipo === tipo)
+              if (!filas.length) return []
+              const sub = (k) => filas.reduce((a, i) => a + i[k], 0)
+              const negrita = { fontStyle: 'bold', fillColor: [230, 230, 230] }
+              return [
+                { paciente: { content: `${titulo} (${filas.length})`, colSpan: 9, styles: negrita } },
+                ...filas,
+                { paciente: { content: 'Subtotal ' + titulo.toLowerCase(), colSpan: 5, styles: { fontStyle: 'bold' } }, valorOriginal: 'Q' + sub('original').toFixed(2), valorDescuento: 'Q' + sub('descuento').toFixed(2), total: 'Q' + sub('cobrado').toFixed(2) }
+              ]
+            }),
             margin: { top: 5, bottom: 2.5, left: 1.5, right: 1.5 },
-            styles: { fontSize: 10 },
+            styles: { fontSize: 8 },
             headStyles: {
               fillColor: [21, 21, 21],
               textColor: [225, 225, 225],
               fontStyle: 'bold'
             }
+          })
+          // Resumen por tipo de paciente.
+          autoTable(this.pdf, {
+            columns: [{ header: 'Tipo de paciente', dataKey: 'tipo' }, { header: 'Pacientes', dataKey: 'pacientes' }, { header: 'Exámenes', dataKey: 'examenes' }, { header: 'Pagado', dataKey: 'pagado' }],
+            // Por tipo; luego subtotal externos, subtotal hospital (hospitalizados + emergencias) y gran total.
+            body: (() => {
+              const fila = (titulo, tipos) => {
+                const filas = this.arrayDetalles.filter(i => tipos.includes(i.tipo))
+                return { tipo: titulo, pacientes: filas.length, examenes: filas.reduce((a, i) => a + i.cantidadExamenes, 0), pagado: 'Q' + filas.reduce((a, i) => a + i.cobrado, 0).toFixed(2) }
+              }
+              return [
+                ...TIPOS_PACIENTE.map(([tipo, titulo]) => fila(titulo, [tipo])),
+                fila('SUBTOTAL PACIENTES EXTERNOS', ['Externo']),
+                fila('SUBTOTAL HOSPITAL (hospitalizados + emergencias)', ['Hospitalizado', 'Emergencia']),
+                fila('GRAN TOTAL', TIPOS_PACIENTE.map(t => t[0]))
+              ]
+            })(),
+            didParseCell: (d) => { if (d.section === 'body' && d.row.index >= TIPOS_PACIENTE.length) d.cell.styles.fontStyle = 'bold' },
+            startY: this.pdf.lastAutoTable.finalY + 0.6,
+            margin: { top: 5, bottom: 2.5, left: 1.5 },
+            tableWidth: 12,
+            theme: 'grid',
+            styles: { fontSize: 10 },
+            headStyles: { fillColor: [21, 21, 21], textColor: [225, 225, 225], fontStyle: 'bold' }
           })
           // Total del corte y desglose por metodo de pago.
           const totalCorte = this.arrayDetalles.reduce((a, i) => a + i.cobrado, 0)
