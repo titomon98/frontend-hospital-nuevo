@@ -6,6 +6,7 @@ import JsPDF from 'jspdf'
 import 'jspdf-autotable'
 import { apiUrl } from '../config/constant'
 import { totalOxigeno } from '../Utils/oxigeno'
+import { sinLabExterno, totalLabExterno } from '../Utils/labExterno'
 
 export default {
   methods: {
@@ -51,10 +52,10 @@ export default {
         // Los servicios se muestran sumados dentro de material médico quirúrgico.
         const OxigenoTotal = totalOxigeno(data.consumos)
         const MaterialQuirurgicoConServicios = ConsumoQuirurgicosTotal + ConsumoTotal - OxigenoTotal
-        const ExamenesTotal = data.examenes.reduce((acc, item) => acc + parseFloat(item.total), 0)
+        const ExamenesTotal = data.examenes.reduce((acc, item) => acc + parseFloat(item.total), 0) + totalLabExterno(data.honorarios) // % de laboratorios externos: va con el laboratorio
         const ServicioSalaOperacionesTotal = data.salaOperaciones.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const TotalHonorarios = data.honorarios.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const medicosOrdenados = data.honorarios.sort((a, b) => b.total - a.total)
+        const TotalHonorarios = sinLabExterno(data.honorarios).reduce((acc, item) => acc + parseFloat(item.total), 0)
+        const medicosOrdenados = sinLabExterno(data.honorarios).sort((a, b) => b.total - a.total)
 
         const TotalGeneral =
           ConsumoTotal +

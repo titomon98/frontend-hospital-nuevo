@@ -16,6 +16,8 @@ export const SECCIONES = [
   { titulo: 'HONORARIOS MÉDICOS', cats: ['HONORARIOS', 'EMERGENCIAS MÉDICO INTERNO'], cols: [['FECHA', 'fecha'], ['MÉDICO TRATANTE', 'descripcion'], ['IMPORTE', 'total']] },
   { titulo: 'SALA DE OPERACIONES', cats: ['SALA DE OPERACIONES'], cols: [['FECHA', 'fecha'], ['SALA', 'sala'], ['DURACIÓN', 'duracion'], ['IMPORTE', 'total']] },
   { titulo: 'EXÁMENES DE LABORATORIO', cats: ['LABORATORIO'], cols: [['FECHA', 'fecha'], ['NO. ORDEN', 'orden'], ['NOMBRE EXAMEN', 'descripcion'], ['IMPORTE', 'total']] },
+  // % a laboratorios externos: se cobra en la caja del hospital (como honorario), por eso suma al hospital.
+  { titulo: 'LABORATORIOS EXTERNOS', cats: ['LABORATORIOS EXTERNOS'], cols: [['FECHA', 'fecha'], ['LABORATORIO', 'descripcion'], ['IMPORTE', 'total']] },
   { titulo: 'MEDICAMENTOS SUMINISTRADOS', cats: ['MEDICAMENTOS'], cols: PRODUCTO },
   { titulo: 'ANESTÉSICOS SUMINISTRADOS', cats: ['ANESTÉSICOS'], cols: PRODUCTO },
   { titulo: 'MATERIAL MÉDICO QUIRÚRGICO', cats: ['MATERIAL MÉDICO QUIRÚRGICO'], cols: PRODUCTO },

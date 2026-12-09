@@ -665,6 +665,7 @@ import moment from 'moment'
 import ExcelJS from 'exceljs'
 import { mapGetters } from 'vuex'
 import expedienteDocsMixin from '../../../../mixins/expedienteDocsMixin'
+import { sinLabExterno, totalLabExterno } from '../../../../Utils/labExterno'
 
 export default {
   name: 'Bank',
@@ -1336,10 +1337,10 @@ export default {
         const ExamenesTotal = data.examenes.reduce(
           (acc, item) => acc + Number(item.total),
           0
-        )
+        ) + totalLabExterno(data.honorarios) // % de laboratorios externos: va con el laboratorio
         const ServicioSalaOperacionesTotal = data.salaOperaciones.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const TotalHonorarios = data.honorarios.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const medicosOrdenados = data.honorarios.sort((a, b) => b.total - a.total)
+        const TotalHonorarios = sinLabExterno(data.honorarios).reduce((acc, item) => acc + parseFloat(item.total), 0)
+        const medicosOrdenados = sinLabExterno(data.honorarios).sort((a, b) => b.total - a.total)
 
         const TotalGeneral =
           ConsumoTotal +

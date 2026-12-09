@@ -1269,6 +1269,7 @@ import { claseFilaDiaNoche } from '../../../../config/fechas'
 import { camposRevision } from '../../../../config/revisionConsumo'
 import { cargarDetalle, excelDetalle } from '../../../../Utils/detalleCuenta'
 import HistorialCuentaModal from '../../../../components/HistorialCuentaModal'
+import { sinLabExterno, totalLabExterno } from '../../../../Utils/labExterno'
 
 export default {
   mixins: [revisionConsumosMixin, editarNotasMixin],
@@ -3327,10 +3328,10 @@ export default {
         const ConsumoMedicamentosTotal = data.consumosMedicamentos.reduce((acc, item) => acc + parseFloat(item.total), 0)
         const ConsumoAnestesicosTotal = data.consumosAnestesicos.reduce((acc, item) => acc + parseFloat(item.total), 0)
         let ConsumoQuirurgicosTotal = data.consumosQuirurgicos.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const ExamenesTotal = data.examenes.reduce((acc, item) => acc + parseFloat(item.total), 0)
+        const ExamenesTotal = data.examenes.reduce((acc, item) => acc + parseFloat(item.total), 0) + totalLabExterno(data.honorarios) // % de laboratorios externos: va con el laboratorio
         const ServicioSalaOperacionesTotal = data.salaOperaciones.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const TotalHonorarios = data.honorarios.reduce((acc, item) => acc + parseFloat(item.total), 0)
-        const medicosOrdenados = data.honorarios.sort((a, b) => b.total - a.total)
+        const TotalHonorarios = sinLabExterno(data.honorarios).reduce((acc, item) => acc + parseFloat(item.total), 0)
+        const medicosOrdenados = sinLabExterno(data.honorarios).sort((a, b) => b.total - a.total)
 
         const TotalGeneral =
           UsoHabitaciones +
@@ -3355,7 +3356,8 @@ export default {
           EmergenciasMedicoInterno
 
         const TotalApagar = TotalGeneral2 + TotalHonorarios
-        this.TotalApagar = TotalApagar
+        // Lo que se guarda en la cuenta sigue incluyendo el % del laboratorio externo (es honorario).
+        this.TotalApagar = TotalApagar + totalLabExterno(data.honorarios)
         const doc = new JsPDF()
 
         doc.setFontSize(10).setFont(undefined, 'bold')

@@ -17,7 +17,8 @@
         </template>
         <template #cell(total)="row">Q{{ row.item.total }}</template>
         <template #cell(revision)="row">
-          <template v-if="row.item.revision">
+          <span v-if="row.item.lab_externo" class="small text-muted">—</span>
+          <template v-else-if="row.item.revision">
             <b-badge :variant="row.item.revision === 'correcto' ? 'success' : 'danger'">{{ row.item.revision === 'correcto' ? 'Correcto' : 'Incorrecto' }}</b-badge>
             <div class="small">{{ row.item.revisado_por }}<span v-if="row.item.revisado_at"> · {{ row.item.revisado_at | fechaHora }}</span></div>
           </template>
@@ -28,11 +29,17 @@
           <span v-else class="small text-muted">Sin revisar</span>
         </template>
         <template #cell(acciones)="row">
+          <b-button v-if="row.item.lab_externo && puedeEliminar" size="sm" variant="danger"
+            :disabled="parseFloat(row.item.pagado) !== 0"
+            :title="parseFloat(row.item.pagado) !== 0 ? 'No se puede eliminar: ya se le pagó al laboratorio' : 'Eliminar'"
+            @click="eliminarLabExterno(row.item)">Eliminar</b-button>
+          <template v-else-if="!row.item.lab_externo">
           <b-button size="sm" variant="success" :disabled="row.item.revision === 'incorrecto'" @click="$emit('ver-resultado', row.item.id)">Ver resultado</b-button>
           <b-button v-if="puedeEliminar && row.item.revision !== 'incorrecto'" size="sm" variant="danger" class="ml-1"
             :disabled="parseFloat(row.item.pagado) !== 0"
             :title="parseFloat(row.item.pagado) !== 0 ? 'No se puede eliminar: el estudio ya tiene un pago registrado' : 'Eliminar estudio'"
             @click="$emit('eliminar', row.item)">Eliminar</b-button>
+          </template>
         </template>
       </b-table>
       <div v-if="verPrecios && detalle.length" class="text-right font-weight-bold">TOTAL Q{{ totalDetalle }}</div>
@@ -42,6 +49,7 @@
 
 <script>
 import axios from 'axios'
+import { mapGetters } from 'vuex'
 import { apiUrl } from '../config/constant'
 
 // Una orden = los exámenes que se ingresaron juntos (misma cuenta de laboratorio,
@@ -72,6 +80,7 @@ export default {
     return { seleccionada: null, revisando: false }
   },
   computed: {
+    ...mapGetters({ currentUser: 'currentUser' }),
     ordenes () { return agruparOrdenes(this.items) },
     actual () { return this.ordenes.find(x => x.clave === this.seleccionada) || this.ordenes[0] },
     detalle () { return this.actual ? this.actual.examenes : [] },
@@ -96,6 +105,20 @@ export default {
     }
   },
   methods: {
+    // % de laboratorio externo: internamente es un honorario; eliminarlo lo anula y lo resta de la cuenta.
+    async eliminarLabExterno (item) {
+      const ok = await this.$bvModal.msgBoxConfirm(`¿Eliminar "${item.nombre_examen}" por Q${parseFloat(item.total).toFixed(2)}? Se restará de la cuenta.`, {
+        title: 'Eliminar laboratorio externo', okTitle: 'Eliminar', cancelTitle: 'Cancelar', okVariant: 'danger', centered: true
+      })
+      if (!ok) return
+      try {
+        await axios.put(apiUrl + '/detalle_honorarios/deactivate', { delete: { id: item.id, responsable: this.currentUser.user } })
+        this.$bvToast.toast('Eliminado correctamente', { variant: 'success', solid: true })
+        this.$emit('revisado')
+      } catch (e) {
+        this.$bvToast.toast((e.response && e.response.data && e.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde', { variant: 'danger', solid: true })
+      }
+    },
     // Enfermera graduada: confirma el examen o lo marca incorrecto (se anula y hay que ingresar el correcto).
     async revisar (examen, revision) {
       if (revision === 'incorrecto') {
