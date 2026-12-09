@@ -16,17 +16,8 @@
             <b-tabs content-class="mt-3">
               <!-- HOSPITALIZACION -->
               <b-tab title="Hospitalización" active>
-                <h5 class="mt-2">Censo diario de pacientes hospitalizados</h5>
-                <b-row>
-                  <b-col md="4">
-                    <b-form-group label="Día:">
-                      <b-form-input type="date" v-model="censo.dia"></b-form-input>
-                    </b-form-group>
-                  </b-col>
-                  <b-col md="4" class="d-flex align-items-end">
-                    <b-button variant="success" v-anti-doble @click="generarCenso">Generar PDF</b-button>
-                  </b-col>
-                </b-row>
+                <h5 class="mt-2">Censo diario (todas las áreas)</h5>
+                <censo-diario />
                 <hr>
                 <h5>Censo de pacientes (fecha, paciente, médico)</h5>
                 <b-row>
@@ -149,9 +140,11 @@ import { apiUrl } from '../../../config/constant'
 import JsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import moment from 'moment'
+import CensoDiario from '../../../components/CensoDiario.vue'
 
 export default {
   name: 'ReportesGerencia',
+  components: { CensoDiario },
   mounted () {
     xray.index()
   },
@@ -163,7 +156,6 @@ export default {
       alertText: '',
       alertErrorText: '',
       alertVariant: '',
-      censo: { dia: '' },
       estad: { fechaInicio: '', fechaFin: '' },
       cobrar: { fechaInicio: '', fechaFin: '' },
       cirugias: { fechaInicio: '', fechaFin: '' },
@@ -243,24 +235,6 @@ export default {
     async pedirDatos (url, params) {
       const r = await axios.get(apiUrl + url, { params })
       return r.data
-    },
-    /* ---- Censo diario ---- */
-    async generarCenso () {
-      if (!this.censo.dia) { this.error(null, 'Debe indicar el día'); return }
-      try {
-        const p = await this.pedirDatos('/reporte/gerencia/censo', { dia: this.censo.dia })
-        if (!p.data || p.data.length === 0) { this.ok('No hay pacientes hospitalizados ese día'); return }
-        const { doc, y } = this.nuevoDoc('CENSO DE PACIENTES DEL ' + p.fechaTitulo, [])
-        const finY = this.tabla(doc,
-          y,
-          [['No.', 'Nombre Paciente', 'No. Cuarto', 'Edad', 'Médico Tratante', 'Ingreso', 'Egreso']],
-          p.data.map(d => [d.no, d.paciente, d.cuarto, d.edad, d.medico, d.ingreso, d.egreso])
-        )
-        doc.setFontSize(10)
-        doc.text('(f) _______________________________', 105, finY + 18, { align: 'center' })
-        doc.text('Enfermera que Extiende', 105, finY + 24, { align: 'center' })
-        doc.save('Censo_' + this.censo.dia + '.pdf')
-      } catch (e) { this.error(e, 'Error al generar el censo') }
     },
     /* ---- Censo de pacientes ---- */
     async generarEstadistica () {

@@ -398,6 +398,18 @@
         "is_icon_class": true,
         "icon": "ri-shopping-cart-2-line",
         "rol": [1, 3, 9, 11]
+      },
+      {
+        "title": "Censo diario",
+        "name": "Censo diario",
+        "is_active": false,
+        "link": {
+          "name": "enfermeria.censo"
+        },
+        "class_name": "",
+        "is_icon_class": true,
+        "icon": "ri-file-list-3-line",
+        "rol": [1, 3, 9]
       }
     ]
   },  
