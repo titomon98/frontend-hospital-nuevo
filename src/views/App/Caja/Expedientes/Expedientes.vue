@@ -546,6 +546,7 @@
             <b-nav tabs class="mb-3">
               <b-nav-item :active="area === 'hospitalizacion'" @click="cambiarArea('hospitalizacion')">Hospitalización</b-nav-item>
               <b-nav-item :active="area === 'emergencia'" @click="cambiarArea('emergencia')">Emergencias</b-nav-item>
+              <b-nav-item :active="area === 'incompletos'" @click="cambiarArea('incompletos')">Expedientes incompletos</b-nav-item>
             </b-nav>
             <datatable-heading
               :changePageSize="changePageSizes"
@@ -847,6 +848,20 @@ export default {
           name: 'medico.nombre',
           title: 'Médico asignado',
           dataClass: 'list-item-heading'
+        },
+        {
+          name: 'fecha_ingreso_reciente',
+          sortField: 'fecha_ingreso_reciente',
+          title: 'Fecha de ingreso',
+          dataClass: 'list-item-heading',
+          callback: (v) => (v ? moment(v).format('DD/MM/YYYY') : '')
+        },
+        {
+          name: 'hora_ingreso_reciente',
+          sortField: 'hora_ingreso_reciente',
+          title: 'Hora de ingreso',
+          dataClass: 'list-item-heading',
+          callback: (v) => (v ? String(v).slice(0, 5) : '')
         },
         {
           name: 'nacimiento',
