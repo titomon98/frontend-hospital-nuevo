@@ -87,7 +87,17 @@
           ></b-form-input>
         </b-form-group>
 
-        <b-form-group label="Cantidad en letras:">
+        <b-form-group label="Manejo de cuenta (opcional):" description="Lo que el hospital cobra sobre los honorarios (p. ej. 5%). Se descuenta del total a entregar.">
+          <b-input-group prepend="Q">
+            <b-form-input type="number" min="0" step="0.01" v-model="formVoucher.manejo_cuenta" placeholder="0.00"></b-form-input>
+            <b-input-group-append>
+              <b-button variant="outline-secondary" :disabled="!formVoucher.cantidad" @click="formVoucher.manejo_cuenta = (Math.round(Number(formVoucher.cantidad) * 5) / 100).toFixed(2)">5%</b-button>
+            </b-input-group-append>
+          </b-input-group>
+          <div class="mt-1"><strong>Total a entregar: Q{{ totalAEntregar.toFixed(2) }}</strong></div>
+        </b-form-group>
+
+        <b-form-group label="Cantidad en letras (total a entregar):">
           <b-form-input disabled :value="cantidadEnLetras"></b-form-input>
         </b-form-group>
 
@@ -116,7 +126,7 @@
           </b-row>
           <div class="mt-2"><strong>Total entregado: Q{{ totalEntregado.toFixed(2) }}</strong></div>
           <div v-if="honorariosElegidos.length && !entregadoCuadra" class="mt-1 text-danger">
-            El total entregado debe ser igual a la cantidad seleccionada (Q{{ (Number(formVoucher.cantidad) || 0).toFixed(2) }}).
+            El total entregado debe ser igual al total a entregar (Q{{ totalAEntregar.toFixed(2) }}).
           </div>
         </b-form-group>
 
@@ -334,9 +344,16 @@ export default {
   },
   computed: {
     cantidadEnLetras () {
-      // Q0 es valido (honorarios de cortesia).
+      // Q0 es valido (honorarios de cortesia). Es lo que se le paga al medico (neto).
       const c = this.formVoucher.cantidad
-      return c === null || c === '' || isNaN(c) ? '' : numeroALetras(Number(c))
+      return c === null || c === '' || isNaN(c) ? '' : numeroALetras(this.totalAEntregar)
+    },
+    manejoCuenta () {
+      return Math.round((parseFloat(this.formVoucher.manejo_cuenta) || 0) * 100) / 100
+    },
+    // Honorarios elegidos menos el manejo de cuenta.
+    totalAEntregar () {
+      return Math.round(((Number(this.formVoucher.cantidad) || 0) - this.manejoCuenta) * 100) / 100
     },
     ...mapGetters([
       'currentUser'
@@ -368,7 +385,7 @@ export default {
     },
     // Lo entregado (desglose) debe coincidir al centavo con la suma de honorarios elegidos.
     entregadoCuadra () {
-      return Math.round(this.totalEntregado * 100) === Math.round((Number(this.formVoucher.cantidad) || 0) * 100)
+      return Math.round(this.totalEntregado * 100) === Math.round(this.totalAEntregar * 100)
     }
   },
   data () {
@@ -520,7 +537,8 @@ export default {
         total: 0,
         pago_efectivo: 0,
         pago_transferencia_hospital: 0,
-        pago_transferencia_paciente: 0
+        pago_transferencia_paciente: 0,
+        manejo_cuenta: null
       }
     }
   },
@@ -1296,8 +1314,12 @@ export default {
         alert('La cantidad no puede ser negativa.')
         return
       }
+      if (this.manejoCuenta < 0 || this.manejoCuenta > Number(c)) {
+        alert('El manejo de cuenta debe estar entre Q0 y la cantidad seleccionada.')
+        return
+      }
       if (!this.entregadoCuadra) {
-        alert(`El total entregado (Q${this.totalEntregado.toFixed(2)}) debe ser igual a la cantidad seleccionada (Q${(Number(c) || 0).toFixed(2)}).`)
+        alert(`El total entregado (Q${this.totalEntregado.toFixed(2)}) debe ser igual al total a entregar (Q${this.totalAEntregar.toFixed(2)}).`)
         return
       }
 
@@ -1375,6 +1397,13 @@ export default {
         doc.text(`TOTAL:             Q${(Number(data.cantidad) || 0).toFixed(2)}`, 143, currentY - 5)
         doc.text('__________________________', 143, currentY - 4)
         doc.text('__________________________', 143, currentY - 3)
+        // Manejo de cuenta: se descuenta del total; lo que se paga al medico es el neto.
+        const manejo = Number(data.manejo_cuenta) || 0
+        if (manejo > 0) {
+          doc.text(`MANEJO DE CUENTA: -Q${manejo.toFixed(2)}`, 143, currentY + 2)
+          doc.text(`TOTAL A ENTREGAR: Q${((Number(data.cantidad) || 0) - manejo).toFixed(2)}`, 143, currentY + 8)
+          currentY += 14
+        }
 
         doc.setFontSize(10).setFont(undefined, 'normal')
         doc.text('F)._________________________________________', 20, currentY + 10)
@@ -1508,12 +1537,14 @@ export default {
         const transferenciaMedico = Number(resumen.transferenciaMedico) || 0
         const transferenciaPaciente = Number(resumen.transferenciaPaciente) || 0
         const totalPendiente = Number(resumen.totalPendiente) || 0
-        if (efectivo + transferenciaMedico + transferenciaPaciente + totalPendiente > 0) {
+        const manejoCuenta = Number(resumen.manejoCuenta) || 0
+        if (efectivo + transferenciaMedico + transferenciaPaciente + totalPendiente + manejoCuenta > 0) {
           seccion('Resumen de pagos del día', startY => doc.autoTable({
             body: [
               ['Efectivo', `Q${efectivo.toFixed(2)}`],
               ['Depósito a médico', `Q${transferenciaMedico.toFixed(2)}`],
               ['Transferencia del paciente', `Q${transferenciaPaciente.toFixed(2)}`],
+              ...(manejoCuenta > 0 ? [['Manejo de cuenta (retenido por el hospital)', `Q${manejoCuenta.toFixed(2)}`]] : []),
               ['Total entregado', `Q${(efectivo + transferenciaMedico + transferenciaPaciente).toFixed(2)}`],
               ['Total pendiente de pago', `Q${totalPendiente.toFixed(2)}`]
             ],
@@ -1603,7 +1634,8 @@ export default {
         const formulario = {
           medico: { nombre: v.nombre_medico },
           cantidad,
-          cantidadEscrita: numeroALetras(cantidad),
+          cantidadEscrita: numeroALetras(cantidad - (Number(v.manejo_cuenta) || 0)),
+          manejo_cuenta: v.manejo_cuenta,
           observaciones: v.observaciones,
           total: Number(v.cantidad_entregada) || 0,
           pago_efectivo: v.pago_efectivo,
@@ -1636,6 +1668,7 @@ export default {
       this.formVoucher.pago_efectivo = 0
       this.formVoucher.pago_transferencia_hospital = 0
       this.formVoucher.pago_transferencia_paciente = 0
+      this.formVoucher.manejo_cuenta = null
 
       this.$bvModal.show('modal-voucher')
     },
