@@ -748,10 +748,21 @@
               <input type="radio" id="uso_comun" value="2" v-model="$v.form.selected_insumo.$model" @change="onSelectChange"/>
               <label for="uso_comun" class="ml-1">Uso común</label>
             </b-col>
+            <b-col md="3">
+              <input type="radio" id="otros" value="4" v-model="$v.form.selected_insumo.$model" @change="onSelectChange"/>
+              <label for="otros" class="ml-1">Otros</label>
+            </b-col>
           </b-row>
 
           <!-- Selector de insumo -->
+          <!-- Otros: cargo manual (detalle + monto) que se suma a material quirurgico -->
+          <b-row v-if="form.selected_insumo === '4'" class="mt-2">
+            <b-col md="7"><b-form-input v-model="otro.detalle" maxlength="200" placeholder="Detalle (ej. Cuadre de cuenta de seguro)"></b-form-input></b-col>
+            <b-col md="3"><b-form-input v-model="otro.monto" type="number" min="0" step="0.01" placeholder="Monto (Q)"></b-form-input></b-col>
+            <b-col md="2"><b-button variant="primary" @click="agregarOtro">Agregar</b-button></b-col>
+          </b-row>
           <v-select
+            v-else
             name="medicamentos"
             v-model.trim="$v.formMe.id_medicine.$model"
             :options="insumosActuales"
@@ -777,6 +788,7 @@
             <b-form-input
               type="number"
               v-model="row.item.cantidad"
+              :disabled="row.item.tipo === '4'"
               :min="1"
               :max="row.item.inventariado === 'INVENTARIADO' ? row.item.existencias : null"
               placeholder="Cantidad"
@@ -985,10 +997,21 @@
               <input type="radio" id="uso_comun" value="2" v-model="$v.form.selected_insumo.$model" @change="onSelectChange"/>
               <label for="uso_comun" class="ml-1">Uso común</label>
             </b-col>
+            <b-col md="3">
+              <input type="radio" id="otros" value="4" v-model="$v.form.selected_insumo.$model" @change="onSelectChange"/>
+              <label for="otros" class="ml-1">Otros</label>
+            </b-col>
           </b-row>
 
           <!-- Selector de insumo -->
+          <!-- Otros: cargo manual (detalle + monto) que se suma a material quirurgico -->
+          <b-row v-if="form.selected_insumo === '4'" class="mt-2">
+            <b-col md="7"><b-form-input v-model="otro.detalle" maxlength="200" placeholder="Detalle (ej. Cuadre de cuenta de seguro)"></b-form-input></b-col>
+            <b-col md="3"><b-form-input v-model="otro.monto" type="number" min="0" step="0.01" placeholder="Monto (Q)"></b-form-input></b-col>
+            <b-col md="2"><b-button variant="primary" @click="agregarOtro">Agregar</b-button></b-col>
+          </b-row>
           <v-select
+            v-else
             name="medicamentos"
             v-model.trim="$v.formMe.id_medicine.$model"
             :options="insumosActuales"
@@ -1014,6 +1037,7 @@
             <b-form-input
               type="number"
               v-model="row.item.cantidad"
+              :disabled="row.item.tipo === '4'"
               :min="1"
               :max="row.item.inventariado === 'INVENTARIADO' ? row.item.existencias : null"
               placeholder="Cantidad"
@@ -1552,6 +1576,7 @@ export default {
       ],
       tituloVer: '',
       consumosTemporales: [],
+      otro: { detalle: '', monto: null },
       paqueteSeleccionado: null,
       guardandoConsumos: false,
       insumosActuales: [],
@@ -2378,7 +2403,19 @@ export default {
       const precio = parseFloat(value)
       return !isNaN(precio) && precio === 0
     },
+    agregarOtro () {
+      const detalle = (this.otro.detalle || '').trim().toUpperCase()
+      const monto = Math.round(parseFloat(this.otro.monto) * 100) / 100
+      if (!detalle || !(monto > 0)) {
+        this.alertErrorText = 'Escriba el detalle y un monto mayor a Q0.'
+        this.alertCountDownError = 5
+        return
+      }
+      this.consumosTemporales.push({ id: 'otro-' + Date.now(), tipo: '4', nombre: `OTROS: ${detalle} (Q${monto.toFixed(2)})`, descripcion: detalle, cantidad: 1, existencias: '—', precio_venta: monto, inventariado: 'NO INVENTARIADO' })
+      this.otro = { detalle: '', monto: null }
+    },
     async cargarInsumos (tipo) {
+      if (tipo === '4') { this.insumosActuales = []; return }
       let endpoint = ''
       switch (tipo) {
         case '0': endpoint = '/medicamentos/list2'; break
@@ -2489,7 +2526,8 @@ export default {
               cantidad: c.cantidad,
               precio_venta: c.precio_venta,
               inventariado: c.inventariado,
-              nombre: c.nombre
+              nombre: c.nombre,
+              descripcion: c.descripcion
             }))
           }
         })
@@ -2567,6 +2605,7 @@ export default {
     },
     limpiarConsumosTemporales () {
       this.consumosTemporales = []
+      this.otro = { detalle: '', monto: null }
       this.paqueteSeleccionado = null
     },
     eliminarDeLista (id) {
