@@ -25,7 +25,13 @@
 
     <h5 class="mt-4">Agregar</h5>
     <b-form-radio-group v-model="tipoItem" :options="tiposItem" class="mb-2" @change="cargarCatalogo"></b-form-radio-group>
+    <b-row v-if="tipoItem === 'otro'" class="align-items-end">
+      <b-col md="6"><b-form-group label="Detalle"><b-form-input v-model="otro.descripcion" placeholder="Escriba el detalle"></b-form-input></b-form-group></b-col>
+      <b-col md="3"><b-form-group label="Monto (Q)"><b-form-input type="number" min="0" step="0.01" v-model.number="otro.monto"></b-form-input></b-form-group></b-col>
+      <b-col md="3"><b-button variant="primary" class="mb-3" @click="agregarOtro">Agregar</b-button></b-col>
+    </b-row>
     <v-select
+      v-else
       v-model="itemSeleccionado"
       :options="catalogo"
       label="text"
@@ -49,7 +55,7 @@
       <template #cell(tipo)="row">{{ etiquetaTipo(row.item.tipo) }}</template>
       <template #cell(cantidad)="row">
         <b-form-input type="number" size="sm" style="max-width: 110px" :min="row.item.tipo === 'servicio' ? 0 : 1"
-          :step="row.item.tipo === 'servicio' ? 0.01 : 1" v-model.number="row.item.cantidad"></b-form-input>
+          :step="row.item.tipo === 'servicio' ? 0.01 : 1" :disabled="row.item.tipo === 'otro'" v-model.number="row.item.cantidad"></b-form-input>
       </template>
       <template #cell(existencias)="row">{{ row.item.inventariado ? row.item.existencias : '—' }}</template>
       <template #cell(precio)="row">Q{{ Number(row.item.precio).toFixed(2) }}</template>
@@ -109,6 +115,7 @@ export default {
       catalogo: [],
       itemSeleccionado: null,
       oxigeno: { horas: 0, minutos: 0, fraccion: 1, cantidad: 1 },
+      otro: { descripcion: '', monto: null },
       lineas: [],
       error: '',
       guardando: false
@@ -166,6 +173,7 @@ export default {
     async cargarCatalogo () {
       this.itemSeleccionado = null
       this.catalogo = []
+      if (this.tipoItem === 'otro') return
       try {
         if (this.tipoItem === 'servicio') {
           const { data } = await axios.get(apiUrl + '/servicios/getSearch', { params: { search: 'ox' } })
@@ -209,6 +217,17 @@ export default {
       this.itemSeleccionado = null
       this.oxigeno = { horas: 0, minutos: 0, fraccion: 1, cantidad: 1 }
     },
+    // Otros: detalle y monto a mano; cantidad 1.
+    agregarOtro () {
+      const descripcion = (this.otro.descripcion || '').trim().toUpperCase()
+      const monto = Math.round((Number(this.otro.monto) || 0) * 100) / 100
+      if (!descripcion || !(monto > 0)) {
+        this.error = 'Escriba el detalle y un monto mayor a Q0'
+        return
+      }
+      this.lineas.push({ tipo: 'otro', id_item: 0, descripcion, cantidad: 1, precio: monto, inventariado: false })
+      this.otro = { descripcion: '', monto: null }
+    },
     validar () {
       if (!this.comprador && !(this.tipoComprador === 'cliente' && this.clienteNuevo.trim())) return 'Seleccione el comprador'
       if (!this.lineas.length) return 'Agregue al menos un producto u oxígeno'
@@ -234,7 +253,7 @@ export default {
           user: this.currentUser.user,
           [campo]: this.comprador ? this.comprador.id : null,
           cliente_nuevo: !this.comprador && this.tipoComprador === 'cliente' ? this.clienteNuevo : null,
-          lineas: this.lineas.map(l => ({ tipo: l.tipo, id_item: l.id_item, cantidad: l.cantidad }))
+          lineas: this.lineas.map(l => ({ tipo: l.tipo, id_item: l.id_item, cantidad: l.cantidad, ...(l.tipo === 'otro' ? { descripcion: l.descripcion, precio: l.precio } : {}) }))
         }
         const { data } = this.venta
           ? await axios.put(apiUrl + `/venta_libre/${this.venta.id}`, body)

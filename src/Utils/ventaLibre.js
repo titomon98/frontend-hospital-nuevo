@@ -4,7 +4,8 @@ export const TIPOS_ITEM = [
   { value: 'anestesico', text: 'Anestésico', url: '/medicamentos/anestesicos' },
   { value: 'quirurgico', text: 'Quirúrgico', url: '/quirurgico/list2' },
   { value: 'comun', text: 'Uso común', url: '/comun/list2' },
-  { value: 'servicio', text: 'Oxígeno' }
+  { value: 'servicio', text: 'Oxígeno' },
+  { value: 'otro', text: 'Otros' }
 ]
 
 export const etiquetaTipo = (tipo) => (TIPOS_ITEM.find(t => t.value === tipo) || {}).text || tipo
