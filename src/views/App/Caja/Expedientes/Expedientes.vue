@@ -477,6 +477,22 @@
       </template>
     </b-modal>
 
+    <!-- Gerencia/Admin: eliminar expedientes duplicados (solo sin movimientos; lo valida el backend) -->
+    <b-modal id="modal-eliminar-expediente" ref="modal-eliminar-expediente" title="Eliminar expediente">
+      <b-alert :show="alertCountDownError" dismissible fade @dismissed="alertCountDownError=0" class="text-white bg-danger">
+        <div class="iq-alert-text">{{ alertErrorText }}</div>
+      </b-alert>
+      <p>¿Eliminar el expediente <b>{{ eliminar.expediente }}</b> de <b>{{ eliminar.nombre }}</b>? Esta acción no se puede deshacer.</p>
+      <p class="text-muted small">Solo se eliminan expedientes sin cargos, pagos, laboratorio ni notas clínicas (por ejemplo, duplicados creados por error).</p>
+      <b-form-group label="Motivo de la eliminación">
+        <b-form-textarea v-model="eliminar.motivo" placeholder="Ej. expediente duplicado" rows="2"></b-form-textarea>
+      </b-form-group>
+      <template #modal-footer>
+        <b-button variant="danger" :disabled="eliminar.enviando" @click="eliminarExpediente">Eliminar</b-button>
+        <b-button variant="secondary" @click="$bvModal.hide('modal-eliminar-expediente')">Cancelar</b-button>
+      </template>
+    </b-modal>
+
     <!-- SOLO GERENCIA: corregir fecha/hora de ingreso actual (casos de error) -->
     <b-modal id="modal-editar-ingreso" ref="modal-editar-ingreso" title="Editar fecha y hora de ingreso">
       <b-alert
@@ -638,6 +654,15 @@
                     size="sm"
                     :variant="props.rowData.es_seguro === 1 ? 'info' : 'outline-info'"
                   >{{ props.rowData.es_seguro === 1 ? 'Quitar de seguro' : 'Marcar de seguro' }}</b-button>
+
+                  <b-button
+                    v-if="[1, 3].includes(currentUser.user_type)"
+                    v-b-tooltip.top="'Eliminar expediente duplicado o creado por error'"
+                    @click="setEliminar(props.rowData)"
+                    class="mb-2 button-spacing"
+                    size="sm"
+                    variant="danger"
+                  >Eliminar expediente</b-button>
                 </div>
               </template>
               <!-- Paginacion -->
@@ -747,6 +772,7 @@ export default {
       alertCountDownError: 0,
       alertText: '',
       alertErrorText: '',
+      eliminar: { id: null, expediente: '', nombre: '', motivo: '', enviando: false },
       alertVariant: '',
       editarIngreso: { id: 0, nombre: '', fecha: '', hora: '', categoria: 'hospitalizacion' },
       selectedAccount: null,
@@ -1101,6 +1127,29 @@ export default {
     },
     onChangePage (page) {
       this.$refs.vuetable.changePage(page)
+    },
+    setEliminar (rowData) {
+      this.eliminar = { id: rowData.id, expediente: rowData.expediente, nombre: `${rowData.nombres || ''} ${rowData.apellidos || ''}`.trim(), motivo: '', enviando: false }
+      this.alertCountDownError = 0
+      this.$bvModal.show('modal-eliminar-expediente')
+    },
+    eliminarExpediente () {
+      this.eliminar.enviando = true
+      axios.delete(apiUrl + '/expedientes/delete', {
+        data: { id: this.eliminar.id, user: this.currentUser.user, motivo: this.eliminar.motivo || null, area: 'Caja' }
+      })
+        .then(() => {
+          this.$bvModal.hide('modal-eliminar-expediente')
+          this.alertVariant = 'primary'
+          this.alertText = `Expediente ${this.eliminar.expediente} eliminado`
+          this.showAlert()
+          this.$refs.vuetable.refresh()
+        })
+        .catch((error) => {
+          this.alertErrorText = error.response?.data?.msg || 'Ha ocurrido un error, por favor intente más tarde'
+          this.alertCountDownError = this.alertSecs
+        })
+        .finally(() => { this.eliminar.enviando = false })
     },
     toggleSeguro (rowData) {
       const me = this
