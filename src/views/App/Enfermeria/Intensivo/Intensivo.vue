@@ -1051,6 +1051,7 @@
               :perPage="perPage"
             >
             </datatable-heading>
+            <editar-ingreso-modal ref="editarIngreso" @guardado="$refs.vuetable.refresh()" />
             <vuetable
               ref="vuetable"
               class="table-divided order-with-arrow"
@@ -1127,6 +1128,15 @@
                     :disabled="!hasPermission([9, 10, 11])"
                    >Historial Cuenta</b-button>
                    <b-button
+                    v-if="[1, 3, 9, 10, 11].includes(currentUser.user_type)"
+                    v-b-tooltip.top="'Corregir fecha/hora de ingreso'"
+                    @click="$refs.editarIngreso.abrir(props.rowData)"
+                    class="mb-2 button-spacing"
+                    size="sm"
+                    variant="warning"
+                  >Editar ingreso</b-button>
+
+                  <b-button
                     @click="abrirModalCombinado('evolucion', props.rowData.id)"
                     class="mb-2 button-spacing"
                     size="sm"
@@ -1232,6 +1242,7 @@ import { apiUrl } from '../../../../config/constant'
 import moment from 'moment'
 import { imprimirReceta } from '../../../../Utils/receta'
 import { mapGetters } from 'vuex'
+import EditarIngresoModal from '../../../../components/EditarIngresoModal'
 import JsPDF from 'jspdf'
 import 'jspdf-autotable'
 import { totalOxigeno } from '../../../../Utils/oxigeno'
@@ -1248,6 +1259,7 @@ export default {
   mixins: [revisionConsumosMixin, editarNotasMixin],
   name: 'Intensivo',
   components: {
+    EditarIngresoModal,
     HistorialCuentaModal,
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
