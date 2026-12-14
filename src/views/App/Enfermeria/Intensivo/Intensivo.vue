@@ -337,6 +337,7 @@
             <b-button v-if="[1, 3].includes(Number(currentUser.user_type))" size="sm" variant="danger" title="Eliminar servicio" @click="eliminarServicioRealizado(props.rowData)"><i class="ri-delete-bin-line"></i></b-button>
           </template>
         </vuetable>
+        <h6 class="text-right mt-2" v-if="[1, 3].includes(Number(currentUser.user_type))">Total de servicios: Q{{ totalServicios }}</h6>
         <vuetable-pagination-bootstrap
           ref="paginationConsumo"
           @vuetable-pagination:change-page="onChangePageConsumo"
@@ -1340,6 +1341,7 @@ export default {
       ],
       tituloVer: '',
       consumosTemporales: [],
+      totalServicios: '0.00',
       otro: { detalle: '', monto: null },
       insumosActuales: [],
       tipoInsumoActual: '0',
@@ -1496,9 +1498,14 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
-          name: 'createdAt',
+          name: 'fecha_hora',
           sortField: 'createdAt',
-          title: 'Creación',
+          title: 'Fecha y hora',
+          dataClass: 'list-item-heading'
+        },
+        {
+          name: 'registrado_por',
+          title: 'Registrado por',
           dataClass: 'list-item-heading'
         }
       ],
@@ -1522,9 +1529,14 @@ export default {
           dataClass: 'list-item-heading'
         },
         {
-          name: 'createdAt',
+          name: 'fecha_hora',
           sortField: 'createdAt',
-          title: 'Creación',
+          title: 'Fecha y hora',
+          dataClass: 'list-item-heading'
+        },
+        {
+          name: 'registrado_por',
+          title: 'Registrado por',
           dataClass: 'list-item-heading'
         }
       ],
@@ -2794,6 +2806,7 @@ export default {
         }
     },
     onPaginationDataConsumo (paginationData) {
+      if (paginationData.total_servicios !== undefined) this.totalServicios = paginationData.total_servicios
       this.fromP = paginationData.from
       this.toP = paginationData.to
       this.totalP = paginationData.total
