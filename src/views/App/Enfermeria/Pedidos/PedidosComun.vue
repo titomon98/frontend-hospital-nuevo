@@ -269,9 +269,9 @@ export default {
   },
   methods: {
     fetchComunes () {
-      axios.get(apiUrl + '/comun/list')
+      axios.get(apiUrl + '/comun/list2')
         .then((response) => {
-          this.comunes = response.data.data.map(comun => ({
+          this.comunes = response.data.map(comun => ({
             value: comun.id,
             text: comun.nombre,
             existencias_actuales: comun.existencia_actual

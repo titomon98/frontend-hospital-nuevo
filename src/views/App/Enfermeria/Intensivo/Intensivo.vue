@@ -2927,7 +2927,7 @@ export default {
         })
     },
     searchingQuirurgico (search, loading) {
-      axios.get(apiUrl + '/quirurgico/list'
+      axios.get(apiUrl + '/quirurgico/list2'
       ).then((response) => {
         this.medicamentos = response.data.map(medicamento => ({
           value: medicamento.id,

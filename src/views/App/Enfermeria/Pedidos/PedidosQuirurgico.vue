@@ -269,9 +269,9 @@ export default {
   },
   methods: {
     fetchQuirurgicos () {
-      axios.get(apiUrl + '/quirurgico/list')
+      axios.get(apiUrl + '/quirurgico/list2')
         .then((response) => {
-          this.quirurgicos = response.data.data.map(quirurgico => ({
+          this.quirurgicos = response.data.map(quirurgico => ({
             value: quirurgico.id,
             text: quirurgico.nombre,
             existencias_actuales: quirurgico.existencia_actual
