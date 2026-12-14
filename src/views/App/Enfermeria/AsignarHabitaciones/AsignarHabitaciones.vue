@@ -344,6 +344,13 @@
                         </b-form-group>
                     </b-col>
                 </b-row>
+                <b-row class="ml-8 mb-2">
+                    <b-col md="12">
+                        <b-form-checkbox v-model="form.corregir" :value="true" :unchecked-value="false">
+                          Corrección: la habitación actual estaba mal asignada (toda la estancia se cobra en la nueva habitación; no es traslado y no cambia el ingreso)
+                        </b-form-checkbox>
+                    </b-col>
+                </b-row>
                 <b-row  class="ml-9">
                     <b-col md="3">
                         <b-form-group label="Área a la que ingresa:">
@@ -685,7 +692,8 @@ export default {
         habitacion: null,
         estudioDeSueno: 0,
         tipo_cuenta: 1,
-        cuenta: 0
+        cuenta: 0,
+        corregir: false
       },
       selectedDoctor: [],
       habitaciones: [],
@@ -1220,6 +1228,7 @@ export default {
           this.$refs.vuetable.refresh()
           this.getHabitaciones()
           this.form.habitacion = null
+          this.form.corregir = false
           this.closeModal('assignRoom')
         })
         .catch((error) => {
