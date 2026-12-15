@@ -519,7 +519,7 @@
       <b-col md="12">
         <iq-card>
             <template v-slot:headerTitle>
-              <h4 class="card-title mt-3">Asignarción de habitación</h4>
+              <h4 class="card-title mt-3">Asignación de habitación</h4>
                <div class="iq-search-bar mt-2">
                 <b-form action="#" class="searchbox">
                     <b-input id="search" placeholder="Buscar por nombre, apellidos, expediente o CUI..." @input="(val) => searchChange(val)" />

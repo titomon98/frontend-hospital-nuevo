@@ -51,6 +51,12 @@
               <b-button variant="primary" @click="realizarBusqueda">Buscar</b-button>
             </div>
           </div>
+          <div class="iq-search-bar mb-3">
+            <b-form action="#" class="searchbox" @submit.prevent>
+              <b-input id="search" placeholder="Buscar por nombre, apellidos, expediente o CUI..." @input="(val) => searchChange(val)" />
+              <a class="search-link" href="#"><i class="ri-search-line"></i></a>
+            </b-form>
+          </div>
           <datatable-heading
             :changePageSize="changePageSizes"
             :searchChange="searchChange"
