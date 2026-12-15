@@ -1,5 +1,6 @@
 <template>
   <b-container fluid>
+    <total-egreso-modal ref="totalEgreso" />
     <b-alert
       :variant="alertVariant"
       :show="alertCountDown"
@@ -298,13 +299,15 @@ import { required } from '@vuelidate/validators'
 import axios from 'axios'
 import { apiUrl } from '../../../../config/constant'
 import { mapGetters } from 'vuex'
+import TotalEgresoModal from '../../../../components/TotalEgresoModal'
 
 export default {
   name: 'Bank',
   components: {
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
-    'datatable-heading': DatatableHeading
+    'datatable-heading': DatatableHeading,
+    'total-egreso-modal': TotalEgresoModal
   },
   setup () {
     return { $v: useVuelidate() }
@@ -502,6 +505,7 @@ export default {
       this.form.apellidos = data.apellidos
       this.form.state = data.estado
       this.form.id = data.id
+      this.idCuentaEgreso = data.cuentas && data.cuentas[0] ? data.cuentas[0].id : null
       this.getCuentas(data.id)
     },
     onState () {
@@ -577,6 +581,7 @@ export default {
             me.alertText = 'Se ha egresado el paciente ' + me.form.nombres + ' exitosamente'
             me.$refs.vuetableUci.refresh()
             me.$refs['modal-2-uciegreso'].hide()
+            me.$refs.totalEgreso.mostrar(me.idCuentaEgreso, me.form.name)
           })
           .catch((error) => {
             me.alertVariant = 'danger'
