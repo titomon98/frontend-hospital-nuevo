@@ -326,7 +326,7 @@
               <h4 class="card-title mt-3">Reingreso</h4>
                <div class="iq-search-bar mt-2">
                 <b-form action="#" class="searchbox">
-                    <b-input v-model="search" placeholder="Buscar..." @input="handleSearchInput" />
+                    <b-input v-model="search" placeholder="Buscar por nombre, apellidos, expediente o CUI..." @input="handleSearchInput" />
                     <a class="search-link" href="#"><i class="ri-search-line"></i></a>
                     <b-form-radio-group
                       id="radio-group-1"

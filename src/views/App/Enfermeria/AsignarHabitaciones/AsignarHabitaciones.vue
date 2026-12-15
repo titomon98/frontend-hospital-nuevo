@@ -522,7 +522,7 @@
               <h4 class="card-title mt-3">Asignarción de habitación</h4>
                <div class="iq-search-bar mt-2">
                 <b-form action="#" class="searchbox">
-                    <b-input id="search" placeholder="Buscar..." @input="(val) => searchChange(val)" />
+                    <b-input id="search" placeholder="Buscar por nombre, apellidos, expediente o CUI..." @input="(val) => searchChange(val)" />
                     <a class="search-link" href="#"><i class="ri-search-line"></i></a>
                 </b-form>
               </div>
