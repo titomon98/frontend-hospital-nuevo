@@ -88,12 +88,6 @@
           </b-form-group>
         </div>
         <div>
-          Nota de egreso
-        </div>
-        <div>
-          <b-input id="motivoEgreso" ref="motivoEgreso" v-model="motivoEgresoIntensivo" />
-        </div>
-        <div>
           <b-form-group label="Fecha de egreso:">
             <b-form-input
               type="date"
@@ -342,7 +336,6 @@ export default {
         hora: null
       },
       alertSecs: 5,
-      motivoEgresoIntensivo: '',
       motivoTrasladoIntensivo: '',
       alertCountDown: 0,
       alertCountDownError: 0,
@@ -554,25 +547,28 @@ export default {
         })
     },
     onPatientQuit () {
-      if (this.motivoEgresoIntensivo === '') {
-        this.alertErrorText = 'No se ingresó una nota de egreso'
+      // Mismo egreso que Hospitalizacion: cierra la estancia a la fecha/hora indicada y
+      // recalcula el total completo de la cuenta (consumos, honorarios y habitacion).
+      // La nota de egreso es la del medico (cuentas.motivo_egreso), exigida en el boton.
+      if (!this.form.fecha || !this.form.hora) {
+        this.alertErrorText = 'Ingrese la fecha y la hora de egreso'
         this.showAlertError()
       } else {
         let me = this
         axios
-          .put(apiUrl + '/expedientes/changeState', {
+          .put(apiUrl + '/expedientes/egresoNormal', {
             id: this.form.id,
             estado: this.selectedQuitOption,
             estado_anterior: 4,
-            motivo: this.motivoEgresoIntensivo,
-            form: this.form,
             habitaciones: 0,
+            form: this.form,
             user: me.currentUser.user,
-            fecha: null,
-            hora: null
+            fecha: this.form.fecha,
+            hora: this.form.hora
           })
           .then((response) => {
-            this.motivoEgresoIntensivo = ''
+            me.form.fecha = null
+            me.form.hora = null
             axios.put(apiUrl + '/habitaciones/available', {
               ocupante: this.form.id
             })
