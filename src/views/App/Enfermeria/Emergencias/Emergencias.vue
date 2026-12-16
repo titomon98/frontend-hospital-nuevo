@@ -466,12 +466,12 @@
           :query-params="makeQueryParamsConsumo"
           :per-page="perPage"
           :reactive-api-url="true"
-          :fields="[1, 3].includes(Number(currentUser.user_type)) ? fieldsConsumo : fieldsConsumo2"
+          :fields="[1, 3].includes(Number(currentUser.user_type)) ? fieldsConsumo : Number(currentUser.user_type) === 11 ? fieldsConsumoInterno : fieldsConsumo2"
           pagination-path
           @vuetable:pagination-data="onPaginationDataConsumo"
         >
           <template slot="acciones" slot-scope="props">
-            <b-button v-if="[1, 3].includes(Number(currentUser.user_type))" size="sm" variant="danger" title="Eliminar servicio" @click="eliminarServicioRealizado(props.rowData)"><i class="ri-delete-bin-line"></i></b-button>
+            <b-button v-if="[1, 3, 11].includes(Number(currentUser.user_type))" size="sm" variant="danger" title="Eliminar servicio" @click="eliminarServicioRealizado(props.rowData)"><i class="ri-delete-bin-line"></i></b-button>
           </template>
         </vuetable>
         <h6 class="text-right mt-2" v-if="[1, 3].includes(Number(currentUser.user_type))">Total de servicios: Q{{ totalServicios }}</h6>
@@ -1461,6 +1461,10 @@ export default {
     ...mapGetters({
       currentUser: 'currentUser'
     }),
+    // Internos (11): columna de acciones para eliminar servicios, sin precios.
+    fieldsConsumoInterno () {
+      return [this.fieldsConsumo[0], ...this.fieldsConsumo2]
+    },
     puedeEliminarEstudio () {
       const tipo = this.currentUser?.user_type
       return tipo === 1 || tipo === 3
