@@ -12,7 +12,8 @@
     <b-form-group label="Hora de ingreso">
       <b-form-input type="time" step="1" v-model="form.hora"></b-form-input>
     </b-form-group>
-    <b-form-group label="Tipo de paciente (define el cobro de habitación)">
+    <!-- En Emergencia no aplica: el cobro es el derecho de emergencia por horas. -->
+    <b-form-group v-if="!emergencia" label="Tipo de paciente (define el cobro de habitación)">
       <b-form-select v-model="form.categoria" :options="categorias"></b-form-select>
     </b-form-group>
     <template #modal-footer>
@@ -39,6 +40,7 @@ const PAYLOAD = {
 
 export default {
   name: 'EditarIngresoModal',
+  props: { emergencia: { type: Boolean, default: false } },
   data () {
     return {
       form: { id: 0, nombre: '', fecha: '', hora: '', categoria: 'hospitalizacion' },
@@ -80,7 +82,7 @@ export default {
         id_expediente: this.form.id,
         fecha: this.form.fecha,
         hora: this.form.hora,
-        ...PAYLOAD[this.form.categoria],
+        ...(this.emergencia ? {} : PAYLOAD[this.form.categoria]),
         user: this.currentUser.user,
         user_type: this.currentUser.user_type
       })

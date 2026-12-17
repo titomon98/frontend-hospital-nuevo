@@ -1211,7 +1211,7 @@
               :perPage="perPage"
             >
             </datatable-heading>
-            <editar-ingreso-modal ref="editarIngreso" @guardado="$refs.vuetable.refresh()" />
+            <editar-ingreso-modal ref="editarIngreso" emergencia @guardado="$refs.vuetable.refresh()" />
             <vuetable
               ref="vuetable"
               class="table-divided order-with-arrow"
