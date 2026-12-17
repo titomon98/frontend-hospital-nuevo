@@ -1,5 +1,6 @@
 <template>
   <b-container fluid>
+    <recibo-provisional ref="reciboProvisional" />
     <b-alert
       :variant="alertVariant"
       :show="alertCountDown"
@@ -371,6 +372,14 @@
                    >Hoja de emergencia</b-button>
 
                   <b-button
+                    v-if="[1, 3, 11].includes(Number(currentUser.user_type))"
+                    @click="$refs.reciboProvisional.imprimir(props.rowData.id, true)"
+                    class="mb-2 button-spacing"
+                    size="sm"
+                    variant="info"
+                   >Recibo provisional</b-button>
+
+                  <b-button
                     @click="verEvolucion(props.rowData.id)"
                     class="mb-2 button-spacing"
                     size="sm"
@@ -419,12 +428,14 @@ import HistorialCuentaModal from '../../../components/HistorialCuentaModal'
 import DetalleManejoModal from '../../../components/DetalleManejoModal'
 
 import reciboEmergenciaMixin from '../../../mixins/reciboEmergenciaMixin'
+import ReciboProvisional from '../../../components/ReciboProvisional'
 export default {
   name: 'EmergenciasHistorial',
   mixins: [reciboEmergenciaMixin],
   components: {
     HistorialCuentaModal,
     DetalleManejoModal,
+    ReciboProvisional,
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
     'datatable-heading': DatatableHeading

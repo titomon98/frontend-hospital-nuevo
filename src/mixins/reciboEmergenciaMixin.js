@@ -268,7 +268,9 @@ export default {
         doc.text('RECIBO PROVISIONAL', anchoPagina / 2, offsetY + 21, { align: 'center' })
 
         doc.setFontSize(11)
-        doc.text(`ID EMERGENCIA: ${data.idEmergencia || ''}`, anchoPagina / 2, offsetY + 31, { align: 'center' })
+        // Fuera de Emergencia (concepto Hospitalizacion, Intensivo...) se identifica por la cuenta.
+        const idTexto = data.concepto && data.concepto !== 'Emergencia' ? `CUENTA No.: ${data.idCuenta || ''}` : `ID EMERGENCIA: ${data.idEmergencia || ''}`
+        doc.text(idTexto, anchoPagina / 2, offsetY + 31, { align: 'center' })
 
         doc.setFont(undefined, 'normal')
         let y = offsetY + 41
@@ -280,7 +282,7 @@ export default {
         const lineasLetras = doc.splitTextToSize(letras, anchoPagina - 40)
         doc.text(lineasLetras, x, y); y += lineasLetras.length * 7 + 2
 
-        doc.text('POR CONCEPTO DE: Emergencia', x, y); y += 9
+        doc.text(`POR CONCEPTO DE: ${data.concepto || 'Emergencia'}`, x, y); y += 9
         doc.text(`FACTURA A NOMBRE DE: ${data.nombreFactura || ''}`, x, y)
         doc.text(`NIT: ${data.nitFactura || ''}`, anchoPagina - 70, y); y += 11
 

@@ -1291,6 +1291,7 @@
             >
             </datatable-heading>
             <editar-ingreso-modal ref="editarIngreso" @guardado="$refs.vuetable.refresh()" />
+            <recibo-provisional ref="reciboProvisional" />
             <vuetable
               ref="vuetable"
               class="table-divided order-with-arrow"
@@ -1381,6 +1382,13 @@
                     :disabled="!hasPermission([9, 10, 11])"
                    >Historial Cuenta</b-button>
 
+                   <b-button
+                    v-if="[1, 3, 11].includes(Number(currentUser.user_type))"
+                    @click="$refs.reciboProvisional.imprimir(props.rowData.id)"
+                    class="mb-2 button-spacing"
+                    size="sm"
+                    variant="success"
+                   >Recibo provisional</b-button>
                    <b-button
                     v-if="[1, 3, 9, 10, 11].includes(currentUser.user_type)"
                     v-b-tooltip.top="'Corregir fecha/hora de ingreso'"
@@ -1497,6 +1505,7 @@ import moment from 'moment'
 import { imprimirReceta } from '../../../../Utils/receta'
 import { mapGetters } from 'vuex'
 import EditarIngresoModal from '../../../../components/EditarIngresoModal'
+import ReciboProvisional from '../../../../components/ReciboProvisional'
 import JsPDF from 'jspdf'
 import 'jspdf-autotable'
 import { totalOxigeno } from '../../../../Utils/oxigeno'
@@ -1514,6 +1523,7 @@ export default {
   mixins: [revisionConsumosMixin, editarNotasMixin],
   components: {
     EditarIngresoModal,
+    ReciboProvisional,
     HistorialCuentaModal,
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,

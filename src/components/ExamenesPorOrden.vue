@@ -1,15 +1,16 @@
 <template>
   <b-row>
-    <b-col lg="6">
-      <b-table small hover bordered selectable select-mode="single" :items="ordenes" :fields="camposOrdenes"
+    <!-- responsive: la tabla hace scroll dentro de su columna en lugar de salirse del modal. -->
+    <b-col lg="5">
+      <b-table small hover bordered responsive selectable select-mode="single" :items="ordenes" :fields="camposOrdenes"
         :tbody-tr-class="o => o && actual && o.clave === actual.clave ? 'table-info' : ''"
         show-empty empty-text="El paciente no tiene exámenes" @row-clicked="o => (seleccionada = o.clave)">
         <template #cell(fecha)="row">{{ row.item.fecha | fechaHora }}</template>
         <template #cell(total)="row">Q{{ row.item.total.toFixed(2) }}</template>
       </b-table>
     </b-col>
-    <b-col lg="6">
-      <b-table small bordered :items="detalle" :fields="camposDetalle" show-empty empty-text="Seleccione una orden"
+    <b-col lg="7">
+      <b-table small bordered responsive :items="detalle" :fields="camposDetalle" show-empty empty-text="Seleccione una orden"
         :tbody-tr-class="e => e && e.revision === 'incorrecto' ? 'table-danger text-muted' : ''">
         <template #cell(nombre_examen)="row">
           <s v-if="row.item.revision === 'incorrecto'">{{ row.value }}</s><span v-else>{{ row.value }}</span>
