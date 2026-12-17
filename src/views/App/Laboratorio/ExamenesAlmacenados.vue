@@ -544,7 +544,9 @@ export default {
       this.varPrecioNormal = data.precio_normal
       this.varPrecioCosto = data.precio_costo
       this.varPrecioSobrecargo = data.precio_sobrecargo
-      this.varTipo = data.tipo_examen
+      // El select trabaja con el objeto del tipo ({ nombre }); si el tipo ya no esta en la
+      // lista (desactivado) se conserva igual para no obligar a elegirlo de nuevo.
+      this.varTipo = this.tipos.find((t) => t.nombre === data.tipo_examen) || (data.tipo_examen ? { nombre: data.tipo_examen } : '')
     },
     // Borrado lógico: inactivo ya no aparece al elegir exámenes, pero conserva su historial.
     async cambiarEstado (examen) {
