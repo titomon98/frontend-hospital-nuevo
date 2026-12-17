@@ -5,7 +5,8 @@
     <b-alert :show="alertCountDownError" dismissible fade @dismissed="alertCountDownError=0" class="text-white bg-danger">
       <div class="iq-alert-text">{{ alertErrorText }}</div>
     </b-alert>
-    <p>El paciente no tiene datos de facturación. Ingréselos para generar el recibo provisional.</p>
+    <p v-if="reciboExpedienteId">El paciente no tiene datos de facturación. Ingréselos para generar el recibo provisional.</p>
+    <p v-else>Confirme los datos de la factura para el recibo provisional.</p>
     <b-form @submit="$event.preventDefault()">
       <b-form-group label="Factura a nombre de:">
         <b-form-input v-model.trim="facturaRecibo.nombre_factura" placeholder="Nombre para la factura"></b-form-input>
@@ -38,6 +39,29 @@ export default {
   methods: {
     showAlertError () {
       this.$bvModal.msgBoxOk(this.alertErrorText, { title: 'Recibo provisional', centered: true })
+    },
+    // Venta libre: no tiene expediente; se piden factura y NIT (prellenado el comprador) solo para el recibo.
+    async imprimirVentaLibre (venta) {
+      if (venta.comprador === undefined) {
+        try {
+          venta = (await axios.get(apiUrl + `/venta_libre/${venta.id}`)).data
+        } catch (error) {
+          this.alertErrorText = 'No se pudo cargar la venta libre'
+          this.showAlertError()
+          return
+        }
+      }
+      this.reciboData = {
+        nombre: venta.comprador,
+        concepto: 'Venta libre',
+        idTexto: `VENTA LIBRE No.: ${venta.id}`,
+        totalAPagar: Number(venta.total) || 0,
+        totalExamenes: 0
+      }
+      this.reciboExpedienteId = null
+      this.facturaRecibo.nombre_factura = venta.comprador || ''
+      this.facturaRecibo.nit_factura = 'CF'
+      this.$refs['modal-recibo-factura'].show()
     },
     async imprimir (idExpediente, emergencia = false) {
       try {

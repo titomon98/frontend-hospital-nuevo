@@ -220,6 +220,12 @@ export default {
         return
       }
       const me = this
+      // Sin expediente (venta libre): los datos solo van en el recibo, no se guardan.
+      if (!me.reciboExpedienteId) {
+        me.generarReciboProvisionalPDF({ ...me.reciboData, nombreFactura: me.facturaRecibo.nombre_factura, nitFactura: me.facturaRecibo.nit_factura })
+        me.$refs['modal-recibo-factura'].hide()
+        return
+      }
       axios.put(apiUrl + '/expedientes/updateFactura', {
         id: me.reciboExpedienteId,
         nombre_factura: me.facturaRecibo.nombre_factura,
@@ -269,7 +275,7 @@ export default {
 
         doc.setFontSize(11)
         // Fuera de Emergencia (concepto Hospitalizacion, Intensivo...) se identifica por la cuenta.
-        const idTexto = data.concepto && data.concepto !== 'Emergencia' ? `CUENTA No.: ${data.idCuenta || ''}` : `ID EMERGENCIA: ${data.idEmergencia || ''}`
+        const idTexto = data.idTexto || (data.concepto && data.concepto !== 'Emergencia' ? `CUENTA No.: ${data.idCuenta || ''}` : `ID EMERGENCIA: ${data.idEmergencia || ''}`)
         doc.text(idTexto, anchoPagina / 2, offsetY + 31, { align: 'center' })
 
         doc.setFont(undefined, 'normal')

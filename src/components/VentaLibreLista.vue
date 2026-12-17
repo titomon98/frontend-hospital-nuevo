@@ -17,6 +17,7 @@
       </template>
       <template #cell(acciones)="row">
         <b-button size="sm" variant="info" class="mr-1 mb-1" @click="abrir(row.item, 'detalle')">Detalle</b-button>
+        <b-button v-if="row.item.estado !== 0 && [1, 3, 11].includes(Number(currentUser.user_type))" size="sm" variant="success" class="mr-1 mb-1" @click="$refs.reciboProvisional.imprimirVentaLibre(row.item)">Recibo provisional</b-button>
         <template v-if="row.item.estado === 1">
           <b-button v-if="caja" size="sm" variant="success" class="mr-1 mb-1" @click="abrir(row.item, 'cobro')">Cobrar</b-button>
           <template v-else>
@@ -26,6 +27,7 @@
         </template>
       </template>
     </b-table>
+    <recibo-provisional ref="reciboProvisional" />
     <b-pagination v-if="total > limit" v-model="page" :total-rows="total" :per-page="limit" @change="cargar($event)"></b-pagination>
 
     <b-modal :id="idModal" :title="tituloModal" size="xl" scrollable no-close-on-backdrop hide-footer @hidden="venta = null">
@@ -67,6 +69,7 @@ import moment from 'moment'
 import { mapGetters } from 'vuex'
 import { apiUrl } from '../config/constant'
 import VentaLibreForm from './VentaLibreForm'
+import ReciboProvisional from './ReciboProvisional'
 import { etiquetaTipo } from '../Utils/ventaLibre'
 
 const METODOS = ['efectivo', 'tarjeta', 'deposito', 'cheque', 'transferencia']
@@ -74,7 +77,7 @@ const METODOS = ['efectivo', 'tarjeta', 'deposito', 'cheque', 'transferencia']
 // Ventas libres. caja: solo las por cobrar, con "Cobrar". Sin caja (Gerencia): todas, con editar y anular.
 export default {
   name: 'VentaLibreLista',
-  components: { VentaLibreForm },
+  components: { VentaLibreForm, ReciboProvisional },
   props: { caja: { type: Boolean, default: false } },
   data () {
     return {
