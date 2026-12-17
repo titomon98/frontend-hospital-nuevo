@@ -1,5 +1,6 @@
 <template>
   <b-container fluid>
+    <recibo-provisional ref="reciboProvisional" />
     <b-alert
       :variant="alertVariant"
       :show="alertCountDown"
@@ -371,6 +372,14 @@
                    >Historial Cuenta</b-button>
 
                   <b-button
+                    v-if="Number(currentUser.user_type) === 1"
+                    @click="$refs.reciboProvisional.imprimir(props.rowData.id)"
+                    class="mb-2 button-spacing"
+                    size="sm"
+                    variant="info"
+                   >Reimprimir recibo provisional</b-button>
+
+                  <b-button
                     @click="verEvolucion(props.rowData.id)"
                     class="mb-2 button-spacing"
                     size="sm"
@@ -416,12 +425,14 @@ import { mapGetters } from 'vuex'
 import 'jspdf-autotable'
 import { claseFilaDiaNoche } from '../../../config/fechas'
 import HistorialCuentaModal from '../../../components/HistorialCuentaModal'
+import ReciboProvisional from '../../../components/ReciboProvisional'
 import DetalleManejoModal from '../../../components/DetalleManejoModal'
 
 export default {
   name: 'PacientesHistorial',
   components: {
     HistorialCuentaModal,
+    ReciboProvisional,
     DetalleManejoModal,
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,

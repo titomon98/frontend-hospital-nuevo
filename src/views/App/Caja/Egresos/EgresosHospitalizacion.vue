@@ -1,6 +1,7 @@
 <template>
   <b-container fluid>
-    <total-egreso-modal ref="totalEgreso" />
+    <total-egreso-modal ref="totalEgreso" @cerrado="$refs.reciboProvisional.imprimir(idExpedienteRecibo)" />
+    <recibo-provisional ref="reciboProvisional" />
     <b-alert
       :variant="alertVariant"
       :show="alertCountDown"
@@ -294,6 +295,7 @@ import axios from 'axios'
 import { apiUrl } from '../../../../config/constant'
 import { mapGetters } from 'vuex'
 import TotalEgresoModal from '../../../../components/TotalEgresoModal'
+import ReciboProvisional from '../../../../components/ReciboProvisional'
 
 export default {
   name: 'Bank',
@@ -301,7 +303,8 @@ export default {
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
     'datatable-heading': DatatableHeading,
-    'total-egreso-modal': TotalEgresoModal
+    'total-egreso-modal': TotalEgresoModal,
+    'recibo-provisional': ReciboProvisional
   },
   setup () {
     return { $v: useVuelidate() }
@@ -319,6 +322,7 @@ export default {
   },
   data () {
     return {
+      idExpedienteRecibo: null,
       from: 0,
       to: 0,
       total: 0,
@@ -565,7 +569,9 @@ export default {
           me.alertText = 'Se ha egresado el paciente ' + me.form.nombres + ' exitosamente'
           me.$refs.vuetableHosp.refresh()
           me.$refs['modal-2-egresarHosp'].hide()
-          me.$refs.totalEgreso.mostrar(me.idCuentaEgreso, me.form.name)
+          // Recibo provisional al egresar (como Emergencia); si hay modal del total, al cerrarlo.
+          me.idExpedienteRecibo = me.form.id
+          me.$refs.totalEgreso.mostrar(me.idCuentaEgreso, me.form.name).then((mostrado) => { if (!mostrado) me.$refs.reciboProvisional.imprimir(me.idExpedienteRecibo) })
           this.form.fecha = null
           this.form.hora = null
         })

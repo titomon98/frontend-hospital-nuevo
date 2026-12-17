@@ -17,7 +17,7 @@
       </template>
       <template #cell(acciones)="row">
         <b-button size="sm" variant="info" class="mr-1 mb-1" @click="abrir(row.item, 'detalle')">Detalle</b-button>
-        <b-button v-if="row.item.estado !== 0 && [1, 3, 11].includes(Number(currentUser.user_type))" size="sm" variant="success" class="mr-1 mb-1" @click="$refs.reciboProvisional.imprimirVentaLibre(row.item)">Recibo provisional</b-button>
+        <b-button v-if="!caja && row.item.estado !== 0 && Number(currentUser.user_type) === 1" size="sm" variant="success" class="mr-1 mb-1" @click="$refs.reciboProvisional.imprimirVentaLibre(row.item)">Reimprimir recibo provisional</b-button>
         <template v-if="row.item.estado === 1">
           <b-button v-if="caja" size="sm" variant="success" class="mr-1 mb-1" @click="abrir(row.item, 'cobro')">Cobrar</b-button>
           <template v-else>

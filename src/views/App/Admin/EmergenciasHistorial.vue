@@ -372,12 +372,12 @@
                    >Hoja de emergencia</b-button>
 
                   <b-button
-                    v-if="[1, 3, 11].includes(Number(currentUser.user_type))"
+                    v-if="Number(currentUser.user_type) === 1"
                     @click="$refs.reciboProvisional.imprimir(props.rowData.id, true)"
                     class="mb-2 button-spacing"
                     size="sm"
                     variant="info"
-                   >Recibo provisional</b-button>
+                   >Reimprimir recibo provisional</b-button>
 
                   <b-button
                     @click="verEvolucion(props.rowData.id)"

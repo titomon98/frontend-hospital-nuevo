@@ -1,7 +1,7 @@
 <template>
   <!-- Total a pagar al egresar (solo Gerencia y Administracion). Solo se cierra con el boton. -->
   <b-modal ref="modal" title="Total a pagar del paciente" centered ok-only ok-title="Entendido"
-           no-close-on-backdrop no-close-on-esc hide-header-close>
+           no-close-on-backdrop no-close-on-esc hide-header-close @hidden="$emit('cerrado')">
     <div v-if="d">
       <p class="mb-3">Paciente: <b>{{ nombre }}</b></p>
       <table class="table table-sm mb-2">
@@ -43,15 +43,18 @@ export default {
       return (parseFloat(n) || 0).toFixed(2)
     },
     // Despues de egresar: muestra lo pendiente de la cuenta (mismo calculo que el cobro en Caja).
+    // Devuelve true si se mostro (al cerrarse emite 'cerrado').
     async mostrar (idCuenta, nombre) {
-      if (!idCuenta || ![1, 3].includes(Number(this.currentUser && this.currentUser.user_type))) return
+      if (!idCuenta || ![1, 3].includes(Number(this.currentUser && this.currentUser.user_type))) return false
       try {
         const { data } = await axios.get(apiUrl + `/cuentas/desgloseCobro/${idCuenta}`)
         this.d = data
         this.nombre = nombre
         this.$refs.modal.show()
+        return true
       } catch (error) {
         console.error('No se pudo obtener el total a pagar:', error)
+        return false
       }
     }
   }
