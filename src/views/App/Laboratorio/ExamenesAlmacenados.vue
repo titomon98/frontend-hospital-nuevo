@@ -30,6 +30,16 @@
             Debe ingresar el nombre
           </div>
         </b-form-group>
+        <b-form-group label="Precio costo:">
+          <b-form-input
+            type="number"
+            v-model.trim="varPrecioCosto"
+            placeholder="Ingresar Precio costo"
+          ></b-form-input>
+          <div v-if="varPrecioCosto === 0 || varPrecioCosto === null" class="invalid-feedback">
+            Debe ingresar el Precio costo
+          </div>
+        </b-form-group>
         <b-form-group label="Precio ordinario:">
           <b-form-input
             type="number"
@@ -38,16 +48,6 @@
           ></b-form-input>
           <div v-if="varPrecioNormal === 0 || varPrecioNormal === null" class="invalid-feedback">
             Debe ingresar el Precio ordinario
-          </div>
-        </b-form-group>
-        <b-form-group label="Precio costo:">
-          <b-form-input
-            type="number"
-            v-model.trim="varPrecioCosto"
-            placeholder="Ingresar Precio ordinario"
-          ></b-form-input>
-          <div v-if="varPrecioCosto === 0 || varPrecioCosto === null" class="invalid-feedback">
-            Debe ingresar el Precio costo
           </div>
         </b-form-group>
         <b-form-group label="Precio extraordinario:">
@@ -109,6 +109,16 @@
             Debe ingresar el nombre
           </div>
         </b-form-group>
+        <b-form-group label="Precio costo:">
+          <b-form-input
+            type="number"
+            v-model.trim="varPrecioCosto"
+            placeholder="Ingresar Precio costo"
+          ></b-form-input>
+          <div v-if="varPrecioCosto === 0 || varPrecioCosto === null" class="invalid-feedback">
+            Debe ingresar el Precio costo
+          </div>
+        </b-form-group>
         <b-form-group label="Precio ordinario:">
           <b-form-input
             type="number"
@@ -117,16 +127,6 @@
           ></b-form-input>
           <div v-if="varPrecioNormal === 0 || varPrecioNormal === null" class="invalid-feedback">
             Debe ingresar el Precio ordinario
-          </div>
-        </b-form-group>
-        <b-form-group label="Precio costo:">
-          <b-form-input
-            type="number"
-            v-model.trim="varPrecioCosto"
-            placeholder="Ingresar Precio ordinario"
-          ></b-form-input>
-          <div v-if="varPrecioCosto === 0 || varPrecioCosto === null" class="invalid-feedback">
-            Debe ingresar el Precio costo
           </div>
         </b-form-group>
         <b-form-group label="Precio extraordinario:">
@@ -293,6 +293,7 @@
             </template>
             <template v-slot:headerAction>
             <b-button variant="primary"  v-b-modal.modal-1-createExamen>AGREGAR NUEVO</b-button>
+            <b-button variant="success" class="ml-2" @click="descargarExcel()">DESCARGAR EXCEL</b-button>
           </template>
           <template v-slot:body>
             <datatable-heading
@@ -376,6 +377,7 @@ import VuetablePaginationBootstrap from '../../../components/common/VuetablePagi
 import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import axios from 'axios'
+import * as XLSX from 'xlsx'
 import { apiUrl } from '../../../config/constant'
 
 export default {
@@ -513,6 +515,14 @@ export default {
     }
   },
   methods: {
+    async descargarExcel () {
+      const { data } = await axios.get(this.apiBase, { params: { page: 1, limit: 100000, criterio: 'nombre', order: 'ASC' } })
+      const filas = [['Nombre', 'Tipo', 'Precio costo', 'Precio ordinario', 'Precio extraordinario', 'Estado']]
+      data.data.forEach((e) => filas.push([e.nombre, e.tipo_examen, Number(e.precio_costo), Number(e.precio_normal), Number(e.precio_sobrecargo), e.estado === 1 ? 'Activo' : 'Inactivo']))
+      const wb = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(filas), 'Examenes')
+      XLSX.writeFile(wb, `Examenes_${new Date().toLocaleDateString('en-CA', { timeZone: 'America/Guatemala' })}.xlsx`)
+    },
     setData (data) {
       this.form.id = data.id
       this.form.nombreExamen = data.nombre
