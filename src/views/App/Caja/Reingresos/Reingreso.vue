@@ -389,7 +389,7 @@
               <!-- Botones -->
               <template slot="actions" slot-scope="props">
                 <b-button-group>
-                  <div v-if="props.rowData.solvencia == 1">
+                  <div>
                     <b-button
                       v-b-tooltip.top="'Ingresar'"
                       @click="abrirModalReingreso(props.rowData)"
@@ -398,9 +398,10 @@
                       :variant="
                         props.rowData.estado == 1 ? 'outline-danger' : 'outline-info'">
                       REINGRESAR PACIENTE</b-button>
-                  </div>
-                  <div v-if="props.rowData.solvencia == 0">
-                    DEBE DE ESTAR SOLVENTE PARA INGRESAR AL PACIENTE
+                    <!-- Con cuenta por pagar (p. ej. seguro): al reingresar pasa a Cuentas parciales por cobrar. -->
+                    <small v-if="props.rowData.solvencia == 0" class="d-block text-danger">
+                      Su cuenta pendiente pasará a Cuentas parciales por cobrar
+                    </small>
                   </div>
                 </b-button-group>
               </template>
