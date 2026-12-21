@@ -1212,6 +1212,7 @@
             >
             </datatable-heading>
             <editar-ingreso-modal ref="editarIngreso" emergencia @guardado="$refs.vuetable.refresh()" />
+            <solicitar-descuento-modal ref="solicitarDescuento" />
             <vuetable
               ref="vuetable"
               class="table-divided order-with-arrow"
@@ -1279,6 +1280,14 @@
                     size="sm"
                     variant="warning"
                   >Editar ingreso</b-button>
+                  <b-button
+                    v-if="[1, 3].includes(Number(currentUser.user_type))"
+                    v-b-tooltip.top="'Solicitar descuento antes del egreso'"
+                    @click="$refs.solicitarDescuento.abrir(props.rowData)"
+                    class="mb-2 button-spacing"
+                    size="sm"
+                    variant="success"
+                  >Solicitar descuento</b-button>
 
                   <b-button
                     @click="abrirModalCombinado('evolucion', props.rowData.id)"
@@ -1417,6 +1426,7 @@ import moment from 'moment'
 import { imprimirReceta } from '../../../../Utils/receta'
 import { mapGetters } from 'vuex'
 import EditarIngresoModal from '../../../../components/EditarIngresoModal'
+import SolicitarDescuentoModal from '../../../../components/SolicitarDescuentoModal'
 import 'jspdf-autotable'
 import Multiselect from 'vue-multiselect'
 import RevisarConsumos from '../../../../components/RevisarConsumos'
@@ -1431,6 +1441,7 @@ export default {
   name: 'Emergencias',
   components: {
     EditarIngresoModal,
+    SolicitarDescuentoModal,
     HistorialCuentaModal,
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
