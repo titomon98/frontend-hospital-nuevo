@@ -284,6 +284,7 @@
               <template slot="actions" slot-scope="props">
                 <div class="button-container">
                   <b-button
+                    v-if="props.rowData.solicitud_descuento != 1"
                     @click="
                       setData(props.rowData)
                       $bvModal.show('modal-3-discount')
@@ -292,6 +293,14 @@
                     size="sm"
                     variant="success"
                   >Validar descuento</b-button>
+                  <!-- Descuento ya validado y cuenta aun sin pagar: gerencia lo puede quitar. -->
+                  <b-button
+                    v-if="props.rowData.solicitud_descuento == 1"
+                    @click="quitarDescuento(props.rowData)"
+                    class="mb-2 button-spacing"
+                    size="sm"
+                    variant="danger"
+                  >Quitar descuento</b-button>
                 </div>
               </template>
               <!-- Paginacion -->
@@ -490,6 +499,24 @@ export default {
     }
   },
   methods: {
+    async quitarDescuento (row) {
+      const nombre = row.expediente ? `${row.expediente.nombres} ${row.expediente.apellidos}` : ''
+      const ok = await this.$bvModal.msgBoxConfirm(
+        `¿Desea quitar el descuento validado de ${nombre}? La cuenta vuelve a su total sin descuento.`,
+        { title: 'Quitar descuento', okTitle: 'Quitar', cancelTitle: 'Cancelar', okVariant: 'danger', centered: true }
+      )
+      if (!ok) return
+      try {
+        await axios.post(apiUrl + '/cuentas/quitarDescuento', { id: row.id })
+        this.alertVariant = 'warning'
+        this.alertText = `Se quitó el descuento de ${nombre}`
+        this.showAlert()
+        this.$refs.vuetable.refresh()
+      } catch (error) {
+        this.alertErrorText = (error.response && error.response.data && error.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde'
+        this.showAlertError()
+      }
+    },
     onRowSelected (items) {
       this.selectedAccount = items[0].id
       this.totalPayment = items[0].pendiente_de_pago
