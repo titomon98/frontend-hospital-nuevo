@@ -286,7 +286,7 @@
               <h4 class="card-title mt-3">Exámenes disponibles en laboratorio</h4>
                <div class="iq-search-bar mt-2">
                 <b-form action="#" class="searchbox">
-                    <b-input id="search" placeholder="Buscar..." @input="(val) => searchChange(val)" />
+                    <b-input id="search" placeholder="Buscar..." :value="search" @input="(val) => searchChange(val)" />
                     <a class="search-link" href="#"><i class="ri-search-line"></i></a>
                 </b-form>
               </div>
@@ -296,6 +296,11 @@
             <b-button variant="success" class="ml-2" @click="descargarExcel()">DESCARGAR EXCEL</b-button>
           </template>
           <template v-slot:body>
+            <!-- Inactivos aparte: la lista normal queda corta y antes de crear uno nuevo se busca aqui. -->
+            <b-nav tabs class="mb-3">
+              <b-nav-item :active="!verInactivos" @click="verEstado(false)">Activos</b-nav-item>
+              <b-nav-item :active="verInactivos" @click="verEstado(true)">Inactivos</b-nav-item>
+            </b-nav>
             <datatable-heading
               :changePageSize="changePageSizes"
               :searchChange="searchChange"
@@ -416,6 +421,7 @@ export default {
       total: 0,
       perPage: 5,
       search: '',
+      verInactivos: false,
       campos: [],
       tipos: [],
       fieldsCampos: [
@@ -578,21 +584,18 @@ export default {
       }
     },
     makeQueryParams (sortOrder, currentPage, perPage) {
-      return sortOrder[0]
-        ? {
-          criterio: sortOrder[0] ? sortOrder[0].sortField : 'createdAt',
-          order: sortOrder[0] ? sortOrder[0].direction : 'desc',
-          page: currentPage,
-          limit: this.perPage,
-          search: this.search
-        }
-        : {
-          criterio: sortOrder[0] ? sortOrder[0].sortField : 'createdAt',
-          order: sortOrder[0] ? sortOrder[0].direction : 'desc',
-          page: currentPage,
-          limit: this.perPage,
-          search: this.search
-        }
+      return {
+        criterio: sortOrder[0] ? sortOrder[0].sortField : 'createdAt',
+        order: sortOrder[0] ? sortOrder[0].direction : 'desc',
+        page: currentPage,
+        limit: this.perPage,
+        search: this.search,
+        estado: this.verInactivos ? 0 : 1
+      }
+    },
+    verEstado (inactivos) {
+      this.verInactivos = inactivos
+      this.$nextTick(() => this.$refs.vuetable.refresh())
     },
     changePageSizes (perPage) {
       this.perPage = perPage
@@ -628,7 +631,27 @@ export default {
         this.campos = response.data
       })
     },
-    onCreateTest () {
+    // Antes de crear, si hay un inactivo con nombre parecido se ofrece verlo para reactivarlo.
+    async onCreateTest () {
+      if (this.varNombreExamen) {
+        const { data } = await axios.get(this.apiBase, { params: { page: 1, limit: 5, criterio: 'nombre', order: 'ASC', search: this.varNombreExamen, estado: 0 } })
+        if (data.data.length) {
+          const ver = await this.$bvModal.msgBoxConfirm(
+            `Ya existe inactivo: ${data.data.map((e) => e.nombre).join(', ')}. ¿Desea verlo para activarlo en lugar de crear uno nuevo?`,
+            { title: 'Examen inactivo', okTitle: 'Ver inactivos', cancelTitle: 'Crear nuevo', okVariant: 'success', centered: true }
+          )
+          if (ver === null) return
+          if (ver) {
+            this.$bvModal.hide('modal-1-createExamen')
+            this.search = this.varNombreExamen.toLowerCase()
+            this.verEstado(true)
+            return
+          }
+        }
+      }
+      this.crearExamen()
+    },
+    crearExamen () {
       if (this.varTipo === '' || this.varNombreExamen === '' || this.varPrecioNormal === 0 || this.varPrecioNormal === null || this.varPrecioCosto === 0 || this.varPrecioCosto === null || this.varPrecioSobrecargo === 0 || this.varPrecioSobrecargo === null
       ) {
         this.alertErrorText = 'Verifique los datos ingresados'
