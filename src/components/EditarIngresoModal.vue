@@ -12,6 +12,13 @@
     <b-form-group label="Hora de ingreso">
       <b-form-input type="time" step="1" v-model="form.hora"></b-form-input>
     </b-form-group>
+    <b-form-group label="Médico tratante">
+      <b-form-select v-model="form.id_medico" :options="medicos"></b-form-select>
+    </b-form-group>
+    <!-- Corrige la habitacion del ingreso actual; un cambio real de cuarto es con Trasladar. -->
+    <b-form-group v-if="!emergencia" label="Habitación (corrección; para cambio de cuarto use Trasladar)">
+      <b-form-select v-model="form.id_habitacion" :options="habitaciones"></b-form-select>
+    </b-form-group>
     <!-- En Emergencia no aplica: el cobro es el derecho de emergencia por horas. -->
     <b-form-group v-if="!emergencia" label="Tipo de paciente (define el cobro de habitación)">
       <b-form-select v-model="form.categoria" :options="categorias"></b-form-select>
@@ -43,7 +50,9 @@ export default {
   props: { emergencia: { type: Boolean, default: false } },
   data () {
     return {
-      form: { id: 0, nombre: '', fecha: '', hora: '', categoria: 'hospitalizacion' },
+      form: { id: 0, nombre: '', fecha: '', hora: '', categoria: 'hospitalizacion', id_medico: null, id_habitacion: null },
+      medicos: [],
+      habitaciones: [],
       error: '',
       enviando: false,
       categorias: [
@@ -67,10 +76,29 @@ export default {
         nombre: `${row.nombres} ${row.apellidos}`,
         fecha: fecha && fecha.isValid() ? fecha.format('YYYY-MM-DD') : '',
         hora: row.hora_ingreso_reciente ? String(row.hora_ingreso_reciente).substring(0, 8) : '',
-        categoria: CATEGORIA[cuenta && cuenta.tipo_paciente] || 'hospitalizacion'
+        categoria: CATEGORIA[cuenta && cuenta.tipo_paciente] || 'hospitalizacion',
+        id_medico: row.id_medico || null,
+        id_habitacion: null
       }
       this.error = ''
       this.$refs.modal.show()
+      this.cargarOpciones(row.id)
+    },
+    // Medicos activos; habitaciones libres mas la que ocupa el paciente.
+    async cargarOpciones (idExpediente) {
+      try {
+        const [medicos, habitaciones] = await Promise.all([
+          axios.get(apiUrl + '/medicos/getSearch'),
+          axios.get(apiUrl + '/habitaciones/getAll')
+        ])
+        this.medicos = medicos.data.map(m => ({ value: m.id, text: m.nombre }))
+        const habs = habitaciones.data.filter(h => Number(h.estado) === 1 || h.ocupante === idExpediente)
+        this.habitaciones = habs.map(h => ({ value: h.id, text: `${h.numero} - ${h.tipo}${h.ocupante === idExpediente ? ' (actual)' : ''}` }))
+        const actual = habs.find(h => h.ocupante === idExpediente)
+        this.form.id_habitacion = actual ? actual.id : null
+      } catch (e) {
+        this.error = 'No se pudieron cargar médicos y habitaciones'
+      }
     },
     guardar () {
       if (!this.form.fecha || !this.form.hora) {
@@ -83,6 +111,8 @@ export default {
         fecha: this.form.fecha,
         hora: this.form.hora,
         ...(this.emergencia ? {} : PAYLOAD[this.form.categoria]),
+        id_medico: this.form.id_medico,
+        id_habitacion: this.emergencia ? null : this.form.id_habitacion,
         user: this.currentUser.user,
         user_type: this.currentUser.user_type
       })
