@@ -2771,19 +2771,19 @@ export default {
     },
     getDataRecetas (id) {
       this.form.id = id
-      this.apiBaseReceta = apiUrl + `/recetas/getId?id=${id}`
+      this.apiBaseReceta = apiUrl + `/recetas/getId?id=${id}&actual=1`
     },
     getDataEvoluciones (id) {
       this.form.id = id
-      this.apiBaseReceta = apiUrl + `/evoluciones/getId?id=${id}`
+      this.apiBaseReceta = apiUrl + `/evoluciones/getId?id=${id}&actual=1`
     },
     getDataOrdenes (id) {
       this.form.id = id
-      this.apiBaseReceta = apiUrl + `/ordenes/getId?id=${id}`
+      this.apiBaseReceta = apiUrl + `/ordenes/getId?id=${id}&actual=1`
     },
     getDataNotas (id) {
       this.form.id = id
-      this.apiBaseReceta = apiUrl + `/notas/getId?id=${id}`
+      this.apiBaseReceta = apiUrl + `/notas/getId?id=${id}&actual=1`
     },
     onSearchServicios (search, loading) {
       if (search.length) {
