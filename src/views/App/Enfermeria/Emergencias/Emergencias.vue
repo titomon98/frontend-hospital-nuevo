@@ -1212,6 +1212,7 @@
             >
             </datatable-heading>
             <editar-ingreso-modal ref="editarIngreso" emergencia @guardado="$refs.vuetable.refresh()" />
+            <elegir-registro-modal ref="elegirRegistro" />
             <solicitar-descuento-modal ref="solicitarDescuento" />
             <vuetable
               ref="vuetable"
@@ -1427,6 +1428,7 @@ import { imprimirReceta } from '../../../../Utils/receta'
 import { mapGetters } from 'vuex'
 import EditarIngresoModal from '../../../../components/EditarIngresoModal'
 import SolicitarDescuentoModal from '../../../../components/SolicitarDescuentoModal'
+import ElegirRegistroModal from '../../../../components/ElegirRegistroModal'
 import 'jspdf-autotable'
 import Multiselect from 'vue-multiselect'
 import RevisarConsumos from '../../../../components/RevisarConsumos'
@@ -1442,6 +1444,7 @@ export default {
   components: {
     EditarIngresoModal,
     SolicitarDescuentoModal,
+    ElegirRegistroModal,
     HistorialCuentaModal,
     vuetable: Vuetable,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
@@ -3352,15 +3355,20 @@ export default {
       const nombre = rowData.medicamento?.nombre || rowData.quirurgico?.nombre || rowData.comune?.nombre || 'este insumo'
       // La fila de un paquete se elimina con todos los consumos de esa aplicacion.
       const esPaquete = rowData.id_paquete && !rowData.id_quirurgico
-      const confirmado = await this.$bvModal.msgBoxConfirm(
-        esPaquete
-          ? `¿Eliminar "${rowData.descripcion || 'el paquete'}"? Se eliminarán también todos los consumos que generó este paquete (solo los de esta aplicación) y se repondrán al inventario.`
-          : rowData.registros > 1
-            ? `"${nombre}" tiene ${rowData.registros} registros sin revisar. Se eliminará solo el más reciente (cantidad ${rowData.cantidad_ultimo}) y se repondrá al inventario. ¿Continuar?`
+      // Renglon agrupado (varios registros sin revisar): se elige cual eliminar.
+      let registro = { id: rowData.id, cantidad: rowData.cantidad_ultimo ?? rowData.cantidad }
+      if (!esPaquete && rowData.registros > 1 && rowData.detalle) {
+        registro = await this.$refs.elegirRegistro.elegir(nombre, rowData.detalle)
+        if (!registro) return
+      } else {
+        const confirmado = await this.$bvModal.msgBoxConfirm(
+          esPaquete
+            ? `¿Eliminar "${rowData.descripcion || 'el paquete'}"? Se eliminarán también todos los consumos que generó este paquete (solo los de esta aplicación) y se repondrán al inventario.`
             : `¿Eliminar el consumo "${nombre}"? Se repondrá al inventario.`,
-        { title: 'Confirmar eliminación', okVariant: 'danger', okTitle: 'Eliminar', cancelTitle: 'Cancelar' }
-      )
-      if (!confirmado) return
+          { title: 'Confirmar eliminación', okVariant: 'danger', okTitle: 'Eliminar', cancelTitle: 'Cancelar' }
+        )
+        if (!confirmado) return
+      }
       const endpoints = {
         1: '/detalle_consumo_medicamentos/deactivate',
         2: '/detalle_consumo_comun/deactivate',
@@ -3374,9 +3382,8 @@ export default {
       try {
         await axios.put(apiUrl + endpoints[area], {
           delete: {
-            id: rowData.id,
-            // Renglon agrupado (no revisados): se elimina el registro mas reciente.
-            cantidad: rowData.cantidad_ultimo ?? rowData.cantidad,
+            id: registro.id,
+            cantidad: registro.cantidad,
             responsable: this.currentUser.user,
             ...fkPorArea[area]
           }
