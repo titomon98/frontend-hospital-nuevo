@@ -77,7 +77,8 @@ export default {
   computed: {
     ordenes () { return agruparOrdenes(this.items) },
     actual () { return this.ordenes.find(x => x.clave === this.seleccionada) || this.ordenes[0] },
-    detalle () { return this.actual ? this.actual.examenes : [] },
+    // En el orden en que se ingresaron (id), no alfabetico.
+    detalle () { return this.actual ? [...this.actual.examenes].sort((a, b) => a.id - b.id) : [] },
     totalDetalle () { return this.detalle.filter(e => e.revision !== 'incorrecto').reduce((a, e) => a + (parseFloat(e.total) || 0), 0).toFixed(2) },
     camposOrdenes () {
       if (this.soloLectura) {
