@@ -20,6 +20,8 @@
         <b-button v-if="!caja && row.item.estado !== 0 && Number(currentUser.user_type) === 1" size="sm" variant="success" class="mr-1 mb-1" @click="$refs.reciboProvisional.imprimirVentaLibre(row.item)">Reimprimir recibo provisional</b-button>
         <template v-if="row.item.estado === 1">
           <b-button v-if="caja" size="sm" variant="success" class="mr-1 mb-1" @click="abrir(row.item, 'cobro')">Cobrar</b-button>
+          <!-- En caja, gerencia/administracion pueden anular (p. ej. venta enviada dos veces). -->
+          <b-button v-if="caja && [1, 3].includes(Number(currentUser.user_type))" size="sm" variant="danger" class="mr-1 mb-1" @click="anular(row.item)">Anular</b-button>
           <template v-else>
             <b-button size="sm" variant="primary" class="mr-1 mb-1" @click="abrir(row.item, 'editar')">Editar</b-button>
             <b-button size="sm" variant="danger" class="mb-1" @click="anular(row.item)">Anular</b-button>
