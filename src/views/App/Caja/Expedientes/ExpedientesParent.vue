@@ -19,6 +19,7 @@
           <template v-slot:body>
             <b-tabs>
               <b-tab title="Expedientes" active><Expedientes/></b-tab>
+              <b-tab title="Pacientes hospitalizados" lazy><PacientesInternados/></b-tab>
             </b-tabs>
           </template>
         </iq-card>
@@ -31,11 +32,13 @@ import { xray } from '../../../../config/pluginInit'
 import axios from 'axios'
 import { apiUrl } from '../../../../config/constant'
 import Expedientes from './Expedientes.vue'
+import PacientesInternados from '../../../../components/PacientesInternados.vue'
 
 export default {
   name: 'ExpedientesParent',
   components: {
-    Expedientes
+    Expedientes,
+    PacientesInternados
   },
   data () {
     return {
