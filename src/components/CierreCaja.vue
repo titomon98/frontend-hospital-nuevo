@@ -3,9 +3,9 @@
     <!-- Cierre de caja (3:00 PM) en dos pasos, cada quien desde su computadora:
          1) Caja (o administración/gerencia) cierra; 2) Gerencia o Administración valida con su contraseña. -->
     <div class="d-flex align-items-center flex-wrap">
-      <h5 class="mb-2 mr-3">Cierres de caja</h5>
+      <h5 class="mb-2 mr-3">{{ titulo }}</h5>
       <b-button v-if="puedeCerrar && !cierreDelDia" size="sm" variant="success" class="mb-2" :disabled="guardando" @click="cerrar()">
-        <i class="ri-lock-line"></i> Cerrar caja del {{ fechaTexto(fecha) }}
+        <i class="ri-lock-line"></i> Cerrar {{ area === 'honorarios' ? 'honorarios' : 'caja' }} del {{ fechaTexto(fecha) }}
       </b-button>
       <template v-if="cierreDelDia">
         <b-badge :variant="cierreDelDia.validado_por ? 'success' : 'warning'" class="mb-2 mr-2 p-2">
@@ -63,13 +63,14 @@ import { apiUrl } from '../config/constant'
 
 const q = (v) => 'Q' + (parseFloat(v) || 0).toFixed(2)
 // Mismos roles que el backend (cierresCajaController): hacen el cierre / validan y corrigen.
-const HACEN = { hospital: [1, 3, 7], laboratorio: [2, 4, 8] }
-const VALIDAN = { hospital: [1, 3], laboratorio: [2, 4] }
+const HACEN = { hospital: [1, 3, 7], honorarios: [1, 3, 7], laboratorio: [2, 4, 8] }
+const VALIDAN = { hospital: [1, 3], honorarios: [1, 3], laboratorio: [2, 4] }
+const TITULOS = { hospital: 'Cierres de caja — Hospital', honorarios: 'Cierres de caja — Honorarios', laboratorio: 'Cierres de caja' }
 
 export default {
   name: 'CierreCaja',
   props: {
-    area: { type: String, required: true }, // hospital | laboratorio
+    area: { type: String, required: true }, // hospital | honorarios | laboratorio
     fecha: { type: String, default: null } // YYYY-MM-DD
   },
   data () {
@@ -95,6 +96,7 @@ export default {
   },
   computed: {
     ...mapGetters(['currentUser']),
+    titulo () { return TITULOS[this.area] },
     tipoUsuario () { return this.currentUser && this.currentUser.user_type },
     puedeCerrar () { return !!this.fecha && HACEN[this.area].includes(this.tipoUsuario) },
     puedeValidar () { return VALIDAN[this.area].includes(this.tipoUsuario) },
@@ -134,7 +136,7 @@ export default {
     },
     // Paso 1: cierra la caja del día; queda pendiente de validación.
     async cerrar () {
-      const ok = await this.$bvModal.msgBoxConfirm(`¿Cerrar la caja del ${this.fechaTexto(this.fecha)}? Después la debe validar Gerencia o Administración.`, {
+      const ok = await this.$bvModal.msgBoxConfirm(`¿Cerrar ${this.area === 'honorarios' ? 'los honorarios' : 'la caja'} del ${this.fechaTexto(this.fecha)}? Después la debe validar Gerencia o Administración.`, {
         title: 'Cerrar caja', okTitle: 'Sí, cerrar', cancelTitle: 'No', centered: true
       })
       if (!ok) return

@@ -237,6 +237,7 @@
             </template>
           <template v-slot:body>
             <cierre-caja area="hospital" :fecha="selectedDate" />
+            <cierre-caja area="honorarios" :fecha="selectedDate" />
             <p v-if="!tablaVisible" class="text-muted mt-2">
               Seleccione una fecha y presione "Ver pacientes egresados" para ver los pacientes con esa fecha de egreso.
             </p>
@@ -844,9 +845,10 @@ export default {
       return { camposPago, etiquetasPago, totalesPago, totalMetodosPago }
     },
     // Cierre de caja del día seleccionado (quién hizo el corte y quién lo validó).
-    async cierreDelDia () {
+    // area: hospital | honorarios (se cierran y validan por separado).
+    async cierreDelDia (area = 'hospital') {
       try {
-        const { data } = await axios.get(apiUrl + '/cierresCaja/list', { params: { area: 'hospital', fecha: this.selectedDate } })
+        const { data } = await axios.get(apiUrl + '/cierresCaja/list', { params: { area, fecha: this.selectedDate } })
         return data[0] || null
       } catch (e) {
         console.error('Error cargando el cierre de caja:', e)
@@ -1586,7 +1588,7 @@ export default {
       const fechaInicio = this.selectedDate
       const fechaFin = this.selectedDate
       Promise.all([
-        this.cierreDelDia(),
+        this.cierreDelDia('honorarios'),
         // porCobro: pagados el dia de su voucher; sin pagar, los de cuentas cobradas en el dia.
         axios.get(apiUrl + '/reporte/medicos/honorarios', { params: { fechaInicio: fechaInicio, fechaFin: fechaFin, porCobro: 1 } }),
         // Cuentas cobradas del dia: de aqui sale el desglose por metodo de pago de honorarios.
