@@ -406,6 +406,16 @@
         <template #cell(medico)="row">
           {{ row.item.medico }}
         </template>
+        <template #cell(descripcion)="row">
+          <b-form-input
+            v-if="[1, 3, 9, 10, 11].includes(currentUser.user_type)"
+            v-model="row.item.descripcion"
+            size="sm"
+            style="min-width:140px;"
+            @keyup.enter="updateHonorarioTotal(row.item)"
+          />
+          <span v-else>{{ row.item.descripcion }}</span>
+        </template>
         <template #cell(total)="row">
           <div v-if="[1, 3, 9, 10, 11].includes(currentUser.user_type)" class="d-flex align-items-center" style="gap:6px;">
             <b-form-input
@@ -3677,6 +3687,7 @@ export default {
         await axios.patch(apiUrl + '/detalle_honorarios/updateTotal', {
           id: item.id,
           total: item.total,
+          descripcion: item.descripcion,
           updated_by: this.currentUser.user
         })
         item.updated_by = this.currentUser.user
