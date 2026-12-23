@@ -2831,7 +2831,8 @@ export default {
           me.$refs.vuetable.refresh()
         })
         .catch((error) => {
-          me.alertErrorText = error.response?.data?.msg || 'Ha ocurrido un error, por favor intente más tarde'
+          const r = error.response
+          me.alertErrorText = r?.data?.msg || `No se pudo eliminar (${r ? 'error ' + r.status : error.message})`
           me.showAlertError()
         })
     },

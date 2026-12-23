@@ -1,5 +1,21 @@
 <template>
   <b-container fluid>
+    <!-- Solo Gerencia: elimina la cuenta actual del paciente (cualquier area) sin cobrar nada. -->
+    <b-modal ref="modal-eliminar-reingreso" title="Eliminar reingreso">
+      <b-alert :show="!!eliminar.error" variant="danger">{{ eliminar.error }}</b-alert>
+      <p>
+        Se eliminará la cuenta actual de <strong>{{ eliminar.nombre }}</strong>, sacando al paciente
+        del hospital <strong>sin cobrar nada</strong>. Si hay consumos registrados, se repondrán al
+        inventario y la habitación queda libre. Esta acción no se puede deshacer.
+      </p>
+      <b-form-group label="Motivo de la eliminación">
+        <b-form-textarea v-model="eliminar.motivo" rows="2" placeholder="Ej. hora de ingreso mal registrada"></b-form-textarea>
+      </b-form-group>
+      <template #modal-footer>
+        <b-button variant="danger" :disabled="eliminar.enviando" @click="confirmarEliminar()">Eliminar</b-button>
+        <b-button variant="secondary" @click="$refs['modal-eliminar-reingreso'].hide()">Cancelar</b-button>
+      </template>
+    </b-modal>
     <b-alert
       :variant="alertVariant"
       :show="alertCountDown"
@@ -397,6 +413,14 @@
                     size="sm"
                     variant="dark"
                   >Ver notas de enfermería</b-button>
+
+                  <b-button
+                    v-if="Number(currentUser.user_type) === 1"
+                    @click="abrirEliminar(props.rowData)"
+                    class="mb-2 button-spacing"
+                    size="sm"
+                    variant="danger"
+                  >Eliminar reingreso</b-button>
                 </div>
               </template>
             </vuetable>
@@ -483,6 +507,7 @@ export default {
       alertText: '',
       alertErrorText: '',
       alertVariant: '',
+      eliminar: { id: null, nombre: '', motivo: '', error: '', enviando: false },
       fields: [
         {
           name: '__slot:actions',
@@ -770,6 +795,34 @@ export default {
     },
     showAlertError () {
       this.alertCountDownError = this.alertSecs
+    },
+    abrirEliminar (row) {
+      this.eliminar = { id: row.id, nombre: `${row.nombres} ${row.apellidos}`, motivo: '', error: '', enviando: false }
+      this.$refs['modal-eliminar-reingreso'].show()
+    },
+    async confirmarEliminar () {
+      this.eliminar.enviando = true
+      try {
+        await axios.delete(apiUrl + '/expedientes/eliminarCuentaActual', {
+          data: {
+            id_expediente: this.eliminar.id,
+            user: this.currentUser.user,
+            user_type: this.currentUser.user_type,
+            motivo: this.eliminar.motivo || null
+          }
+        })
+        this.$refs['modal-eliminar-reingreso'].hide()
+        this.alertVariant = 'primary'
+        this.alertText = 'La cuenta actual del paciente ha sido eliminada correctamente'
+        this.showAlert()
+        this.$refs.vuetable.refresh()
+      } catch (e) {
+        // Se muestra el detalle (codigo HTTP) para diagnosticar si falla.
+        const r = e.response
+        this.eliminar.error = (r && r.data && r.data.msg) || `No se pudo eliminar (${r ? 'error ' + r.status : e.message})`
+      } finally {
+        this.eliminar.enviando = false
+      }
     },
     closeModal (modal) {
       this.$bvModal.hide('modal-' + modal)
