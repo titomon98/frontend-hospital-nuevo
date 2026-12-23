@@ -1095,7 +1095,8 @@ export default {
           totalLaboratorio: parseFloat(item.total_laboratorio) || 0,
           totalFull: parseFloat(item.total_pagado) || 0,
           categoria: item.categoria || 'Hospitalización',
-          fecha: moment(item.createdAt).format('DD/MM/YYYY'),
+          // Fecha de cobro (UTC en la BD) en hora de Guatemala; createdAt era el ingreso de la cuenta.
+          fecha: moment.utc(item.fecha_cobro || item.updatedAt).utcOffset(-360).format('DD/MM/YYYY'),
           tipo: item.tipo
         }))
       if (this.arrayDetalles.length > 0) {
