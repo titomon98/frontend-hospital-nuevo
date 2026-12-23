@@ -616,7 +616,6 @@ export default {
           autoTable(this.pdf, {
             columns: [
               { header: 'Nombre del paciente', dataKey: 'paciente' },
-              { header: 'Exámenes', dataKey: 'examenes' },
               { header: 'Médico tratante', dataKey: 'medico' },
               { header: 'Cobró', dataKey: 'cobro' },
               { header: 'Factura', dataKey: 'factura' },

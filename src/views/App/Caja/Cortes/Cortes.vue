@@ -376,7 +376,7 @@ export default {
       if (!this.selectedDate) return ''
       const [y, m, d] = this.selectedDate.split('-').map(Number)
       const larga = new Date(y, m - 1, d).toLocaleDateString('es-GT', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).replace(',', '')
-      return `${this.selectedDateFormatted} - ${larga}`
+      return larga
     },
     totalEntregado () {
       return (parseFloat(this.formVoucher.pago_efectivo) || 0) +
