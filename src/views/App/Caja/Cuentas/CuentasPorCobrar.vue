@@ -1156,7 +1156,7 @@ export default {
       doc.text('_________________', 150, totalY += 1)
       totalY -= 1
 
-      doc.text('NOMBRE Y FIRMA MÉDICO INTERNO:', 20, totalY += 50)
+      doc.text(`NOMBRE Y FIRMA MÉDICO INTERNO: ${data.medicoInterno || ''}`, 20, totalY += 50)
 
       const nombreArchivo = (data.nombre || 'paciente').trim().replace(/\s+/g, '_').replace(/[\\/:*?"<>|]/g, '')
       doc.save(`hoja_emergencia_${nombreArchivo}.pdf`)
