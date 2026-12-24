@@ -1374,7 +1374,9 @@ export default {
 
         let currentY = 70
 
-        const tableRows = Pacientes.map((paciente, index) => [
+        // Honorarios de un mismo paciente juntos; dentro de cada paciente, por fecha.
+        const ordenados = [...Pacientes].sort((a, b) => (a.paciente || '').localeCompare(b.paciente || '') || new Date(a.fecha) - new Date(b.fecha))
+        const tableRows = ordenados.map((paciente, index) => [
           index + 1,
           paciente.paciente,
           paciente.expediente,
@@ -1466,8 +1468,10 @@ export default {
         const sinPagar = data.sinPagar
         const pagado = data.pagados
 
-        const sinPagarOrdenados = sinPagar.sort((a, b) => b.total_honorario - a.total_honorario)
-        const pagadoOrdenados = pagado.sort((a, b) => b.total_honorario - a.total_honorario)
+        // Agrupados por paciente (para revisar por cuenta); dentro de cada paciente, mayor total primero.
+        const porPaciente = (a, b) => (a.paciente || '').localeCompare(b.paciente || '') || b.total_honorario - a.total_honorario
+        const sinPagarOrdenados = sinPagar.sort(porPaciente)
+        const pagadoOrdenados = pagado.sort(porPaciente)
 
         // Desglose por metodo de pago de los honorarios cobrados (como el corte de hospital).
         // "Por total" es lo cobrado: asi coincide con el total de metodos de pago.
