@@ -1338,6 +1338,14 @@ export default {
       const id = this.servicio && this.servicio.id
       return id >= 9 && id <= 14
     },
+    esOxigenoHora () {
+      const d = ((this.servicio && this.servicio.descripcion) || '').toLowerCase()
+      return d.includes('oxig') && d.includes('hora')
+    },
+    esOxigenoCilindro () {
+      const d = ((this.servicio && this.servicio.descripcion) || '').toLowerCase()
+      return d.includes('oxig') && d.includes('cilindro')
+    },
     camposExamenesSeleccionados () {
       const base = [{ key: 'tipo_examen', label: 'Categoría' }, { key: 'nombre', label: 'Examen' }]
       if (this.puedeVerPreciosExamenes) base.push({ key: 'precio_normal', label: 'Precio' })
@@ -3590,6 +3598,21 @@ export default {
 
       this.formExamen.examenExterior = false
       this.formExamen.NewExpediente = false
+    },
+    async verResultado (id) {
+      try {
+        const response = await axios.get(apiUrl + `/detalleExamenRealizado/list?id=${id}`)
+        if (response.data.data.length < 1) {
+          this.alertVariant = 'danger'
+          this.showAlertError()
+          this.alertErrorText = 'El examen aun no posee resultados'
+        } else {
+          this.resultados = response.data.data
+          this.$refs['modal-ver-resultados'].show()
+        }
+      } catch (error) {
+        console.error('Error cargando insumos:', error)
+      }
     },
     ver_examen_realizado (id) {
       // Limpiar antes de traer: si el paciente no tiene examenes no deben quedar los del anterior.
