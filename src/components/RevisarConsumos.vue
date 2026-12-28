@@ -2,11 +2,12 @@
   <span v-if="puedeRevisar">
     <b-button variant="primary" size="sm" @click="abrir">Revisar consumos</b-button>
 
-    <b-modal :id="modalId" :ref="modalId" title="Revisar consumos — confirmar cantidades" size="lg" hide-footer>
+    <b-modal :id="modalId" :ref="modalId" title="Revisar consumos — confirmar cantidades" size="xl" hide-footer>
       <b-alert :show="!!alertText" variant="danger" dismissible @dismissed="alertText = ''">{{ alertText }}</b-alert>
       <p class="text-muted mb-2">
         Confirmá la cantidad realmente utilizada de cada consumo, uno por uno.
         Si difiere de lo registrado, se corrige el inventario y el cobro.
+        Hay dos revisiones: enfermería y administración. Esta es la de <strong>{{ puedeModificar ? 'administración' : 'enfermería' }}</strong>.
         <span v-if="!puedeModificar">(Tu rol solo puede confirmar la cantidad tal cual está registrada.)</span>
       </p>
 
@@ -36,12 +37,17 @@
           ></b-form-input>
           <span v-else>{{ totalDe(row.item) }}</span>
         </template>
-        <template #cell(estado)="row">
-          <b-badge v-if="revisado(row.item)" :variant="inconsistente(row.item) ? 'danger' : 'success'">
+        <template #cell(enfermeria)="row">
+          <b-badge v-if="revisado(row.item, 'reviewed')" variant="success">Confirmado</b-badge>
+          <span v-else class="text-muted">Pendiente</span>
+          <div class="small text-muted">{{ revisionDe(row.item, 'reviewed', 'revisado_por') }}</div>
+        </template>
+        <template #cell(administracion)="row">
+          <b-badge v-if="revisado(row.item, 'admin_reviewed')" :variant="inconsistente(row.item) ? 'danger' : 'success'">
             {{ inconsistente(row.item) ? 'Inconsistencia' : 'Confirmado' }}
           </b-badge>
           <span v-else class="text-muted">Pendiente</span>
-          <div v-if="revisado(row.item)" class="small text-muted">{{ revisionDe(row.item) }}</div>
+          <div class="small text-muted">{{ revisionDe(row.item, 'admin_reviewed', 'admin_revisado_por') }}</div>
         </template>
         <template #cell(accion)="row">
           <b-button
@@ -135,7 +141,8 @@ export default {
         { key: 'ingresado_por', label: 'Ingresado por' },
         { key: 'cantidad', label: 'Cant. registrada' },
         { key: 'cantidad_real', label: 'Cant. real usada' },
-        { key: 'estado', label: 'Estado' },
+        { key: 'enfermeria', label: '1ª Enfermería' },
+        { key: 'administracion', label: '2ª Administración' },
         { key: 'accion', label: '' }
       ],
       // movimiento (SALIDAX) -> nombre del area con el que se guarda en descripcion
@@ -159,6 +166,8 @@ export default {
     areaActual () { return this.areasPorMovimiento[this.movimiento] || '' },
     puedeRevisar () { return [1, 3, 9, 11].includes(this.currentUser && this.currentUser.user_type) },
     puedeModificar () { return [1, 3].includes(this.currentUser && this.currentUser.user_type) },
+    // Revision que marca este usuario: gerencia/administracion o enfermeria (campos <mia>_by / <mia>_at).
+    mia () { return this.puedeModificar ? 'admin_reviewed' : 'reviewed' },
     // Si viene rubro (pestaña activa), se muestran solo los consumos de ese rubro.
     // Un renglon por producto (mismo rubro y nombre), en orden alfabetico.
     gruposVisibles () { return this.rubro ? this.grupos.filter(g => g.rubro === this.rubro) : this.grupos },
@@ -181,7 +190,7 @@ export default {
     },
     confirmados () { return this.gruposVisibles.filter(g => this.revisado(g)).length },
     todosConfirmados () { return this.gruposVisibles.length > 0 && this.confirmados >= this.gruposVisibles.length },
-    revisadoPor () { return [...new Set(this.gruposVisibles.flatMap(g => g.items).filter(c => c.reviewed_by).map(c => c.reviewed_by))].join(', ') }
+    revisadoPor () { return [...new Set(this.gruposVisibles.flatMap(g => g.items).map(c => c[this.mia + '_by']).filter(Boolean))].join(', ') }
   },
   methods: {
     async abrir () {
@@ -219,13 +228,14 @@ export default {
       return [...porPersona].map(([quien, cantidad]) => `${quien} (${cantidad})`).join(', ')
     },
     // "Revisado por Ana López el 08/12/2026 10:30" (la revision mas reciente del grupo).
-    revisionDe (g) {
-      const ultima = g.items.filter(c => c.reviewed_by).sort((a, b) => new Date(b.reviewed_at || 0) - new Date(a.reviewed_at || 0))[0]
+    revisionDe (g, rev, nombre) {
+      const [by, at] = [rev + '_by', rev + '_at']
+      const ultima = g.items.filter(c => c[by]).sort((a, b) => new Date(b[at] || 0) - new Date(a[at] || 0))[0]
       if (!ultima) return ''
-      return `Revisado por ${ultima.revisado_por || ultima.reviewed_by}${ultima.reviewed_at ? ' el ' + fechaHoraGT(ultima.reviewed_at) : ''}`
+      return `Revisado por ${ultima[nombre] || ultima[by]}${ultima[at] ? ' el ' + fechaHoraGT(ultima[at]) : ''}`
     },
     totalDe (g) { return redondear(g.items.reduce((a, c) => a + parseFloat(c.cantidad), 0)) },
-    revisado (g) { return g.items.every(c => c.reviewed_by) },
+    revisado (g, rev = this.mia) { return g.items.every(c => c[rev + '_by']) },
     inconsistente (g) { return g.items.some(c => Number(c.inconsistente) === 1) },
     // Confirma todos los registros pendientes del grupo. Si la cantidad real del grupo
     // difiere (solo gerencia/admin), la diferencia se aplica a los registros mas recientes.
@@ -239,8 +249,8 @@ export default {
         this.alertText = 'Solo gerencia/administración puede modificar la cantidad.'
         return
       }
-      const pendientes = g.items.filter(c => !c.reviewed_by)
-      const yaConfirmado = redondear(g.items.filter(c => c.reviewed_by).reduce((a, c) => a + parseFloat(c.cantidad), 0))
+      const pendientes = g.items.filter(c => !c[this.mia + '_by'])
+      const yaConfirmado = redondear(g.items.filter(c => c[this.mia + '_by']).reduce((a, c) => a + parseFloat(c.cantidad), 0))
       if (real < yaConfirmado) {
         this.alertText = `La cantidad real de ${g.nombre} no puede ser menor a lo ya confirmado (${yaConfirmado}).`
         return
@@ -250,7 +260,7 @@ export default {
       try {
         for (let k = 0; k < pendientes.length; k++) {
           const item = pendientes[k]
-          const { data } = await axios.post(apiUrl + '/revisionConsumos/confirmarConsumo', {
+          await axios.post(apiUrl + '/revisionConsumos/confirmarConsumo', {
             id_consumo: item.id,
             tipo: item.tipo,
             cantidad_real: reales[k],
@@ -259,12 +269,12 @@ export default {
             user: this.currentUser.user,
             user_type: this.currentUser.user_type
           })
-          item.inconsistente = reales[k] !== parseFloat(item.cantidad) ? 1 : 0
+          if (reales[k] !== parseFloat(item.cantidad)) item.inconsistente = 1
           item.cantidad = reales[k].toFixed(2)
-          item.reviewed_by = this.currentUser.user
-          item.reviewed_at = new Date().toISOString()
-          if (data && data.finalizado) this.$emit('finalizado', data.estado)
+          item[this.mia + '_by'] = this.currentUser.user
+          item[this.mia + '_at'] = new Date().toISOString()
         }
+        this.$emit('finalizado')
       } catch (error) {
         this.alertText = (error.response && error.response.data && error.response.data.msg) ||
           'Ocurrió un error al confirmar el consumo.'

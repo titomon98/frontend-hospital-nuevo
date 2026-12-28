@@ -2,7 +2,8 @@
 const ETIQUETAS = {
   created_by: 'Ingresado por',
   updated_by: 'Actualizado por',
-  reviewed_by: 'Revisado por',
+  reviewed_by: 'Revisado por enfermería',
+  admin_reviewed_by: 'Revisado por administración',
   createdAt: 'Fecha de registro',
   updatedAt: 'Última actualización',
   id: 'No. registro',

@@ -138,7 +138,7 @@ export default {
       // Consumos: solo estas columnas, en este orden.
       const columnas = [['producto', 'Nombre'], ['presentacion', 'Clase (presentación)'], ['cantidad', 'Cantidad administrada'],
         ['total', 'Total precio de venta'], ['created_by', 'Suministrado por'], ['createdAt', 'Fecha y hora de suministro'],
-        ['reviewed_by', 'Revisado por'], ['inconsistente', 'Inconsistencia']]
+        ['reviewed_by', 'Revisado por enfermería'], ['admin_reviewed_by', 'Revisado por administración'], ['inconsistente', 'Inconsistencia']]
       return [
         { key: 'med', titulo: 'Medicamentos', filas: cobrables(d.medicamentos), campoTotal: 'total', columnas },
         { key: 'quir', titulo: 'Material quirúrgico', filas: cobrables(d.quirurgicos), campoTotal: 'total', columnas },

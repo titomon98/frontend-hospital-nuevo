@@ -816,7 +816,7 @@ export default {
           sortField: 'hora_ingreso_reciente',
           title: 'Hora de ingreso',
           dataClass: 'list-item-heading',
-          callback: (v) => (v ? String(v).slice(0, 5) : '')
+          callback: (v) => (v ? moment(v, 'HH:mm:ss').format('h:mm A') : '')
         },
         {
           name: 'nacimiento',

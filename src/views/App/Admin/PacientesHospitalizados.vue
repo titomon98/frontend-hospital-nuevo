@@ -549,7 +549,8 @@ export default {
           name: 'hora_ingreso_reciente',
           sortField: 'hora_ingreso_reciente',
           title: 'Hora de ingreso',
-          dataClass: 'list-item-heading'
+          dataClass: 'list-item-heading',
+          callback: (v) => (v ? moment(v, 'HH:mm:ss').format('h:mm A') : '')
         }
       ],
       fieldsReceta: [

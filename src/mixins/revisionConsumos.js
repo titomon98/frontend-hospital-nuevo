@@ -1,17 +1,19 @@
 import axios from 'axios'
 import { apiUrl } from '../config/constant'
 
-// Mixin para la revisión de consumos de una cuenta (medicamentos, anestésicos,
-// quirúrgico y común) en las áreas de Intensivo, Emergencia, Quirófano y
-// Hospitalización. Solo los roles 1, 3, 9 y 11 pueden revisar.
+// Mixin para las dos revisiones de consumos de una cuenta (medicamentos, anestésicos,
+// quirúrgico y común) en Intensivo, Emergencia, Quirófano y Hospitalización:
+// enfermería (rol 9) y gerencia/administración (roles 1 y 3).
 // Uso en el componente:
 //  - mixins: [revisionConsumosMixin]
 //  - al cargar los consumos de una cuenta: this.cargarRevisionConsumos(idCuenta)
-//  - en el template (al final de la tabla de consumos): la botonera + el estado.
+//  - en el template (al final de la tabla de consumos): resumenRevisiones + el botón.
+const vacia = (idCuenta) => ({ idCuenta, total: 0, corregidos: 0, enfermeria: { revisados: 0, por: '' }, admin: { revisados: 0, por: '' } })
+
 export default {
   data () {
     return {
-      revisionConsumos: { idCuenta: null, estado: 0, reviewedBy: '' }
+      revisionConsumos: vacia(null)
     }
   },
   computed: {
@@ -19,55 +21,36 @@ export default {
     puedeRevisarConsumos () {
       return [1, 3, 9].includes(this.currentUser && this.currentUser.user_type)
     },
-    textoRevisionConsumos () {
-      if (this.revisionConsumos.estado === 1) return 'completada'
-      if (this.revisionConsumos.estado === 2) return 'Inconsistencia reportada'
-      return 'Sin revisar'
-    },
-    varianteRevisionConsumos () {
-      if (this.revisionConsumos.estado === 1) return 'success'
-      if (this.revisionConsumos.estado === 2) return 'danger'
-      return 'secondary'
+    resumenRevisiones () {
+      const { total, corregidos, enfermeria, admin } = this.revisionConsumos
+      const fila = (titulo, r, nota = '') => ({
+        titulo,
+        por: r.por,
+        texto: (!r.revisados ? 'sin revisar' : r.revisados >= total ? 'completada' : `${r.revisados} de ${total} consumos`) + nota,
+        variante: !r.revisados ? 'secondary' : r.revisados >= total ? 'success' : 'warning'
+      })
+      return [
+        fila('1ª revisión (enfermería)', enfermeria),
+        fila('2ª revisión (administración)', admin, corregidos ? ` - ${corregidos} con cantidad corregida` : '')
+      ]
     }
   },
   methods: {
     async cargarRevisionConsumos (idCuenta) {
-      this.revisionConsumos = { idCuenta: idCuenta, estado: 0, reviewedBy: '' }
+      this.revisionConsumos = vacia(idCuenta)
       if (!idCuenta) return
       try {
-        const r = await axios.get(apiUrl + '/revisionConsumos/get/' + idCuenta)
-        this.revisionConsumos = {
-          idCuenta: idCuenta,
-          estado: r.data.estado || 0,
-          reviewedBy: r.data.reviewed_by || ''
-        }
+        const { data } = await axios.get(apiUrl + '/revisionConsumos/get/' + idCuenta)
+        this.revisionConsumos = { ...data, idCuenta }
       } catch (error) {
         console.error('Error cargando revisión de consumos:', error)
       }
     },
-    // Se dispara cuando el componente RevisarConsumos termina de confirmar todos
-    // los consumos: recarga el badge de estado de la cuenta.
+    // Se dispara al confirmar consumos en RevisarConsumos: recarga el avance de la cuenta
+    // y las tablas de consumos (columnas de revisión).
     async onRevisionFinalizada () {
+      this.refrescarConsumos()
       await this.cargarRevisionConsumos(this.revisionConsumos.idCuenta)
-    },
-    // estado: 1 = comprobado, 2 = inconsistencia.
-    async revisarConsumos (estado) {
-      const idCuenta = this.revisionConsumos.idCuenta
-      if (!idCuenta) return
-      try {
-        const r = await axios.post(apiUrl + '/revisionConsumos/set', {
-          id_cuenta: idCuenta,
-          estado: estado,
-          user: this.currentUser.user
-        })
-        this.revisionConsumos = {
-          idCuenta: idCuenta,
-          estado: r.data.estado,
-          reviewedBy: r.data.reviewed_by || ''
-        }
-      } catch (error) {
-        console.error('Error al revisar consumos:', error)
-      }
     }
   }
 }

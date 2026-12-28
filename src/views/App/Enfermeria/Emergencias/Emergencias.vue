@@ -870,8 +870,10 @@
       <template #modal-footer>
         <h4 v-if="puedeVerPrecios">Total de consumos: {{ granTotalConsumos }}</h4>
         <div class="mt-2 mb-3">
-          <b-badge :variant="varianteRevisionConsumos">Revisión de consumos: {{ textoRevisionConsumos }}</b-badge>
-          <span v-if="revisionConsumos.reviewedBy" class="ml-2 text-muted">por {{ revisionConsumos.reviewedBy }}</span>
+          <div v-for="r in resumenRevisiones" :key="r.titulo" class="mb-1">
+            <b-badge :variant="r.variante" style="text-transform: none">{{ r.titulo }}: {{ r.texto }}</b-badge>
+            <span v-if="r.por" class="ml-2 text-muted">por {{ r.por }}</span>
+          </div>
           <div v-if="puedeRevisarConsumos" class="mt-2">
             <revisar-consumos :id-cuenta="revisionConsumos.idCuenta" movimiento="SALIDAE" :rubro="rubroConsumoActivo" @finalizado="onRevisionFinalizada" />
           </div>
@@ -1056,8 +1058,10 @@
       <template #modal-footer>
         <h4 v-if="puedeVerPrecios">Total de consumos: {{ granTotalConsumos }}</h4>
         <div class="mt-2 mb-3">
-          <b-badge :variant="varianteRevisionConsumos">Revisión de consumos: {{ textoRevisionConsumos }}</b-badge>
-          <span v-if="revisionConsumos.reviewedBy" class="ml-2 text-muted">por {{ revisionConsumos.reviewedBy }}</span>
+          <div v-for="r in resumenRevisiones" :key="r.titulo" class="mb-1">
+            <b-badge :variant="r.variante" style="text-transform: none">{{ r.titulo }}: {{ r.texto }}</b-badge>
+            <span v-if="r.por" class="ml-2 text-muted">por {{ r.por }}</span>
+          </div>
           <div v-if="puedeRevisarConsumos" class="mt-2">
             <revisar-consumos :id-cuenta="revisionConsumos.idCuenta" movimiento="SALIDAE" :rubro="rubroConsumoActivo" @finalizado="onRevisionFinalizada" />
           </div>
@@ -1676,7 +1680,8 @@ export default {
           name: 'hora_ingreso_reciente',
           sortField: 'hora_ingreso_reciente',
           title: 'Hora de ingreso',
-          dataClass: 'list-item-heading'
+          dataClass: 'list-item-heading',
+          callback: (v) => (v ? moment(v, 'HH:mm:ss').format('h:mm A') : '')
         },
         {
           name: '__slot:tipo_paciente',

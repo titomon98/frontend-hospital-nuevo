@@ -733,8 +733,10 @@
       <template #modal-footer>
         <h4 v-if="puedeVerPrecios">Total de consumos: {{ granTotalConsumos }}</h4>
         <div class="mt-2 mb-3">
-          <b-badge :variant="varianteRevisionConsumos">Revisión de consumos: {{ textoRevisionConsumos }}</b-badge>
-          <span v-if="revisionConsumos.reviewedBy" class="ml-2 text-muted">por {{ revisionConsumos.reviewedBy }}</span>
+          <div v-for="r in resumenRevisiones" :key="r.titulo" class="mb-1">
+            <b-badge :variant="r.variante" style="text-transform: none">{{ r.titulo }}: {{ r.texto }}</b-badge>
+            <span v-if="r.por" class="ml-2 text-muted">por {{ r.por }}</span>
+          </div>
           <div v-if="puedeRevisarConsumos" class="mt-2">
             <revisar-consumos :id-cuenta="revisionConsumos.idCuenta" movimiento="SALIDAI" :rubro="rubroConsumoActivo" @finalizado="onRevisionFinalizada" />
           </div>
@@ -919,8 +921,10 @@
       <template #modal-footer>
         <h4 v-if="puedeVerPrecios">Total de consumos: {{ granTotalConsumos }}</h4>
         <div class="mt-2 mb-3">
-          <b-badge :variant="varianteRevisionConsumos">Revisión de consumos: {{ textoRevisionConsumos }}</b-badge>
-          <span v-if="revisionConsumos.reviewedBy" class="ml-2 text-muted">por {{ revisionConsumos.reviewedBy }}</span>
+          <div v-for="r in resumenRevisiones" :key="r.titulo" class="mb-1">
+            <b-badge :variant="r.variante" style="text-transform: none">{{ r.titulo }}: {{ r.texto }}</b-badge>
+            <span v-if="r.por" class="ml-2 text-muted">por {{ r.por }}</span>
+          </div>
           <div v-if="puedeRevisarConsumos" class="mt-2">
             <revisar-consumos :id-cuenta="revisionConsumos.idCuenta" movimiento="SALIDAI" :rubro="rubroConsumoActivo" @finalizado="onRevisionFinalizada" />
           </div>
@@ -931,12 +935,13 @@
     </b-modal>
     <b-modal id="reporteModal" :title-html="tpModal('Reporte de Cuenta Parcial')" size="lg">
       <div class="modal-body">
-        <p>El detalle de todo lo consumido, cargo por cargo y con fecha y hora, se descarga en el Excel.</p>
+        <p v-if="Number(currentUser.user_type) !== 11">El detalle de todo lo consumido, cargo por cargo y con fecha y hora, se descarga en el Excel.</p>
         <p><strong><u>Total deuda preliminar:</u> Q{{ reporte.TotalDeuda }}</strong></p>
         <small class="text-muted">Incluye habitación, consumos, servicios, sala de operaciones y honorarios. El laboratorio se paga en su caja.</small>
       </div>
       <template #modal-footer>
-        <b-button variant="success" @click="descargarExcelCuentaParcial">Detalle en Excel</b-button>
+        <!-- Internos (11): solo PDF. -->
+        <b-button v-if="Number(currentUser.user_type) !== 11" variant="success" @click="descargarExcelCuentaParcial">Detalle en Excel</b-button>
         <b-button variant="primary" @click="generarPDF_CuentaParcial">Generar PDF</b-button>
         <b-button variant="secondary" @click="$bvModal.hide('reporteModal')">Cerrar</b-button>
       </template>
@@ -1468,7 +1473,8 @@ export default {
           name: 'hora_ingreso_reciente',
           sortField: 'hora_ingreso_reciente',
           title: 'Hora de ingreso',
-          dataClass: 'list-item-heading'
+          dataClass: 'list-item-heading',
+          callback: (v) => (v ? moment(v, 'HH:mm:ss').format('h:mm A') : '')
         }
       ],
       fieldsReceta: [
