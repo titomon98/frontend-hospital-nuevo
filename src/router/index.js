@@ -183,12 +183,12 @@ const EnfermeriaRoutes = (prop) => [
 
 const FarmaciaRoutes = (prop) => [
   { path: 'pendientes', name: `${prop}.pendientes`, meta: { auth: true, name: 'pendientes', roles: [1, 3, 5, 11] }, component: PedidosPendientesParent },
-  { path: 'comun', name: `${prop}.comun`, meta: { auth: true, name: 'comun', roles: [1, 3, 5, 11] }, component: ComunParent },
+  { path: 'comun', name: `${prop}.comun`, meta: { auth: true, name: 'comun', roles: [1, 3, 5] }, component: ComunParent },
   { path: 'alimentos', name: `${prop}.alimentos`, meta: { auth: true, name: 'alimentos', roles: [1, 3, 5, 7] }, component: AlimentosParent },
   { path: 'equipos', name: `${prop}.equipos`, meta: { auth: true, name: 'equipos', roles: [1, 3, 5, 7] }, component: EquiposParent },
-  { path: 'medicamentos', name: `${prop}.medicamentos`, meta: { auth: true, name: 'medicamentos', roles: [1, 3, 5, 11] }, component: MedicamentosParent },
-  { path: 'muestras', name: `${prop}.muestras`, meta: { auth: true, name: 'muestras', roles: [1, 3, 5, 11] }, component: MuestrasParent },
-  { path: 'quirurgico', name: `${prop}.quirurgico`, meta: { auth: true, name: 'quirurgico', roles: [1, 3, 5, 11] }, component: QuirurgicoParent },
+  { path: 'medicamentos', name: `${prop}.medicamentos`, meta: { auth: true, name: 'medicamentos', roles: [1, 3, 5] }, component: MedicamentosParent },
+  { path: 'muestras', name: `${prop}.muestras`, meta: { auth: true, name: 'muestras', roles: [1, 3, 5] }, component: MuestrasParent },
+  { path: 'quirurgico', name: `${prop}.quirurgico`, meta: { auth: true, name: 'quirurgico', roles: [1, 3, 5] }, component: QuirurgicoParent },
   { path: 'consumos', name: `${prop}.consumos`, meta: { auth: true, name: 'consumos', roles: [1, 3, 5, 11] }, component: Consumos },
   { path: 'datos', name: `${prop}.datos`, meta: { auth: true, name: 'datos', roles: [1, 3, 5] }, component: DatosParent },
   { path: 'alertas', name: `${prop}.alertas`, meta: { auth: true, name: 'alertas', roles: [1, 3, 5] }, component: AlertasParent },
@@ -409,8 +409,10 @@ router.beforeEach((to, from, next) => {
 
   // Cada área a su dashboard: hospital home-1, laboratorio home-2 (exámenes con resultado).
   if (user && /\.home-[12]$/.test(to.name || '')) {
-    // Enfermeras (9 profesional, 10 auxiliares): el panel con costos no es para ellas.
-    if ([9, 10].includes(Number(user.user_type))) return next({ name: 'enfermeria.hospitalizacion' })
+    // El panel con costos es solo de Gerencia (1) y Administración (3).
+    const rol = Number(user.user_type)
+    if ([9, 10, 11].includes(rol)) return next({ name: 'enfermeria.hospitalizacion' })
+    if ([5, 7].includes(rol)) return next({ name: 'caja.expedientes' })
     const home = esUsuarioLaboratorio(user) ? 'home-2' : 'home-1'
     if (!to.name.endsWith(home)) return next({ name: to.name.replace(/home-[12]$/, home) })
   }

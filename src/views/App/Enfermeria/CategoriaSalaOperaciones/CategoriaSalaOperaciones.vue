@@ -195,7 +195,7 @@
                 :query-params="makeQueryParams"
                 :per-page="perPage"
                 :reactive-api-url="true"
-                :fields="fields"
+                :fields="puedeVerPrecios ? fields : fields.filter(c => c.name !== 'precio')"
                 pagination-path
                 @vuetable:pagination-data="onPaginationData"
               >
@@ -284,6 +284,9 @@ export default {
     xray.index()
   },
   computed: {
+    puedeVerPrecios () {
+      return [1, 3].includes(Number(this.currentUser.user_type))
+    },
     ...mapGetters({
       currentUser: 'currentUser'
     })

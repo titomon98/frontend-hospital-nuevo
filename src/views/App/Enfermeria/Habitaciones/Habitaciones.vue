@@ -383,8 +383,7 @@ export default {
   },
   methods: {
     userFields () {
-      const type = this.currentUser?.user_type
-      return [9, 10, 11].includes(type) ? this.fields2 : this.fields
+      return [1, 3].includes(Number(this.currentUser.user_type)) ? this.fields : this.fields2
     },
     hasPermission (blockedRoles = []) {
       return !blockedRoles.includes(this.currentUser.user_type)

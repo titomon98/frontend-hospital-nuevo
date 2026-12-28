@@ -179,7 +179,7 @@
             </div>
           </template>
           <template v-slot:headerAction>
-            <b-button variant="primary"  v-b-modal.modal-1-servicios>AGREGAR NUEVO</b-button>
+            <b-button v-if="puedeVerPrecios" variant="primary" v-b-modal.modal-1-servicios>AGREGAR NUEVO</b-button>
           </template>
           <template v-slot:body>
             <datatable-heading
@@ -198,7 +198,7 @@
               :query-params="makeQueryParams"
               :per-page="perPage"
               :reactive-api-url="true"
-              :fields="fields"
+              :fields="puedeVerPrecios ? fields : fields.filter(c => c.name !== 'precio')"
               pagination-path
               @vuetable:pagination-data="onPaginationData"
             >
@@ -287,6 +287,9 @@ export default {
     xray.index()
   },
   computed: {
+    puedeVerPrecios () {
+      return [1, 3].includes(Number(this.currentUser.user_type))
+    },
     ...mapGetters({
       currentUser: 'currentUser'
     })
