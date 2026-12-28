@@ -34,7 +34,7 @@ import autoTable from 'jspdf-autotable'
 import * as XLSX from 'xlsx'
 import { apiUrl } from '../config/constant'
 
-// Censo diario de todas las áreas: quién ingresó, quién egresó y quién sigue en el hospital.
+// Censo diario de hospitalizados, sin emergencias: quién ingresó, quién egresó y quién sigue en el hospital.
 const COLUMNAS = [
   ['no', 'No.'], ['paciente', 'Paciente'], ['area', 'Área'], ['cuarto', 'Habitación'], ['edad', 'Edad'],
   ['medico', 'Médico tratante'], ['ingreso', 'Ingreso'], ['egreso', 'Egreso'], ['situacion', 'Situación']

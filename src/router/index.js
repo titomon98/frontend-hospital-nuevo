@@ -7,6 +7,7 @@ import AuthLayout1 from '../layouts/AuthLayouts/AuthLayout1'
 import { sesionExpirada, tokenVencido } from '../Utils/sesion'
 import { getCurrentUser, setCurrentUser } from '../Utils/index'
 import { esUsuarioLaboratorio } from '../Utils/auth.roles'
+import { hayVersionNueva } from '../registerServiceWorker'
 
 Vue.use(VueRouter)
 
@@ -177,7 +178,7 @@ const EnfermeriaRoutes = (prop) => [
   { path: 'egresos', name: `${prop}.egresos`, meta: { auth: true, name: 'egresos', roles: [1, 3, 9, 10, 11] }, component: EgresosParent },
   { path: 'AsignarHabitacion', name: `${prop}.AsignarHabitacion`, meta: { auth: true, name: 'AsignarHabitacion', roles: [1, 3, 9, 10, 11] }, component: AsignarHabitacion },
   { path: 'VentaLibre', name: `${prop}.VentaLibre`, meta: { auth: true, name: 'VentaLibre', roles: [1, 3, 9, 11] }, component: VentaLibre },
-  { path: 'censo', name: `${prop}.censo`, meta: { auth: true, name: 'Censo diario', roles: [1, 3, 9] }, component: Censo }
+  { path: 'censo', name: `${prop}.censo`, meta: { auth: true, name: 'Censo diario', roles: [1, 3, 9, 10] }, component: Censo }
 ]
 
 const FarmaciaRoutes = (prop) => [
@@ -368,6 +369,11 @@ const router = new VueRouter({
 // ─── Navigation guard ─────────────────────────────────────────────────────────
 
 router.beforeEach((to, from, next) => {
+  // Hay versión nueva instalada: este cambio de pantalla recarga la página completa.
+  if (hayVersionNueva()) {
+    window.location.assign(router.resolve(to.fullPath).href)
+    return next(false)
+  }
   const user = getCurrentUser()
   const requiresAuth = to.matched.some(record => record.meta.auth)
   const routeRoles = to.meta?.roles || []

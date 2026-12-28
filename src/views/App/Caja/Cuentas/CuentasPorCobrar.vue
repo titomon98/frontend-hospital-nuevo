@@ -421,6 +421,7 @@ import { required } from '@vuelidate/validators'
 import axios from 'axios'
 import { apiUrl } from '../../../../config/constant'
 import { TIPOS_DESCUENTO, montoDescuento, errorDescuento, etiquetaDescuento } from '../../../../Utils/descuento'
+import { pieHojaEmergencia } from '../../../../Utils/pieHojaEmergencia'
 import { mapGetters } from 'vuex'
 import JsPDF from 'jspdf'
 import logoHospital from '@/assets/images/logo.png'
@@ -1062,13 +1063,11 @@ export default {
         doc.text(lineas, 20, y)
         y += lineas.length * 7
       }
-      // Sin nota de ingreso (motivo) ni de egreso (observaciones): cortaban la hoja.
+      // Sin nota de ingreso ni de egreso: cortaban la hoja.
       escribirLargo(`DIAGNÓSTICO: ${data.diagnostico || ''}`)
       escribirLargo(`TRATAMIENTO: ${data.tratamiento || ''}`)
       doc.text(`MÉDICO TRATANTE: ${data.medico}`, 20, y)
       doc.text(`SE HOSPITALIZA: ${data.seHospitaliza ? 'Sí' : 'No'}`, 130, y)
-      y += 7
-      doc.text(`MÉDICO INTERNO: ${data.medicoInterno || ''}`, 20, y)
       y += 10
 
       doc.text('EXÁMENES DE LABORATORIO:', 20, y)
@@ -1156,7 +1155,7 @@ export default {
       doc.text('_________________', 150, totalY += 1)
       totalY -= 1
 
-      doc.text(`NOMBRE Y FIRMA MÉDICO INTERNO: ${data.medicoInterno || ''}`, 20, totalY += 50)
+      pieHojaEmergencia(doc, data, totalY)
 
       const nombreArchivo = (data.nombre || 'paciente').trim().replace(/\s+/g, '_').replace(/[\\/:*?"<>|]/g, '')
       doc.save(`hoja_emergencia_${nombreArchivo}.pdf`)

@@ -16,7 +16,7 @@
             <b-tabs content-class="mt-3">
               <!-- HOSPITALIZACION -->
               <b-tab title="Hospitalización" active>
-                <h5 class="mt-2">Censo diario (todas las áreas)</h5>
+                <h5 class="mt-2">Censo diario (hospitalizados, sin emergencias)</h5>
                 <censo-diario />
                 <hr>
                 <h5>Censo de pacientes (fecha, paciente, médico)</h5>

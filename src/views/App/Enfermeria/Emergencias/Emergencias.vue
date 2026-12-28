@@ -48,11 +48,12 @@
             placeholder="Ingresar tratamiento"
           ></b-form-input>
         </b-form-group>
-        <b-form-group label="Observaciones (opcional):">
-          <b-form-input
-            v-model.trim="egreso.observaciones"
+        <b-form-group label="Observaciones (opcional, salen al pie de la hoja de emergencia):">
+          <b-form-textarea
+            v-model.trim="egreso.observaciones_emergencia"
             placeholder="Ingresar observaciones"
-          ></b-form-input>
+            rows="3"
+          ></b-form-textarea>
         </b-form-group>
         <b-form-group label="Fecha de egreso:">
           <b-form-input
@@ -649,6 +650,13 @@
                   v-model.trim="form.motivo_egreso"
                   placeholder="Ingresar nota de egreso"
                   rows="10"
+                ></b-form-textarea>
+              </b-form-group>
+              <b-form-group label="Observaciones (opcional, salen al pie de la hoja de emergencia):">
+                <b-form-textarea
+                  v-model.trim="form.observaciones_emergencia"
+                  placeholder="Ingresar observaciones"
+                  rows="3"
                 ></b-form-textarea>
               </b-form-group>
             </b-card-body>
@@ -1611,6 +1619,7 @@ export default {
         notas: null,
         motivo: ' ',
         motivo_egreso: ' ',
+        observaciones_emergencia: null,
         fecha: null,
         hora: null
       },
@@ -2196,7 +2205,7 @@ export default {
         motivo: null,
         diagnostico: null,
         tratamiento: null,
-        observaciones: null
+        observaciones_emergencia: null
       },
       // Captura de datos de facturacion para el recibo provisional.
       reciboData: null,
@@ -2510,7 +2519,7 @@ export default {
           this.egreso.motivo = null
           this.egreso.diagnostico = null
           this.egreso.tratamiento = null
-          this.egreso.observaciones = null
+          this.egreso.observaciones_emergencia = null
           break
         }
         case 'assignMotivo': {
@@ -3493,6 +3502,7 @@ export default {
       this.form.id = data.id
       this.form.motivo = data.cuentas[0].motivo
       this.form.motivo_egreso = data.cuentas[0].motivo_egreso
+      this.form.observaciones_emergencia = data.cuentas[0].observaciones_emergencia
     },
     getHabitaciones (num) {
       axios.get(apiUrl + '/habitaciones/get', {
@@ -3843,6 +3853,7 @@ export default {
       const motivoE = this.form.motivo_egreso
       axios.put(apiUrl + '/cuentas/updateMotivoEgreso', {
         motivo_egreso: motivoE,
+        observaciones_emergencia: this.form.observaciones_emergencia,
         id: this.form.id
       })
         .then((response) => {
@@ -3945,7 +3956,7 @@ export default {
       this.egreso.motivo = data.cuentas[0].motivo !== 'PENDIENTE' ? data.cuentas[0].motivo : null
       this.egreso.diagnostico = data.cuentas[0].descripcion ?? null
       this.egreso.tratamiento = data.cuentas[0].otros ?? null
-      this.egreso.observaciones = data.cuentas[0].motivo_egreso !== 'PENDIENTE' ? data.cuentas[0].motivo_egreso : null
+      this.egreso.observaciones_emergencia = data.cuentas[0].observaciones_emergencia
       this.$refs['modal-egreso'].show()
     },
     onValidateEgreso () {
@@ -3974,7 +3985,7 @@ export default {
           motivo: this.egreso.motivo,
           diagnostico: this.egreso.diagnostico,
           tratamiento: this.egreso.tratamiento,
-          observaciones: this.egreso.observaciones
+          observaciones_emergencia: this.egreso.observaciones_emergencia
         }
       })
         .then(() => {

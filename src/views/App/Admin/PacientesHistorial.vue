@@ -235,7 +235,9 @@
               :reactive-api-url="true"
               :fields="fieldsConsumoInsumoMedicamento"
               :row-class="getRowClass"
+              @vuetable:load-success="sumarRubro(cuenta.id, 'med', $event)"
             ></vuetable>
+            <h5 class="mt-2">Total de medicamentos: Q{{ totalRubro(cuenta.id, 'med') }}</h5>
           </b-tab>
           <b-tab title="Anestésicos">
             <vuetable
@@ -249,7 +251,9 @@
               :reactive-api-url="true"
               :fields="fieldsConsumoInsumoMedicamento"
               :row-class="getRowClass"
+              @vuetable:load-success="sumarRubro(cuenta.id, 'anes', $event)"
             ></vuetable>
+            <h5 class="mt-2">Total de anestésicos: Q{{ totalRubro(cuenta.id, 'anes') }}</h5>
           </b-tab>
           <b-tab title="Quirúrgico">
             <vuetable
@@ -261,7 +265,9 @@
               :reactive-api-url="true"
               :fields="fieldsConsumoInsumoQuirurgico"
               :row-class="getRowClass"
+              @vuetable:load-success="sumarRubro(cuenta.id, 'qui', $event)"
             ></vuetable>
+            <h5 class="mt-2">Total de material quirúrgico: Q{{ totalRubro(cuenta.id, 'qui') }}</h5>
           </b-tab>
           <b-tab title="Común">
             <vuetable
@@ -273,9 +279,12 @@
               :reactive-api-url="true"
               :fields="fieldsConsumoInsumo"
               :row-class="getRowClass"
+              @vuetable:load-success="sumarRubro(cuenta.id, 'com', $event)"
             ></vuetable>
+            <h5 class="mt-2">Total de material común: Q{{ totalRubro(cuenta.id, 'com') }}</h5>
           </b-tab>
         </b-tabs>
+        <h4 class="mt-2">Total de consumos: Q{{ totalRubro(cuenta.id) }}</h4>
       </div>
 
       <template #modal-footer>
@@ -472,6 +481,7 @@ export default {
       apiBaseConsumo: '',
       idCuentaSeleccionada: null,
       cuentasConsumo: [],
+      totalesRubro: {}, // { idCuenta: { med, anes, qui, com } }
       honorarios: [],
       currentExpedienteId: null,
       pagination: {
@@ -995,13 +1005,22 @@ export default {
         this.showAlertError()
       }
     },
-    makeQueryParamsConsumoInsumo (sortOrder, currentPage, perPage) {
+    makeQueryParamsConsumoInsumo (sortOrder) {
       return {
         criterio: sortOrder[0] ? sortOrder[0].sortField : 'createdAt',
         order: sortOrder[0] ? sortOrder[0].direction : 'desc',
-        page: currentPage,
-        limit: this.perPage
+        page: 1,
+        limit: 1000 // el modal no pagina: se muestran y suman todos
       }
+    },
+    sumarRubro (idCuenta, rubro, response) {
+      const total = (response.data.data || []).reduce((a, f) => a + (parseFloat(f.total) || 0), 0)
+      this.$set(this.totalesRubro, idCuenta, { ...this.totalesRubro[idCuenta], [rubro]: total })
+    },
+    // Sin rubro: la suma de los cuatro.
+    totalRubro (idCuenta, rubro) {
+      const t = this.totalesRubro[idCuenta] || {}
+      return (rubro ? (t[rubro] || 0) : Object.values(t).reduce((a, n) => a + n, 0)).toFixed(2)
     },
     generarHistorialCuentas (id) {
       this.$refs.historialCuenta.abrir(id)

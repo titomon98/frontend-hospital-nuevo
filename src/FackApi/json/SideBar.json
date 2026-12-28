@@ -409,7 +409,7 @@
         "class_name": "",
         "is_icon_class": true,
         "icon": "ri-file-list-3-line",
-        "rol": [1, 3, 9]
+        "rol": [1, 3, 9, 10]
       }
     ]
   },  

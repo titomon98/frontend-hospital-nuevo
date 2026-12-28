@@ -1,12 +1,12 @@
 <template>
-  <!-- Caja: pacientes internados con su habitacion, para informar a las visitas. Solo lectura. -->
+  <!-- Caja: pacientes que estan ahorita en el hospital, para informar a las visitas. Solo lectura. -->
   <div>
     <b-row class="mb-3">
       <b-col md="6"><b-input v-model="filtro" placeholder="Buscar por nombre, habitación o médico..." /></b-col>
       <b-col md="6" class="text-right"><b-button variant="primary" size="sm" @click="cargar">Actualizar</b-button></b-col>
     </b-row>
     <b-table :items="pacientes" :fields="campos" :filter="filtro" :busy="cargando" responsive hover small show-empty
-      empty-text="No hay pacientes internados" empty-filtered-text="Sin resultados">
+      :empty-text="emergencia ? 'No hay pacientes en emergencia' : 'No hay pacientes hospitalizados'" empty-filtered-text="Sin resultados">
       <template #cell(ingreso)="row">{{ fechaIngreso(row.item) }}</template>
     </b-table>
   </div>
@@ -21,6 +21,9 @@ const AREA = { 1: 'Hospitalización', 3: 'Quirófano', 4: 'Intensivo', 5: 'Emerg
 
 export default {
   name: 'PacientesInternados',
+  props: {
+    emergencia: { type: Boolean, default: false } // true: solo emergencia; false: el resto de áreas
+  },
   data () {
     return {
       pacientes: [],
@@ -41,7 +44,7 @@ export default {
       this.cargando = true
       try {
         const { data } = await axios.get(apiUrl + '/expedientes/listPacientesActivos', { params: { page: 1, limit: 1000, criterio: 'nombres', order: 'ASC' } })
-        this.pacientes = data.data.map((p) => ({
+        this.pacientes = data.data.filter((p) => (Number(p.estado) % 90 === 5) === this.emergencia).map((p) => ({
           ...p,
           paciente: `${p.nombres || ''} ${p.apellidos || ''}`.trim(),
           habitacion: p.habitacion || 'Sin habitación',
