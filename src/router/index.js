@@ -409,6 +409,8 @@ router.beforeEach((to, from, next) => {
 
   // Cada área a su dashboard: hospital home-1, laboratorio home-2 (exámenes con resultado).
   if (user && /\.home-[12]$/.test(to.name || '')) {
+    // Enfermeras (9 profesional, 10 auxiliares): el panel con costos no es para ellas.
+    if ([9, 10].includes(Number(user.user_type))) return next({ name: 'enfermeria.hospitalizacion' })
     const home = esUsuarioLaboratorio(user) ? 'home-2' : 'home-1'
     if (!to.name.endsWith(home)) return next({ name: to.name.replace(/home-[12]$/, home) })
   }
