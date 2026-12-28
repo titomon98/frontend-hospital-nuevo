@@ -39,6 +39,11 @@ const COLUMNAS = [
   ['no', 'No.'], ['paciente', 'Paciente'], ['area', 'Área'], ['cuarto', 'Habitación'], ['edad', 'Edad'],
   ['medico', 'Médico tratante'], ['ingreso', 'Ingreso'], ['egreso', 'Egreso'], ['situacion', 'Situación']
 ]
+// En el PDF, como el censo de papel.
+const COLUMNAS_PDF = [
+  ['no', 'No.'], ['paciente', 'Nombre paciente'], ['cuarto', 'No. cuarto'], ['edad', 'Edad'],
+  ['medico', 'Médico tratante'], ['ingreso', 'Fecha ingreso'], ['egreso', 'Fecha egreso']
+]
 
 export default {
   name: 'CensoDiario',
@@ -69,24 +74,41 @@ export default {
       const r = this.censo.resumen
       return `Ingresados: ${r.ingresados}    Egresados: ${r.egresados}    En el hospital al cierre: ${r.enHospital}    Total del día: ${r.total}`
     },
+    // Media hoja carta vertical, dos copias por hoja para cortar. Si los pacientes no caben
+    // en la mitad, sale una copia por hoja completa.
     pdf () {
-      const doc = new JsPDF({ orientation: 'landscape', format: 'letter' })
-      doc.setFontSize(14).setFont(undefined, 'bold')
-      doc.text('HOSPITAL DE ESPECIALIDADES DE OCCIDENTE S.A.', 140, 15, { align: 'center' })
-      doc.setFontSize(12)
-      doc.text('CENSO DE PACIENTES DEL ' + this.censo.fechaTitulo, 140, 22, { align: 'center' })
-      doc.setFontSize(10).setFont(undefined, 'normal')
-      doc.text(this.resumenTexto(), 14, 30)
-      autoTable(doc, {
-        startY: 34,
-        head: [COLUMNAS.map(c => c[1])],
-        body: this.censo.data.map(d => COLUMNAS.map(([k]) => d[k])),
-        styles: { fontSize: 8 },
-        headStyles: { fillColor: [40, 118, 74] }
-      })
-      const y = doc.lastAutoTable.finalY
-      doc.text('(f) _______________________________', 140, y + 18, { align: 'center' })
-      doc.text('Enfermera que extiende', 140, y + 24, { align: 'center' })
+      const MITAD = 139.7
+      const doc = new JsPDF({ orientation: 'portrait', format: 'letter' })
+      const copia = (y) => {
+        const centro = doc.internal.pageSize.getWidth() / 2
+        doc.setFontSize(11).setFont(undefined, 'bold')
+        doc.text('HOSPITAL DE ESPECIALIDADES DE OCCIDENTE S.A.', centro, y + 12, { align: 'center' })
+        doc.setFontSize(10)
+        doc.text('CENSO DE PACIENTES DEL ' + this.censo.fechaTitulo, centro, y + 17, { align: 'center' })
+        doc.setFontSize(8).setFont(undefined, 'normal')
+        doc.text(this.resumenTexto(), 14, y + 23)
+        autoTable(doc, {
+          startY: y + 25,
+          head: [COLUMNAS_PDF.map(c => c[1])],
+          body: this.censo.data.length
+            ? this.censo.data.map(d => COLUMNAS_PDF.map(([k]) => d[k]))
+            : [[{ content: 'No hubo pacientes ese día', colSpan: COLUMNAS_PDF.length, styles: { halign: 'center' } }]],
+          theme: 'grid',
+          margin: { left: 14, right: 14, bottom: 10 },
+          styles: { fontSize: 8, cellPadding: 1, textColor: 20, lineColor: 60, lineWidth: 0.2 },
+          headStyles: { fillColor: [230, 230, 230], textColor: 20 }
+        })
+        let firma = doc.lastAutoTable.finalY + 13
+        if (firma + 5 > doc.internal.pageSize.getHeight() - 5) { doc.addPage(); firma = 25 }
+        doc.setFontSize(9)
+        doc.text('(f) _______________________________', centro, firma, { align: 'center' })
+        doc.text('Enfermera que extiende', centro, firma + 4.5, { align: 'center' })
+        return firma + 4.5
+      }
+      if (copia(0) < MITAD - 4 && doc.internal.getNumberOfPages() === 1) {
+        doc.setLineDashPattern([2, 2], 0).setDrawColor(150).line(8, MITAD, 208, MITAD).setLineDashPattern([], 0)
+        copia(MITAD)
+      }
       doc.save(`Censo_${this.dia}.pdf`)
     },
     excel () {

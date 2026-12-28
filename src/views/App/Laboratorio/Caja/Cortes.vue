@@ -613,6 +613,7 @@ export default {
             }
           })
         } else {
+          const suma = (k) => this.arrayDetalles.reduce((a, i) => a + i[k], 0)
           // Mismo orden que el corte del hospital.
           autoTable(this.pdf, {
             columns: [
@@ -626,7 +627,8 @@ export default {
               { header: 'Fecha', dataKey: 'fecha' }
             ],
             // Separado por tipo de paciente, cada grupo con su subtotal.
-            body: TIPOS_PACIENTE.flatMap(([tipo, titulo]) => {
+            body: [...TIPOS_PACIENTE, []].flatMap(([tipo, titulo]) => {
+              if (!tipo) return [{ subtotal: true, paciente: { content: 'TOTAL LABORATORIO', colSpan: 4 }, valorOriginal: 'Q' + suma('original').toFixed(2), valorDescuento: 'Q' + suma('descuento').toFixed(2), total: 'Q' + suma('cobrado').toFixed(2) }]
               const filas = this.arrayDetalles.filter(i => i.tipo === tipo)
               if (!filas.length) return []
               const sub = (k) => filas.reduce((a, i) => a + i[k], 0)
@@ -673,7 +675,6 @@ export default {
             headStyles: { fillColor: [21, 21, 21], textColor: [225, 225, 225], fontStyle: 'bold' }
           })
           // Total del corte y desglose por metodo de pago.
-          const totalCorte = this.arrayDetalles.reduce((a, i) => a + i.cobrado, 0)
           const campos = ['efectivo', 'tarjeta', 'recargoTarjeta', 'deposito', 'cheque', 'seguro', 'transferencia']
           const etiquetas = ['Efectivo', 'Tarjeta', 'Recargo tarjeta', 'Depósito', 'Cheque', 'Seguro', 'Transferencia']
           const metodos = {}
@@ -681,22 +682,26 @@ export default {
           data.forEach(item => (item.detalle_pago || []).forEach(p => campos.forEach(c => { metodos[c] += parseFloat(p[c]) || 0 })))
           const totalMetodos = campos.reduce((a, c) => a + metodos[c], 0)
           let y = this.pdf.lastAutoTable.finalY + 1
-          if (y > this.pdf.internal.pageSize.getHeight() - 9) { this.pdf.addPage(); y = 1.5 }
-          this.pdf.setFontSize(10).setFont(undefined, 'bold')
-          const suma = (k) => this.arrayDetalles.reduce((a, i) => a + i[k], 0)
-          this.pdf.text('Valor original: Q' + suma('original').toFixed(2), 1.5, y)
-          this.pdf.text('Descuentos: Q' + suma('descuento').toFixed(2), 1.5, y + 0.5)
-          y += 1
-          this.pdf.text('Total del corte (pagado): Q' + totalCorte.toFixed(2), 1.5, y)
+          // El total va pegado al resumen; antes saltaba a otra hoja junto con los metodos de pago.
+          if (y > this.pdf.internal.pageSize.getHeight() - 1.5) { this.pdf.addPage(); y = 1.5 }
+          // Igual que "Total hospital" en el corte de caja.
+          this.pdf.setFontSize(11).setFont(undefined, 'bold')
+          this.pdf.text('Total laboratorio: Q.' + suma('cobrado').toFixed(2), 1.5, y)
+          y += 0.5
+          if (suma('descuento') > 0) {
+            this.pdf.text('Total descuentos: Q.' + suma('descuento').toFixed(2) + ' (valor original Q.' + suma('original').toFixed(2) + ')', 1.5, y)
+            y += 0.5
+          }
           autoTable(this.pdf, {
-            columns: [{ header: 'Método', dataKey: 'metodo' }, { header: 'Monto', dataKey: 'monto' }],
+            columns: [{ header: 'Método de pago (laboratorio)', dataKey: 'metodo' }, { header: 'Monto', dataKey: 'monto' }],
             body: campos.map((c, i) => ({ metodo: etiquetas[i], monto: 'Q' + metodos[c].toFixed(2) }))
               .concat([{ metodo: 'Total métodos de pago', monto: 'Q' + totalMetodos.toFixed(2) }]),
-            startY: y + 0.4,
-            margin: { top: 5, bottom: 2.5, left: 1.5 },
+            startY: y,
+            pageBreak: 'avoid',
+            margin: { top: 1.5, bottom: 1, left: 1.5 },
             tableWidth: 10,
             theme: 'grid',
-            styles: { fontSize: 11 },
+            styles: { fontSize: 9, cellPadding: 0.12 },
             headStyles: { fillColor: [21, 21, 21], textColor: [225, 225, 225], fontStyle: 'bold' },
             didParseCell: (d) => { if (d.row.index === campos.length) d.cell.styles.fontStyle = 'bold' }
           })
