@@ -373,6 +373,14 @@
       </b-col>
     </b-row>
     <b-button block variant="primary" @click="onValidate">Registrar paciente</b-button>
+    <!-- Contrato apenas se registra: lo firma el familiar antes de que enfermeria asigne habitacion -->
+    <b-modal id="ingreso-contrato" ref="modal-contrato" title="Paciente registrado: contrato" size="xl" no-close-on-backdrop @hidden="$router.push({ name: 'caja.expedientes' })">
+      <iframe :src="previewURL" width="100%" height="700px"></iframe>
+      <template #modal-footer>
+        <b-button variant="primary" @click="descargarpdf()">Guardar</b-button>
+        <b-button variant="secondary" @click="$bvModal.hide('ingreso-contrato')">Cerrar</b-button>
+      </template>
+    </b-modal>
   </b-container>
 </template>
 <style scoped>
@@ -389,9 +397,11 @@ import { required, numeric, helpers } from '@vuelidate/validators'
 import axios from 'axios'
 import { apiUrl } from '../../../../config/constant'
 import { mapGetters } from 'vuex'
+import expedienteDocsMixin from '../../../../mixins/expedienteDocsMixin'
 
 export default {
   name: 'Patients',
+  mixins: [expedienteDocsMixin],
   setup () {
     return { $v: useVuelidate() }
   },
@@ -567,11 +577,11 @@ export default {
       }
       axios.post(apiUrl + '/expedientes/create', {
         form, user: me.currentUser.user })
-        .then(() => {
+        .then((response) => {
           me.alertVariant = 'success'
           me.showAlert()
           me.alertText = 'Se ha creado el paciente ' + me.form.nombre + ' ' + me.form.apellidos + ' exitosamente'
-          me.$router.push({ name: 'caja.expedientes' })
+          me.setDatos(response.data)
         })
         .catch((error) => {
           me.alertVariant = 'danger'

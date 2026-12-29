@@ -24,6 +24,8 @@ export default {
       this.generatePDF()
     },
     generatePDF () {
+      // Dato sin llenar: queda el renglon en blanco para escribirlo a mano (antes salia "null").
+      const paciente = Object.fromEntries(Object.entries(this.paciente).map(([k, v]) => [k, v == null ? '' : v]))
       // Crear PDF
       this.pdf = new JsPDF({
         unit: 'cm',
@@ -67,7 +69,7 @@ export default {
       const month = today.toLocaleString('es-ES', { month: 'long' })
       const year = today.getFullYear()
       const yearText = aniosTexto[year] || 'Actualizar sistema'
-      const edad = diasTexto[this.paciente.edad_encargado]
+      const edad = diasTexto[paciente.edad_encargado] || paciente.edad_encargado
 
       // Encabezado
       this.pdf.addImage(logo, 'JPEG', 1.5, 1, 3, 3)
@@ -93,7 +95,7 @@ export default {
       let altura = 6
       this.pdf.setFontSize(12).setFont(undefined, 'normal')
       this.pdf.text(
-        `YO: ${this.paciente.nombre_encargado}`,
+        `YO: ${paciente.nombre_encargado}`,
         2,
         altura,
         { maxWidth: 17 }
@@ -123,7 +125,7 @@ export default {
       altura += 0.7
       this.pdf.setFontSize(12).setFont(undefined, 'normal')
       this.pdf.text(
-        `De estado civil: ${this.paciente.estado_civil_encargado}`,
+        `De estado civil: ${paciente.estado_civil_encargado}`,
         2,
         altura,
         { maxWidth: 17 }
@@ -138,7 +140,7 @@ export default {
       altura += 0.7
       this.pdf.setFontSize(12).setFont(undefined, 'normal')
       this.pdf.text(
-        `De nacionalidad: ${this.paciente.nacionalidad}`,
+        `De nacionalidad: ${paciente.nacionalidad}`,
         2,
         altura,
         { maxWidth: 17 }
@@ -153,7 +155,7 @@ export default {
       altura += 0.7
       this.pdf.setFontSize(12).setFont(undefined, 'normal')
       this.pdf.text(
-        `Profesion u oficio: ${this.paciente.profesion_encargado}`,
+        `Profesion u oficio: ${paciente.profesion_encargado}`,
         2,
         altura,
         { maxWidth: 17 }
@@ -168,7 +170,7 @@ export default {
       altura += 0.7
       this.pdf.setFontSize(12).setFont(undefined, 'normal')
       this.pdf.text(
-        `Domiciliado en: ${this.paciente.direccion}`,
+        `Domiciliado en: ${paciente.direccion}`,
         2,
         altura,
         { maxWidth: 17 }
@@ -183,7 +185,7 @@ export default {
       altura += 0.7
       this.pdf.setFontSize(12).setFont(undefined, 'normal')
       this.pdf.text(
-        `Con residencia:  ${this.paciente.direccion}`,
+        `Con residencia:  ${paciente.direccion}`,
         2,
         altura,
         { maxWidth: 17 }
@@ -200,7 +202,7 @@ export default {
       this.pdf.text(
         `Lugar que  señalo  para recibir  notificaciones  por  el  presente documento  hago constar:  PRIMERO: que autorizo
 expresamente al  HOSPITAL DE ESPECIALIDADES DE OCCIDENTE S.A. para que le preste tratamiento  médico
-necesario a: ${this.paciente.nombres} ${this.paciente.apellidos} utilizando los servicios médicos necesarios así
+necesario a: ${paciente.nombres} ${paciente.apellidos} utilizando los servicios médicos necesarios así
 como  los  medicamentos  que  los  profesionales  de  mérito  estimen  conveniente,  aplicando los tratamientos que
 estos  prescriban. SEGUNDO: que  me  comprometo expresamente  a  cancelar  el monto  de la liquidación que me
 presente  el  HOSPITAL  DE  ESPECIALIDADES  DE  OCCIDENTE,  S.A.  Por los conceptos indicados en el punto
@@ -211,7 +213,7 @@ punto anterior, dará derecho al  HOSPITAL DE ESPECIALIDADES DE OCCIDENTE S.A. a
 la misma, para cuyo efecto servirá de título ejecutivo el presente documento y la liquidación que presente la entidad
 indicada,  que formará  parte del mismo  renunciando para dicho efecto al fuero de mi domicilio y sujetándome a los
 tribunales que fija el HOSPITAL DE ESPECIALIDADES DE OCCIDENTE S.A. CUARTO: en fe de lo anterior, firmo
-este documento como FIADOR SOLIDARIO DE. ${this.paciente.nombres} ${this.paciente.apellidos}
+este documento como FIADOR SOLIDARIO DE. ${paciente.nombres} ${paciente.apellidos}
         `,
         2,
         altura,
@@ -235,7 +237,7 @@ ______________________________________               ___________________________
 
 
 
-                       ${this.paciente.cui_encargado}
+                       ${paciente.cui_encargado}
 ______________________________________               ______________________________________
 
                              No. DPI                                                                                       No. DPI
@@ -243,9 +245,9 @@ ______________________________________               ___________________________
 
 
 
- Direccion: ${this.paciente.direccion_encargado}
+ Direccion: ${paciente.direccion_encargado}
 
- Tel: ${this.paciente.contacto_encargado}
+ Tel: ${paciente.contacto_encargado}
 ______________________________________               ______________________________________
 
                    Dirección y Teléfono                                                               Dirección y Teléfono
@@ -258,7 +260,7 @@ ______________________________________               ___________________________
       altura += 12
       this.pdf.text(
         `COMO NOTARIO DOY FE: que las firmas que anteceden son autenticas por haber sido puestas en mi presencia el
-dia de hoy por ${this.paciente.nombre_encargado} con el Código Único de Identificación arriba indicadas y que los nombrados firman al pie de la presente, en la ciudad de Quetzaltenango, el dia ${dayText} del mes de ${month} de ${yearText}
+dia de hoy por ${paciente.nombre_encargado} con el Código Único de Identificación arriba indicadas y que los nombrados firman al pie de la presente, en la ciudad de Quetzaltenango, el dia ${dayText} del mes de ${month} de ${yearText}
 
 ANTE MI
 
