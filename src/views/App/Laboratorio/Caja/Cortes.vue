@@ -162,6 +162,7 @@ import autoTable from 'jspdf-autotable'
 import { mapGetters } from 'vuex'
 import CierreCaja from '../../../../components/CierreCaja'
 import moment from 'moment'
+import { fechaLarga } from '../../../../Utils'
 import logoLab from '../../../../../src/assets/images/logoLab.jpg'
 // Grupos del corte (tipo_paciente lo calcula el backend; ambulatorios cuentan como hospitalizados).
 // Orden del corte: externos primero y luego hospital (hospitalizados, emergencias).
@@ -588,8 +589,8 @@ export default {
           altura = altura + 0.5
           this.pdf.text('Cobró: ' + (data.cobrado_por || 'Sin registro'), 7, altura)
         } else {
-          this.pdf.text('Corte del día ' + this.selectedDate, 7, altura)
-          this.pdfName = 'Corte del día ' + this.selectedDate + '.pdf'
+          this.pdf.text('Corte de laboratorio del día ' + fechaLarga(this.selectedDate), 7, altura)
+          this.pdfName = 'Corte de laboratorio del día ' + this.selectedDate + '.pdf'
         }
         // Encabezado
         altura = altura + 0.5

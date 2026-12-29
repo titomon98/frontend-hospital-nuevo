@@ -32,3 +32,10 @@ export const setCurrentUser = (user) => {
     console.log('>>>> src/utils/index.js : setCurrentUser -> error', error)
   }
 }
+
+// 'AAAA-MM-DD' -> 'martes 29 de diciembre de 2026' (títulos de los cortes).
+export const fechaLarga = (fecha) => {
+  if (!fecha) return ''
+  const [y, m, d] = fecha.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('es-GT', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).replace(',', '')
+}

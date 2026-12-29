@@ -319,6 +319,7 @@ import { totalOxigeno } from '../../../../Utils/oxigeno'
 import { mapGetters } from 'vuex'
 import CierreCaja from '../../../../components/CierreCaja'
 import moment from 'moment'
+import { fechaLarga } from '../../../../Utils'
 import logo from '../../../../../src/assets/images/logo.png'
 import { numeroALetras } from '../../../../Utils/numeroALetras'
 
@@ -372,12 +373,8 @@ export default {
       const [y, m, d] = this.selectedDate.split('-')
       return `${d}-${m}-${y}`
     },
-    // "08-12-2026 - martes 08 de diciembre de 2026" para los títulos de los cortes.
     fechaCorteTitulo () {
-      if (!this.selectedDate) return ''
-      const [y, m, d] = this.selectedDate.split('-').map(Number)
-      const larga = new Date(y, m - 1, d).toLocaleDateString('es-GT', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).replace(',', '')
-      return larga
+      return fechaLarga(this.selectedDate)
     },
     totalEntregado () {
       return (parseFloat(this.formVoucher.pago_efectivo) || 0) +
@@ -1085,6 +1082,7 @@ export default {
           nombres: item.expediente.nombres,
           apellidos: item.expediente.apellidos,
           medico: item.expediente.medico ? item.expediente.medico.nombre : '',
+          cobro: item.cobrado_por || 'Sin registro',
           numero: item.numero,
           total: item.total_hospital,
           totalPagado: 'Q' + (parseFloat(item.total_hospital) || 0).toFixed(2),
@@ -1140,8 +1138,8 @@ export default {
           // propio corte). Cada pago se escala por la razón hospital de su cuenta, así
           // el total de métodos de pago coincide con el total de hospital.
           var { camposPago, etiquetasPago, totalesPago, totalMetodosPago } = this.metodosPagoPor(data, 'total_hospital')
-          this.pdf.text('Corte del día ' + this.fechaCorteTitulo, 5, altura)
-          this.pdfName = 'Corte del día ' + this.selectedDateFormatted + '.pdf'
+          this.pdf.text('Corte de hospital del día ' + this.fechaCorteTitulo, 5, altura)
+          this.pdfName = 'Corte de hospital del día ' + this.selectedDateFormatted + '.pdf'
           altura = altura + 0.5
         }
         // Encabezado
@@ -1197,6 +1195,7 @@ export default {
               columns: [
                 { header: 'Nombre del paciente', dataKey: 'paciente' },
                 { header: 'Médico tratante', dataKey: 'medico' },
+                { header: 'Cobró', dataKey: 'cobro' },
                 { header: 'Factura', dataKey: 'factura' },
                 { header: 'Descuento', dataKey: 'descuento' },
                 { header: 'Total de la factura', dataKey: 'totalPagado' },
@@ -1504,13 +1503,14 @@ export default {
           index + 1,
           medico.paciente || 'Desconocido',
           medico.nombre_medico,
+          medico.cobrado_por,
           medico.lugar,
           medico.descripcion,
           `Q${(Number(medico.total_honorario) || 0).toFixed(2)}`,
           medico.fecha,
           estado
         ])
-        const cabecera = [['#', 'Nombre del Paciente', 'Nombre del Medico', 'Lugar', 'Descripción', 'Total Honorarios', 'Fecha', 'Estado']]
+        const cabecera = [['#', 'Nombre del Paciente', 'Nombre del Medico', 'Cobró', 'Lugar', 'Descripción', 'Total Honorarios', 'Fecha', 'Estado']]
 
         if (sinPagarOrdenados.length > 0) {
           seccion('Honorarios Sin Pagar', startY => doc.autoTable({
