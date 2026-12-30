@@ -18,7 +18,7 @@
           </template>
           <template v-slot:body>
             <b-tabs>
-              <b-tab title="Muestras médicas" active><Muestras/></b-tab>
+              <b-tab title="Muestras médicas" active lazy><Muestras/></b-tab>
               <b-tab title="Movimientos muestras médicas" lazy><MovimientosMuestras/></b-tab>
             </b-tabs>
           </template>

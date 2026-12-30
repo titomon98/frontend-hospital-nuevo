@@ -18,7 +18,7 @@
           </template>
           <template v-slot:body>
             <b-tabs>
-              <b-tab title="Material común" active><MaterialComun/></b-tab>
+              <b-tab title="Material común" active lazy><MaterialComun/></b-tab>
               <b-tab title="Movimientos material común" lazy><MovimientosMaterialComun/></b-tab>
             </b-tabs>
           </template>

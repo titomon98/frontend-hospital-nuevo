@@ -3889,9 +3889,9 @@ export default {
 
       console.log('Aqui haremos algo mas')
     },
-    eliminarEmergencia () {
+    eliminarEmergencia (borrarResultados = false) {
       axios.delete(apiUrl + '/expedientes/delete', {
-        data: { id: this.form.id, user: this.currentUser.user, motivo: this.motivoEliminar || null }
+        data: { id: this.form.id, user: this.currentUser.user, motivo: this.motivoEliminar || null, borrar_resultados: borrarResultados }
       })
         .then((response) => {
           this.alertVariant = 'primary'
@@ -3900,7 +3900,15 @@ export default {
           this.$refs.vuetable.refresh()
           this.$bvModal.hide('modal-eliminar-expediente')
         })
-        .catch((error) => {
+        .catch(async (error) => {
+          // Laboratorio sin cobrar pero con resultados (p. ej. una práctica): se confirma aparte.
+          if (error.response?.data?.solo_resultados && !borrarResultados) {
+            const ok = await this.$bvModal.msgBoxConfirm(`${this.pacienteActual} tiene exámenes de laboratorio con resultados, sin cobrar. ¿Eliminar al paciente junto con esos exámenes y sus resultados? No se puede deshacer.`, {
+              title: 'Eliminar también el laboratorio', okVariant: 'danger', okTitle: 'Eliminar todo', cancelTitle: 'Cancelar', centered: true
+            })
+            if (ok) this.eliminarEmergencia(true)
+            return
+          }
           this.alertVariant = 'danger'
           this.showAlertError()
           this.alertErrorText = error.response?.data?.msg || 'Ha ocurrido un error, por favor intente más tarde'

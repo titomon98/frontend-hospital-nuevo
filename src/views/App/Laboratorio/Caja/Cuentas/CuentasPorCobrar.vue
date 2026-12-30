@@ -213,7 +213,7 @@
       <b-table small striped :items="detalleExamenes" :fields="camposDetalle" show-empty empty-text="Sin exámenes">
         <template #cell(acciones)="row">
           <b-button v-if="puedeQuitarExamen && row.item.id_examen" size="sm" variant="danger" :disabled="quitando" @click="quitarExamen(row.item)">
-            <i class="ri-delete-bin-line"></i>
+            <i class="ri-delete-bin-line"></i> Eliminar
           </b-button>
         </template>
       </b-table>
@@ -299,7 +299,7 @@
               </div>
               <!-- Botones -->
               <template slot="actions" slot-scope="props">
-                <b-button class="mb-2 button-spacing" size="sm" variant="info" @click="verExamenes(props.rowData)">Ver exámenes</b-button>
+                <b-button class="mb-2 button-spacing" size="sm" variant="info" @click="verExamenes(props.rowData)">{{ puedeQuitarExamen ? 'Ver / eliminar exámenes' : 'Ver exámenes' }}</b-button>
                 <div class="button-container" v-if="props.rowData.solicitud_descuento == 3">
                   <b-button
                     @click="
@@ -591,7 +591,7 @@ export default {
       }
     },
     async quitarExamen (examen) {
-      const ok = await this.$bvModal.msgBoxConfirm(`¿Quitar "${examen.Descripcion}" (${examen.costo}) de la cuenta? Se descuenta del total a cobrar.`, {
+      const ok = await this.$bvModal.msgBoxConfirm(`¿Quitar "${examen.Descripcion}" (${examen.costo}) de la cuenta? Se descuenta del total a cobrar y, si ya tiene resultados, también se borran.`, {
         title: 'Quitar examen', okVariant: 'danger', okTitle: 'Quitar', cancelTitle: 'Cancelar', centered: true
       })
       if (!ok) return

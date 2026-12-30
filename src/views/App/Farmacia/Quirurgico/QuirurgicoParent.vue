@@ -18,7 +18,7 @@
           </template>
           <template v-slot:body>
             <b-tabs>
-              <b-tab title="Material quirúrgico" active><MaterialQuirurgico/></b-tab>
+              <b-tab title="Material quirúrgico" active lazy><MaterialQuirurgico/></b-tab>
               <b-tab title="Movimientos material quirúrgico" lazy><MovimientosMaterialQuirurgico/></b-tab>
             </b-tabs>
           </template>

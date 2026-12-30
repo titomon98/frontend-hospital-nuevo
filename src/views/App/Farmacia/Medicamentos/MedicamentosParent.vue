@@ -18,7 +18,7 @@
           </template>
           <template v-slot:body>
             <b-tabs>
-              <b-tab title="Medicamentos" active><Medicamentos/></b-tab>
+              <b-tab title="Medicamentos" active lazy><Medicamentos/></b-tab>
               <b-tab title="Movimientos medicamentos" lazy><MovimientosMedicamentos/></b-tab>
             </b-tabs>
           </template>

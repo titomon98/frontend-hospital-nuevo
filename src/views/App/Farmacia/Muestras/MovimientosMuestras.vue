@@ -518,7 +518,7 @@ export default {
         .then((response) => {
           me.alertVariant = 'success'
           me.showAlert()
-          me.alertText = 'Se ha creado el movimiento exitosamente'
+          me.alertText = response.data.msg || 'Se ha creado el movimiento exitosamente'
           me.$refs.vuetable.refresh()
           me.closeModal('save')
         })
