@@ -138,7 +138,7 @@ export default {
   },
   methods: {
     fecha (f) {
-      return f ? moment(f).format('DD/MM/YYYY HH:mm') : ''
+      return f ? moment(f).utcOffset(-360).format('DD/MM/YYYY HH:mm') : ''
     },
     async cargar (page) {
       if (page) this.page = page

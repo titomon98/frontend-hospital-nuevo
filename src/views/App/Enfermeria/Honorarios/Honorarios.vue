@@ -274,7 +274,7 @@ export default {
       this.total = paginationData.total
       this.lastPage = paginationData.last_page
       this.items = paginationData.data.map(item => {
-        item.fecha_honorario = moment(item.fecha_honorario).format('DD/MM/YYYY HH:mm')
+        item.fecha_honorario = moment(item.fecha_honorario).utcOffset(-360).format('DD/MM/YYYY HH:mm')
         item.total = parseInt(item.total)
         return {
           numero_cuenta: item.numero_cuenta,

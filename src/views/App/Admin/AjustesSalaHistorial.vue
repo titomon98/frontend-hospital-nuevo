@@ -97,7 +97,7 @@ export default {
     },
     formatearFecha (fecha) {
       if (!fecha) return ''
-      return moment(fecha).format('DD/MM/YYYY hh:mm A')
+      return moment(fecha).utcOffset(-360).format('DD/MM/YYYY hh:mm A')
     },
     makeQueryParams (sortOrder, currentPage, perPage) {
       return {

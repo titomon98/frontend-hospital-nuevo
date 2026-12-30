@@ -151,7 +151,7 @@
       <template v-if="resultados">
         <b-table small striped hover :items="resultados" :fields="campos">
           <template #cell(fecha_hora)="data">
-            {{ new Date(data.item.fecha_hora).toLocaleString() }}
+            {{ new Date(data.item.fecha_hora).toLocaleString([], { timeZone: 'America/Guatemala' }) }}
           </template>
         </b-table>
       </template>
@@ -955,7 +955,7 @@ export default {
           medico: item.medico ? item.medico.nombre : '',
           descripcion: item.descripcion,
           total: parseFloat(item.total).toFixed(2),
-          createdAt: moment(item.createdAt).format('DD/MM/YYYY h:mm A'),
+          createdAt: moment(item.createdAt).utcOffset(-360).format('DD/MM/YYYY h:mm A'),
           updated_by: item.updated_by
         }))
         this.pagination.total = this.honorarios.length

@@ -29,7 +29,7 @@ export function imprimirReceta (receta, nombrePaciente = '') {
   doc.setFont(undefined, 'bold').text('Paciente:', margen, 40)
   doc.setFont(undefined, 'normal').text(paciente || '', margen + 18, 40)
   doc.setFont(undefined, 'bold').text('Fecha:', W - margen - 45, 40)
-  doc.setFont(undefined, 'normal').text(moment(receta.createdAt).format('DD/MM/YYYY h:mm A'), W - margen - 32, 40)
+  doc.setFont(undefined, 'normal').text(moment(receta.createdAt).utcOffset(-360).format('DD/MM/YYYY h:mm A'), W - margen - 32, 40)
   if (exp.expediente || edad) {
     doc.setFont(undefined, 'bold').text('Expediente:', margen, 46)
     doc.setFont(undefined, 'normal').text(`${exp.expediente || ''}${edad ? `     Edad: ${edad}` : ''}`, margen + 21, 46)

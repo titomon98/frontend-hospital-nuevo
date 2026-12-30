@@ -55,6 +55,13 @@
             <b-button variant="danger" @click="$bvModal.hide('modal-cambiar-password')">Cancelar</b-button>
           </template>
         </b-modal>
+        <!-- Las fechas por defecto de los formularios salen del reloj de la computadora -->
+        <b-alert :show="zonaIncorrecta" variant="danger" class="mx-3 text-white bg-danger">
+          <div>
+            <strong>Esta computadora no está en la zona horaria de Guatemala.</strong> Las horas que registre aquí pueden quedar mal.
+            Corríjala en Windows: Configuración &gt; Hora e idioma &gt; Fecha y hora &gt; Zona horaria: (UTC-06:00) América Central, y active "Establecer la hora automáticamente". Luego recargue esta página.
+          </div>
+        </b-alert>
         <transition name="router-anim" :enter-active-class="`animated ${animated.enter}`" mode="out-in"
                     :leave-active-class="`animated ${animated.exit}`">
           <router-view/>
@@ -123,6 +130,7 @@ export default {
   data () {
     return {
       year: null,
+      zonaIncorrecta: new Date().getTimezoneOffset() !== 360, // Guatemala: UTC-6 todo el año
       horizontal: false,
       mini: false,
       darkMode: false,

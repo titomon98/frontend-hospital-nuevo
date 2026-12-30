@@ -245,8 +245,8 @@ export default {
       doc.setFontSize(11)
       doc.text('Área: ' + areaLabel, 14, 30)
       const periodo = payload.modo === 'dia'
-        ? 'Día operativo: ' + moment(payload.desde).format('DD/MM/YYYY HH:mm') + ' a ' + moment(payload.hasta).format('DD/MM/YYYY HH:mm')
-        : 'Rango: ' + moment(payload.desde).format('DD/MM/YYYY') + ' a ' + moment(payload.hasta).format('DD/MM/YYYY')
+        ? 'Día operativo: ' + moment(payload.desde).utcOffset(-360).format('DD/MM/YYYY HH:mm') + ' a ' + moment(payload.hasta).utcOffset(-360).format('DD/MM/YYYY HH:mm')
+        : 'Rango: ' + moment(payload.desde).utcOffset(-360).format('DD/MM/YYYY') + ' a ' + moment(payload.hasta).utcOffset(-360).format('DD/MM/YYYY')
       doc.text(periodo, 14, 37)
       doc.text('Pedidos surtidos: ' + payload.total_registros, 14, 44)
 

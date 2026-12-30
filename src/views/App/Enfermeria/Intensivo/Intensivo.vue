@@ -533,7 +533,7 @@
       <template v-if="resultados">
         <b-table small striped hover :items="resultados" :fields="campos">
           <template #cell(fecha_hora)="data">
-            {{ new Date(data.item.fecha_hora).toLocaleString() }}
+            {{ new Date(data.item.fecha_hora).toLocaleString([], { timeZone: 'America/Guatemala' }) }}
           </template>
         </b-table>
       </template>
@@ -2784,8 +2784,8 @@ export default {
       this.totalP = paginationData.total
       this.lastPageP = paginationData.last_page
       this.items = paginationData.data.map(item => {
-        item.createdAt = moment(item.createdAt).format('DD/MM/YYYY HH:mm:ss')
-        item.updatedAt = moment(item.updatedAt).format('DD/MM/YYYY HH:mm:ss')
+        item.createdAt = moment(item.createdAt).utcOffset(-360).format('DD/MM/YYYY HH:mm:ss')
+        item.updatedAt = moment(item.updatedAt).utcOffset(-360).format('DD/MM/YYYY HH:mm:ss')
         return {
           createdAt: item.createdAt,
           updatedAt: item.updatedAt
@@ -2902,7 +2902,7 @@ export default {
     onPaginationDataHonorarios (paginationData) {
       this.honorarios = paginationData.data.map(item => {
         item.total = parseFloat(item.total).toFixed(2)
-        item.createdAt = moment(item.createdAt).format(`DD/MM/YYYY h:mm A`)
+        item.createdAt = moment(item.createdAt).utcOffset(-360).format(`DD/MM/YYYY h:mm A`)
         return {
           id: item.id,
           medico: item.medico.nombre,

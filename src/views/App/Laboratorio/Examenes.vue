@@ -1278,7 +1278,7 @@ export default {
       this.total = paginationData.total
       this.lastPage = paginationData.last_page
       this.items = paginationData.data.map(item => {
-        item.fecha_hora = moment(item.fecha_hora).format('DD/MM/YYYY HH:mm')
+        item.fecha_hora = moment(item.fecha_hora).utcOffset(-360).format('DD/MM/YYYY HH:mm')
         return {
           fecha_hora: item.fecha_hora
         }
@@ -1314,7 +1314,7 @@ export default {
       this.total2 = paginationData.total
       this.lastPage2 = paginationData.last_page
       this.items2 = paginationData.data.map(item => {
-        item.fecha_hora = moment(item.fecha_hora).format('DD/MM/YYYY HH:mm')
+        item.fecha_hora = moment(item.fecha_hora).utcOffset(-360).format('DD/MM/YYYY HH:mm')
         return {
           fecha_hora: item.fecha_hora
         }
@@ -1349,7 +1349,7 @@ export default {
       this.total3 = paginationData.total
       this.lastPage3 = paginationData.last_page
       this.items3 = paginationData.data.map(item => {
-        item.fecha_hora = moment(item.fecha_hora).format('DD/MM/YYYY HH:mm')
+        item.fecha_hora = moment(item.fecha_hora).utcOffset(-360).format('DD/MM/YYYY HH:mm')
         return {
           fecha_hora: item.fecha_hora
         }

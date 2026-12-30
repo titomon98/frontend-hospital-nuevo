@@ -240,7 +240,7 @@ export default {
       this.total = paginationData.total
       this.lastPage = paginationData.last_page
       paginationData.data.forEach(item => {
-        item.fecha_consumo = moment(item.fecha_consumo).format('DD/MM/YYYY HH:mm')
+        item.fecha_consumo = moment(item.fecha_consumo).utcOffset(-360).format('DD/MM/YYYY HH:mm')
       })
       this.$refs.pagination.setPaginationData(paginationData)
     },
