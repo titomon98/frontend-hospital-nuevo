@@ -488,12 +488,12 @@
         <div class="iq-alert-text">{{ alertErrorText }}</div>
       </b-alert>
       <p>¿Eliminar el expediente <b>{{ eliminar.expediente }}</b> de <b>{{ eliminar.nombre }}</b>? Esta acción no se puede deshacer.</p>
-      <p class="text-muted small">Solo se eliminan expedientes sin cargos, pagos, laboratorio ni notas clínicas (por ejemplo, duplicados creados por error).</p>
+      <p class="text-muted small">Solo se eliminan expedientes sin cargos, pagos ni notas clínicas (por ejemplo, duplicados creados por error). Si solo tiene laboratorio sin cobrar, se le preguntará si también desea borrarlo.</p>
       <b-form-group label="Motivo de la eliminación">
         <b-form-textarea v-model="eliminar.motivo" placeholder="Ej. expediente duplicado" rows="2"></b-form-textarea>
       </b-form-group>
       <template #modal-footer>
-        <b-button variant="danger" :disabled="eliminar.enviando" @click="eliminarExpediente">Eliminar</b-button>
+        <b-button variant="danger" :disabled="eliminar.enviando" @click="eliminarExpediente()">Eliminar</b-button>
         <b-button variant="secondary" @click="$bvModal.hide('modal-eliminar-expediente')">Cancelar</b-button>
       </template>
     </b-modal>
@@ -1110,10 +1110,10 @@ export default {
       this.alertCountDownError = 0
       this.$bvModal.show('modal-eliminar-expediente')
     },
-    eliminarExpediente () {
+    eliminarExpediente (borrarLab = false) {
       this.eliminar.enviando = true
       axios.delete(apiUrl + '/expedientes/delete', {
-        data: { id: this.eliminar.id, user: this.currentUser.user, motivo: this.eliminar.motivo || null, area: 'Caja' }
+        data: { id: this.eliminar.id, user: this.currentUser.user, motivo: this.eliminar.motivo || null, area: 'Caja', borrar_resultados: borrarLab }
       })
         .then(() => {
           this.$bvModal.hide('modal-eliminar-expediente')
@@ -1122,7 +1122,14 @@ export default {
           this.showAlert()
           this.$refs.vuetable.refresh()
         })
-        .catch((error) => {
+        .catch(async (error) => {
+          if (error.response?.data?.solo_resultados && !borrarLab) {
+            const ok = await this.$bvModal.msgBoxConfirm(`${this.eliminar.nombre} tiene exámenes de laboratorio sin cobrar. ¿Eliminar el expediente junto con esos exámenes y sus resultados? No se puede deshacer.`, {
+              title: 'Eliminar también el laboratorio', okVariant: 'danger', okTitle: 'Eliminar todo', cancelTitle: 'Cancelar', centered: true
+            })
+            if (ok) return this.eliminarExpediente(true)
+            return
+          }
           this.alertErrorText = error.response?.data?.msg || 'Ha ocurrido un error, por favor intente más tarde'
           this.alertCountDownError = this.alertSecs
         })

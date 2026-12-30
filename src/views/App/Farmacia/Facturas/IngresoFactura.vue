@@ -604,8 +604,10 @@ export default {
       if (this.$v.$error !== true) {
         this.onLogin('validate')
       } else {
-        this.alertText = 'Ha ocurrido un error en el ingreso'
-        this.showAlertError()
+        this.alertVariant = 'danger'
+        this.alertText = 'El ingreso NO se ha guardado: complete la factura, la fecha y la descripción'
+        this.showAlert()
+        window.scrollTo(0, 0)
       }
     },
     resetData () {
@@ -661,7 +663,7 @@ export default {
         .catch((error) => {
           me.alertVariant = 'danger'
           me.showAlertError()
-          me.alertText = error.response.data.msg
+          me.alertErrorText = (error.response && error.response.data && error.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde'
           console.error('Error!', error)
         })
     },
