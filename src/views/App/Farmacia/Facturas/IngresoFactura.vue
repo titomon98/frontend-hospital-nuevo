@@ -650,7 +650,7 @@ export default {
         .then((response) => {
           me.alertVariant = 'success'
           me.showAlert()
-          me.alertText = 'Se ha creado el ingreso exitosamente'
+          me.alertText = 'Ingreso guardado como PENDIENTE. Para que se sume a la existencia, confírmelo en "Listado de ingresos con factura"'
           me.closeModal('save')
           me.arrayDetalles = []
           me.paciente = null

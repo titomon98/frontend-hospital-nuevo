@@ -83,7 +83,7 @@
         <div class="iq-alert-text">{{ alertErrorText }}</div>
     </b-alert>
     <h6 class="my-4">
-        ¿Desea desactivar el ingreso con factura: {{ form.factura }} ?
+        ¿Desea desactivar el ingreso con factura: {{ form.factura }} ? Se restará de la existencia general si ya se había sumado.
     </h6>
     <template #modal-footer="{}">
         <b-button
@@ -109,7 +109,7 @@
         <div class="iq-alert-text">{{ alertErrorText }}</div>
     </b-alert>
     <h6 class="my-4">
-        ¿Desea confirmar el ingreso con factura: {{ form.factura }} ?
+        ¿Desea confirmar el ingreso con factura: {{ form.factura }} ? Se sumará a la existencia general.
     </h6>
     <template #modal-footer="{}">
         <b-button
@@ -420,16 +420,16 @@ export default {
             id: this.form.id
           })
           .then((response) => {
-            me.alertVariant = 'warning'
+            me.alertVariant = 'success'
             me.showAlert()
-            me.alertText = 'Se ha desactivado el ingreso ' + me.form.id + ' exitosamente'
+            me.alertText = response.data.msg
             me.$refs.vuetable.refresh()
             me.$refs['modal-3-ingreso'].hide()
           })
           .catch((error) => {
             me.alertVariant = 'danger'
-            me.showAlertError()
-            me.alertErr8orText = 'Ha ocurrido un error, por favor intente más tarde'
+            me.showAlert()
+            me.alertText = error.response?.data?.msg || 'Ha ocurrido un error, por favor intente más tarde'
             console.error('There was an error!', error)
           })
       } else {
@@ -446,8 +446,8 @@ export default {
           })
           .catch((error) => {
             me.alertVariant = 'danger'
-            me.showAlertError()
-            me.alertErrorText = 'Ha ocurrido un error, por favor intente más tarde'
+            me.showAlert()
+            me.alertText = error.response?.data?.msg || 'Ha ocurrido un error, por favor intente más tarde'
             console.error('There was an error!', error)
           })
       }
@@ -459,16 +459,16 @@ export default {
           id: this.form.id
         })
         .then((response) => {
-          me.alertVariant = 'warning'
+          me.alertVariant = 'success'
           me.showAlert()
-          me.alertText = 'Se ha confirmado el ingreso ' + me.form.id + ' exitosamente'
+          me.alertText = response.data.msg
           me.$refs.vuetable.refresh()
           me.$refs['modal-confirmar-ingreso'].hide()
         })
         .catch((error) => {
           me.alertVariant = 'danger'
-          me.showAlertError()
-          me.alertErr8orText = 'Ha ocurrido un error, por favor intente más tarde'
+          me.showAlert()
+          me.alertText = error.response?.data?.msg || 'Ha ocurrido un error, por favor intente más tarde'
           console.error('There was an error!', error)
         })
     },
