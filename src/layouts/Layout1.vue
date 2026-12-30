@@ -56,10 +56,10 @@
           </template>
         </b-modal>
         <!-- Las fechas por defecto de los formularios salen del reloj de la computadora -->
-        <b-alert :show="zonaIncorrecta" variant="danger" class="mx-3 text-white bg-danger">
+        <b-alert :show="zonaIncorrecta || !!(currentUser && currentUser.relojMal)" variant="danger" class="mx-3 text-white bg-danger">
           <div>
-            <strong>Esta computadora no está en la zona horaria de Guatemala.</strong> Las horas que registre aquí pueden quedar mal.
-            Corríjala en Windows: Configuración &gt; Hora e idioma &gt; Fecha y hora &gt; Zona horaria: (UTC-06:00) América Central, y active "Establecer la hora automáticamente". Luego recargue esta página.
+            <strong>La hora o la zona horaria de esta computadora no es la de Guatemala.</strong> Las horas que registre aquí pueden quedar mal.
+            Corríjala en Windows: Configuración &gt; Hora e idioma &gt; Fecha y hora &gt; Zona horaria: (UTC-06:00) América Central, y active "Establecer la hora automáticamente". Luego cierre sesión y vuelva a entrar.
           </div>
         </b-alert>
         <transition name="router-anim" :enter-active-class="`animated ${animated.enter}`" mode="out-in"

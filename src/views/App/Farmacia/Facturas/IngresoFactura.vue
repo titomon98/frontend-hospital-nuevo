@@ -20,10 +20,12 @@
       >
         <div class="iq-alert-text">{{ alertErrorText }}</div>
       </b-alert>
-      <b-form>
-        <b-form-group label="Contraseña:">
+      <!-- Enter en un formulario de un solo campo recargaba la pagina y se perdia el ingreso -->
+      <b-form @submit.prevent="onLogin('login')">
+        <b-form-group :label="'Contraseña de ' + currentUser.user + ':'">
           <b-form-input
             type="password"
+            autocomplete="current-password"
             v-model.trim="password"
             placeholder="Ingresar contraseña"
           ></b-form-input>
@@ -256,7 +258,7 @@
                 </div>
               </b-col>
               <b-col md="3">
-                <b-form-group label="Fecha ingreso:">
+                <b-form-group label="Fecha de factura:">
                   <b-form-input
                     type="date"
                     v-model.trim="$v.fecha.$model"
@@ -309,6 +311,7 @@
                       <th>Acciones</th>
                       <th>Descripción</th>
                       <th>Cantidad</th>
+                      <th>Vencimiento</th>
                       <th>Total</th>
                   </tr>
               </thead>
@@ -323,6 +326,7 @@
                     </td>
                     <td v-text="details.descripcion"></td>
                     <td v-text="details.cantidad"></td>
+                    <td>{{ details.vencimiento | fechaDia }}</td>
                     <td v-text="details.total"></td>
                   </tr>
               </tbody>
@@ -330,6 +334,7 @@
             <table class="table table-hover product_item_list c_table theme-color mb-0" v-if="arrayDetalles.length > 0">
               <tbody>
                   <tr>
+                      <th></th>
                       <th></th>
                       <th></th>
                       <th>Total: </th>

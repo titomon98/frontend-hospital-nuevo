@@ -20,10 +20,12 @@
       >
         <div class="iq-alert-text">{{ alertErrorText }}</div>
       </b-alert>
-      <b-form>
-        <b-form-group label="Contraseña:">
+      <!-- Enter en un formulario de un solo campo recargaba la pagina y se perdia el ingreso -->
+      <b-form @submit.prevent="onLogin('login')">
+        <b-form-group :label="'Contraseña de ' + currentUser.user + ':'">
           <b-form-input
             type="password"
+            autocomplete="current-password"
             v-model.trim="password"
             placeholder="Ingresar contraseña"
           ></b-form-input>
@@ -305,6 +307,7 @@
                       <th>Acciones</th>
                       <th>Descripción</th>
                       <th>Cantidad</th>
+                      <th>Vencimiento</th>
                       <th>Total</th>
                   </tr>
               </thead>
@@ -319,6 +322,7 @@
                     </td>
                     <td v-text="details.descripcion"></td>
                     <td v-text="details.cantidad"></td>
+                    <td>{{ details.vencimiento | fechaDia }}</td>
                     <td v-text="details.total"></td>
                   </tr>
               </tbody>
@@ -328,6 +332,7 @@
                   <tr>
                       <th></th>
                       <th></th>
+                      <th></th>
                       <th>Total: </th>
                       <th>{{ formatQuetzales(granTotal)}}</th>
                   </tr>
@@ -335,7 +340,7 @@
             </table>
             <br>
             <br>
-            <b-button variant="dark" v-if="arrayDetalles.length > 0" @click="onValidateAll()">AGREGAR INGRESO CON FACTURA</b-button>
+            <b-button variant="dark" v-if="arrayDetalles.length > 0" @click="onValidateAll()">AGREGAR INGRESO SIN FACTURA</b-button>
           </template>
 
         </iq-card>

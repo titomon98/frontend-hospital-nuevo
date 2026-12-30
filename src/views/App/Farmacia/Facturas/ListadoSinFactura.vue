@@ -49,6 +49,7 @@
             <tr>
                 <th>Descripción</th>
                 <th>Cantidad</th>
+                <th>Vencimiento</th>
                 <th>Total</th>
             </tr>
         </thead>
@@ -56,6 +57,7 @@
             <tr v-for="details in arrayDetalles" :key="details.id">
               <td v-text="details.descripcion"></td>
               <td v-text="details.cantidad"></td>
+              <td>{{ details.vencimiento | fechaDia }}</td>
               <td v-text="details.subtotal"></td>
             </tr>
         </tbody>

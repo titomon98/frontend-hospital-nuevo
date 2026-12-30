@@ -16,3 +16,8 @@ Vue.filter('formatDate', function (value) {
 Vue.filter('fechaHora', function (value) {
   return value ? moment(value).utcOffset(-360).format('DD/MM/YYYY h:mm A') : ''
 })
+
+// 'AAAA-MM-DD' (solo dia, sin zona horaria) -> 30/12/2026
+Vue.filter('fechaDia', function (value) {
+  return value ? moment(value, 'YYYY-MM-DD').format('DD/MM/YYYY') : ''
+})

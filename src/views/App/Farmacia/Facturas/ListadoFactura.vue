@@ -27,7 +27,7 @@
           </b-form-group>
         </b-col>
         <b-col md="3">
-          <b-form-group label="Fecha de ingreso:">
+          <b-form-group label="Fecha de factura:">
             <h6>{{ form.fecha }}</h6>
           </b-form-group>
         </b-col>
@@ -49,6 +49,7 @@
             <tr>
                 <th>Descripción</th>
                 <th>Cantidad</th>
+                <th>Vencimiento</th>
                 <th>Total</th>
             </tr>
         </thead>
@@ -56,6 +57,7 @@
             <tr v-for="details in arrayDetalles" :key="details.id">
               <td v-text="details.descripcion"></td>
               <td v-text="details.cantidad"></td>
+              <td>{{ details.vencimiento | fechaDia }}</td>
               <td v-text="details.subtotal"></td>
             </tr>
         </tbody>

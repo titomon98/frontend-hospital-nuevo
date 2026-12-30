@@ -8,7 +8,9 @@ export const getCurrentUser = () => {
       raw = localStorage.getItem('user')
       if (raw != null) sessionStorage.setItem('user', raw)
     }
-    return raw != null ? JSON.parse(raw) : null
+    if (raw == null) return null
+    const user = JSON.parse(raw)
+    return { ...user, id: user.uid } // sesiones abiertas antes de corregir el id (quedaba siempre en 1)
   } catch (error) {
     console.log('>>>> src/utils/index.js : getCurrentUser -> error', error)
     return null

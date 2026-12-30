@@ -60,7 +60,10 @@ export default {
       auth.login(payload)
         .then(
           user => {
-            const item = { auth: true, authType: 'mysql', uid: user.data.id, user: user.data.usuario, user_type: user.data.tipo_usuario, id_medico: user.data.id_medico, token: user.data.token, ...currentUser }
+            // iat = hora del servidor al entrar: si no cuadra con el reloj de la computadora, se avisa (Layout1).
+            const { iat } = JSON.parse(atob(user.data.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+            const relojMal = Math.abs(Date.now() - iat * 1000) > 10 * 60 * 1000
+            const item = { ...currentUser, auth: true, authType: 'mysql', id: user.data.id, uid: user.data.id, user: user.data.usuario, user_type: user.data.tipo_usuario, id_medico: user.data.id_medico, token: user.data.token, relojMal }
             setCurrentUser(item)
             commit('setUser', item)
             // console.log('desde user.js', user)
