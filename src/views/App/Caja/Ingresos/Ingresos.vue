@@ -202,6 +202,11 @@
                   ></b-form-input>
                 </b-form-group>
               </b-col>
+              <b-col md="2">
+                <b-form-group label="Otras hospitalizaciones:">
+                  <b-form-select v-model="form.otras_hospitalizaciones" :options="[{ value: null, text: 'Seleccione' }, 'Sí', 'No']"></b-form-select>
+                </b-form-group>
+              </b-col>
               <b-col md="4">
                 <b-form-group label="Observaciones:">
                   <b-form-input
@@ -475,6 +480,7 @@ export default {
         nombre_madre: '',
         nombre_padre: '',
         lugar_nacimiento: '',
+        otras_hospitalizaciones: null,
         estado_civil_encargado: null,
         profesion_encargado: '',
         direccion_encargado: '',

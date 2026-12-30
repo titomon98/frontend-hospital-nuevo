@@ -470,7 +470,8 @@ export default {
         .then((response) => {
           me.alertVariant = 'primary'
           me.showAlert()
-          me.alertText = 'Se ha actualizado la habitación ' + me.form.name + ' exitosamente'
+          const cuentas = response.data.cuentas_actualizadas
+          me.alertText = 'Se ha actualizado la habitación ' + (me.form.numero || '') + ' exitosamente' + (cuentas ? '. La nueva tarifa se aplicó a ' + cuentas + ' cuenta(s) abierta(s) en esta habitación' : '')
           me.$refs.vuetable.refresh()
           me.closeModal('update')
         })

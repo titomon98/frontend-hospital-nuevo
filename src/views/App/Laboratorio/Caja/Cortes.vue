@@ -163,6 +163,7 @@ import { mapGetters } from 'vuex'
 import CierreCaja from '../../../../components/CierreCaja'
 import moment from 'moment'
 import { fechaLarga } from '../../../../Utils'
+import { notasDelCorte, dibujarNotas } from '../../../../Utils/notasCorte'
 import logoLab from '../../../../../src/assets/images/logoLab.jpg'
 // Grupos del corte (tipo_paciente lo calcula el backend; ambulatorios cuentan como hospitalizados).
 // Orden del corte: externos primero y luego hospital (hospitalizados, emergencias).
@@ -207,6 +208,7 @@ export default {
       previewURL: '',
       pdfMax: false,
       cierre: null,
+      notas: '',
       selectedDate: null,
       medico: '',
       encabezado: {
@@ -397,11 +399,13 @@ export default {
       return altura + 1
     },
     async getReport () {
-      const [response, cierre] = await Promise.all([
+      const [response, cierre, notas] = await Promise.all([
         axios.get(apiUrl + '/detalle/listCortesPerDate', { params: { fecha_corte: this.selectedDate } }),
-        this.cierreDelDia()
+        this.cierreDelDia(),
+        notasDelCorte('laboratorio', this.selectedDate)
       ])
       this.cierre = cierre
+      this.notas = notas
       this.detalle = response.data
       this.printSale(response.data, 2)
     },
@@ -706,6 +710,7 @@ export default {
             headStyles: { fillColor: [21, 21, 21], textColor: [225, 225, 225], fontStyle: 'bold' },
             didParseCell: (d) => { if (d.row.index === campos.length) d.cell.styles.fontStyle = 'bold' }
           })
+          dibujarNotas(this.pdf, this.notas, this.pdf.lastAutoTable.finalY + 0.6, { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 })
         }
         var pdfData = this.pdf.output('blob')
         // Convert PDF to data URL

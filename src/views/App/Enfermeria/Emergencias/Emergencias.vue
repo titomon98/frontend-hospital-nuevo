@@ -125,6 +125,7 @@
           <b-col md="4"><b-form-group label="Profesión u oficio:"><b-form-input v-model.trim="editarPacienteForm.profesion" placeholder="Profesión"></b-form-input></b-form-group></b-col>
           <b-col md="4"><b-form-group label="Nombre del padre:"><b-form-input v-model.trim="editarPacienteForm.nombre_padre" placeholder="Nombre del padre"></b-form-input></b-form-group></b-col>
           <b-col md="4"><b-form-group label="Nombre de la madre:"><b-form-input v-model.trim="editarPacienteForm.nombre_madre" placeholder="Nombre de la madre"></b-form-input></b-form-group></b-col>
+          <b-col md="4"><b-form-group label="Otras hospitalizaciones:"><b-form-select v-model="editarPacienteForm.otras_hospitalizaciones" :options="[{ value: null, text: 'Seleccione' }, 'Sí', 'No']"></b-form-select></b-form-group></b-col>
           <b-col md="8">
             <b-form-group label="Médico tratante:">
               <v-select
@@ -1556,6 +1557,7 @@ export default {
         estado_civil: '',
         direccion: '',
         lugar_nacimiento: '',
+        otras_hospitalizaciones: null,
         profesion: '',
         nombre_padre: '',
         nombre_madre: '',
@@ -2281,6 +2283,7 @@ export default {
         estado_civil: data.estado_civil || '',
         direccion: data.direccion || '',
         lugar_nacimiento: data.lugar_nacimiento || '',
+        otras_hospitalizaciones: data.otras_hospitalizaciones || null,
         profesion: data.profesion || '',
         nombre_padre: data.nombre_padre || '',
         nombre_madre: data.nombre_madre || '',

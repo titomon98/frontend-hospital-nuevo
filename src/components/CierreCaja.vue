@@ -19,6 +19,9 @@
           <i class="ri-edit-line"></i> Corregir cierre
         </b-button>
       </template>
+      <b-button v-if="puedeCerrar" size="sm" variant="info" class="mb-2 ml-2" @click="abrirNotas(fecha)">
+        <i class="ri-sticky-note-line"></i> Notas del {{ fechaTexto(fecha) }}
+      </b-button>
     </div>
     <small class="text-muted d-block mb-2">El corte de cada día va de las 3:00 PM del día anterior a las 2:59 PM de ese día.</small>
     <b-table small striped responsive :items="cierres" :fields="campos" show-empty empty-text="Sin cierres registrados">
@@ -33,6 +36,9 @@
       </template>
       <template #cell(corregido_por)="d">
         <span v-if="d.value">{{ d.value }} (antes {{ q(d.item.total_anterior) }})</span>
+      </template>
+      <template #cell(tiene_nota)="d">
+        <b-button v-if="d.value" size="sm" variant="info" class="py-0" @click="abrirNotas(d.item.fecha)">Ver</b-button>
       </template>
     </b-table>
 
@@ -51,6 +57,16 @@
       <template #modal-footer>
         <b-button variant="primary" :disabled="guardando || !password" @click="validar()">{{ corregir ? 'Corregir' : 'Validar' }}</b-button>
         <b-button variant="danger" @click="$refs['modal-cierre'].hide()">Cancelar</b-button>
+      </template>
+    </b-modal>
+
+    <!-- Notas del corte: quedan guardadas y salen al final del PDF. -->
+    <b-modal ref="modal-notas" size="lg" :title="'Notas del corte de ' + area + ' del ' + fechaTexto(notas.fecha)" no-close-on-backdrop>
+      <b-form-textarea v-model="notas.texto" rows="12" style="line-height: 1.5" maxlength="10000" :readonly="!puedeEscribir" placeholder="Escriba o pegue aquí las notas del corte"></b-form-textarea>
+      <small v-if="notas.por" class="text-muted">Guardadas por {{ notas.por }} el {{ horaGT(notas.cuando) }}.</small>
+      <template #modal-footer>
+        <b-button v-if="puedeEscribir" variant="primary" :disabled="guardando" @click="guardarNotas()">Guardar</b-button>
+        <b-button variant="danger" @click="$refs['modal-notas'].hide()">Cerrar</b-button>
       </template>
     </b-modal>
   </div>
@@ -81,6 +97,7 @@ export default {
       error: '',
       guardando: false,
       corregir: false,
+      notas: { fecha: null, texto: '', por: null, cuando: null },
       campos: [
         { key: 'fecha', label: 'Corte del día' },
         { key: 'createdAt', label: 'Hora de cierre' },
@@ -90,7 +107,8 @@ export default {
         ...['efectivo', 'tarjeta', 'recargoTarjeta', 'deposito', 'cheque', 'seguro', 'transferencia']
           .map(k => ({ key: k, label: k === 'recargoTarjeta' ? 'Recargo' : k.charAt(0).toUpperCase() + k.slice(1), formatter: q })),
         { key: 'total', label: 'Total', formatter: q },
-        { key: 'corregido_por', label: 'Corrección' }
+        { key: 'corregido_por', label: 'Corrección' },
+        { key: 'tiene_nota', label: 'Notas' }
       ]
     }
   },
@@ -100,6 +118,11 @@ export default {
     tipoUsuario () { return this.currentUser && this.currentUser.user_type },
     puedeCerrar () { return !!this.fecha && HACEN[this.area].includes(this.tipoUsuario) },
     puedeValidar () { return VALIDAN[this.area].includes(this.tipoUsuario) },
+    // Con el corte ya validado, solo quien valida puede cambiar las notas.
+    puedeEscribir () {
+      const cierre = this.cierres.find(c => c.fecha === this.notas.fecha)
+      return HACEN[this.area].includes(this.tipoUsuario) && (!(cierre && cierre.validado_por) || this.puedeValidar)
+    },
     // Ya cerrado: no se cierra de nuevo; Gerencia/Administración lo valida o corrige.
     cierreDelDia () { return this.cierres.find(c => c.fecha === this.fecha) || null }
   },
@@ -123,6 +146,28 @@ export default {
       this.seleccionado = cierre
       this.corregir = corregir
       this.$refs['modal-cierre'].show()
+    },
+    async abrirNotas (fecha) {
+      try {
+        const [{ data }] = await Promise.all([axios.get(apiUrl + '/cierresCaja/nota', { params: { area: this.area, fecha } }), this.cargar()])
+        this.notas = { fecha, texto: data ? data.nota : '', por: data && data.updated_by, cuando: data && data.updatedAt }
+        this.$refs['modal-notas'].show()
+      } catch (e) {
+        this.toast(this.mensaje(e), 'danger')
+      }
+    },
+    async guardarNotas () {
+      this.guardando = true
+      try {
+        await axios.put(apiUrl + '/cierresCaja/nota', { area: this.area, fecha: this.notas.fecha, nota: this.notas.texto })
+        this.$refs['modal-notas'].hide()
+        this.toast('Notas guardadas. Saldrán al final del corte.', 'success')
+        this.cargar()
+      } catch (e) {
+        this.toast(this.mensaje(e), 'danger')
+      } finally {
+        this.guardando = false
+      }
     },
     limpiar () {
       this.password = ''

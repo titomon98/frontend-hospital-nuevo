@@ -178,6 +178,11 @@
                     ></b-form-input>
                   </b-form-group>
                 </b-col>
+                <b-col md="2">
+                  <b-form-group label="Otras hospitalizaciones:">
+                    <b-form-select v-model="form.otras_hospitalizaciones" :options="[{ value: null, text: 'Seleccione' }, 'Sí', 'No']"></b-form-select>
+                  </b-form-group>
+                </b-col>
               </b-row>
             </b-tab>
             <b-tab title="Encargado">
@@ -676,6 +681,7 @@ export default {
         nombre_madre: '',
         nombre_padre: '',
         lugar_nacimiento: '',
+        otras_hospitalizaciones: null,
         estado_civil_encargado: null,
         profesion_encargado: '',
         direccion_encargado: '',
@@ -1003,6 +1009,7 @@ export default {
       this.form.nombre_madre = data.nombre_madre
       this.form.nombre_padre = data.nombre_padre
       this.form.lugar_nacimiento = data.lugar_nacimiento
+      this.form.otras_hospitalizaciones = data.otras_hospitalizaciones || null
       this.form.estado_civil_encargado = data.estado_civil_encargado
       this.form.cui_encargado = data.cui_encargado
       this.form.profesion_encargado = data.profesion_encargado

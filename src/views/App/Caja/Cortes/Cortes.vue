@@ -320,6 +320,7 @@ import { mapGetters } from 'vuex'
 import CierreCaja from '../../../../components/CierreCaja'
 import moment from 'moment'
 import { fechaLarga } from '../../../../Utils'
+import { notasDelCorte, dibujarNotas } from '../../../../Utils/notasCorte'
 import logo from '../../../../../src/assets/images/logo.png'
 import { numeroALetras } from '../../../../Utils/numeroALetras'
 
@@ -400,6 +401,7 @@ export default {
       previewURL: '',
       pdfMax: false,
       cierre: null,
+      notas: '',
       selectedDate: null,
       encabezado: {
         id: 0,
@@ -862,11 +864,13 @@ export default {
       return altura + 2 * paso
     },
     async getReport () {
-      const [response, cierre] = await Promise.all([
+      const [response, cierre, notas] = await Promise.all([
         axios.get(apiUrl + '/cuentas/listCortesPerDate', { params: { fecha_corte: this.selectedDate } }),
-        this.cierreDelDia()
+        this.cierreDelDia(),
+        notasDelCorte('hospital', this.selectedDate)
       ])
       this.cierre = cierre
+      this.notas = notas
       this.detalle = response.data
       this.printSale(response.data, 2)
     },
@@ -1241,6 +1245,7 @@ export default {
               if (d.row.index === camposPago.length) { d.cell.styles.fontStyle = 'bold' }
             }
           })
+          dibujarNotas(this.pdf, this.notas, this.pdf.lastAutoTable.finalY + 0.6, { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 })
         }
         var pdfData = this.pdf.output('blob')
         // Convert PDF to data URL
@@ -1580,7 +1585,9 @@ export default {
         if (!sinPagarOrdenados.length && !pagadoOrdenados.length && mp.totalMetodosPago <= 0) {
           doc.setFontSize(11).setFont(undefined, 'normal')
           doc.text('No hay honorarios registrados en este día.', 14, y)
+          y += 10
         }
+        dibujarNotas(doc, this.notas, y - 5, { top: 15, bottom: 15 })
 
         // Guardar el PDF
         doc.save(`Corte_de_honorarios_${fechaInicio}_a_${fechaFin}.pdf`)
@@ -1594,13 +1601,15 @@ export default {
       const fechaFin = this.selectedDate
       Promise.all([
         this.cierreDelDia('honorarios'),
+        notasDelCorte('honorarios', this.selectedDate),
         // porCobro: pagados el dia de su voucher; sin pagar, los de cuentas cobradas en el dia.
         axios.get(apiUrl + '/reporte/medicos/honorarios', { params: { fechaInicio: fechaInicio, fechaFin: fechaFin, porCobro: 1 } }),
         // Cuentas cobradas del dia: de aqui sale el desglose por metodo de pago de honorarios.
         axios.get(apiUrl + '/cuentas/listCortesPerDate', { params: { fecha_corte: this.selectedDate } })
       ])
-        .then(([cierre, response, cortes]) => {
+        .then(([cierre, notas, response, cortes]) => {
           this.cierre = cierre
+          this.notas = notas
           this.dataMedicos = response.data
           this.cortesDia = cortes.data
           this.generarPDFMedicos()

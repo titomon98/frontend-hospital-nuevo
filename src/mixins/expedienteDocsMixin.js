@@ -430,6 +430,9 @@ ANTE MI
       // 6) Teléfono
       // -------------------------------------
       escribirTexto('Otras Hospitalizaciones:', 12, posY, 10, 'bold')
+      escribirTexto(this.dataPDFsumario.otrasHospitalizaciones, 55, posY)
+      escribirTexto('Tipo:', 64, posY, 10, 'bold')
+      escribirTexto(this.dataPDFsumario.tipoPaciente, 74, posY)
 
       escribirTexto('Referido de:', 112, posY, 10, 'bold')
       escribirTexto(paciente.medico.nombre, 134, posY)

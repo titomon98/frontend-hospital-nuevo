@@ -57,6 +57,10 @@
               pagination-path
               @vuetable:pagination-data="onPaginationData"
             >
+              <!-- Existencia general: de aquí se surten los pedidos -->
+              <div slot="existencia" slot-scope="props">
+                <span :class="{ 'text-danger font-weight-bold': noAlcanza(props.rowData) }">{{ existenciaGeneral(props.rowData) }}</span>
+              </div>
               <!-- Destino -->
               <div slot="destino" slot-scope="props">
                 <b-badge :variant="props.rowData.destino === 2 ? 'info' : 'primary'">
@@ -194,6 +198,12 @@ export default {
           dataClass: 'text-muted'
         },
         {
+          name: '__slot:existencia',
+          title: 'Existencia general',
+          titleClass: '',
+          dataClass: 'text-muted'
+        },
+        {
           name: '__slot:destino',
           title: 'Destino',
           titleClass: '',
@@ -320,6 +330,16 @@ export default {
       const nombre = 'Reporte_surtidos_' + payload.tipo + '_' + (payload.area || 'Todas') + '.pdf'
       doc.save(nombre)
     },
+    // null = producto no inventariado (nunca se agota).
+    existenciaGeneral (item) {
+      const p = item.medicamento || item.comune || item.quirurgico
+      if (!p) return ''
+      return p.inventariado === 'NO INVENTARIADO' ? 'No inventariado' : parseInt(p.existencia_actual) || 0
+    },
+    noAlcanza (item) {
+      const hay = this.existenciaGeneral(item)
+      return typeof hay === 'number' && hay < Number(item.cantidad)
+    },
     /* Surtir una linea individual del pedido */
     surtirLinea (item) {
       const me = this
@@ -332,8 +352,11 @@ export default {
           me.showAlert()
           me.alertText = 'Se ha surtido "' + item.descripcion + '" exitosamente'
           // La linea surtida deja de estar pendiente, se refresca el listado
-          // para que desaparezca de la vista.
-          me.$refs.vuetable.refresh()
+          // para que desaparezca de la vista, sin volver a la primera página (refresh
+          // sí vuelve). Si era la única de la última página, se pasa a la anterior.
+          const tabla = me.$refs.vuetable
+          if (tabla.tableData.length === 1 && tabla.currentPage > 1) tabla.changePage(tabla.currentPage - 1)
+          else tabla.reload()
         })
         .catch((error) => {
           me.alertVariant = 'danger'
