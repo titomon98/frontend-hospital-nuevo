@@ -106,10 +106,10 @@
                   <div v-for="(tipo, index) in tiposHabitaciones" :key="tipo">
                     <b-row>
                       <b-col cols="4">
-                        <h6 v-if="(form.estudioDeSueño != 1 && form.estudioDeSueño != 2) || index == 2" class="mt-2">{{ NombreHabitaciones[index] }}</h6>
+                        <h6 v-if="(form.estudioDeSueno != 1 && form.estudioDeSueno != 2) || index == 2" class="mt-2">{{ NombreHabitaciones[index] }}</h6>
                         <b-form-checkbox
                           v-if="form.selectedOption == 'hospi'"
-                          v-model="form.estudioDeSueño"
+                          v-model="form.estudioDeSueno"
                           value="1"
                           class="mt-2 mb-4"
                         >
@@ -117,7 +117,7 @@
                         </b-form-checkbox>
                         <b-form-checkbox
                           v-if="form.selectedOption == 'hospi'"
-                          v-model="form.estudioDeSueño"
+                          v-model="form.estudioDeSueno"
                           value="2"
                           class="mt-2 mb-4"
                         >
@@ -151,6 +151,7 @@
         </iq-card>
       </b-col>
     </b-row>
+    <p class="text-right">Tipo de paciente: <strong>{{ tipoDePaciente(form) }}</strong></p>
     <b-button block variant="primary" @click="onValidate">Registrar paciente</b-button>
   </b-container>
 </template>
@@ -167,6 +168,7 @@ import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import axios from 'axios'
 import { apiUrl } from '../../../../config/constant'
+import { tipoDePaciente } from '../../../../Utils/index'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -226,6 +228,7 @@ export default {
         hora: null,
         selectedOption: 'hospi',
         tipo_paciente: '0',
+        estudioDeSueno: 0,
         motivo: ' ',
         habitacion: null,
         tipo_cuenta: 1,
@@ -265,6 +268,7 @@ export default {
     }
   },
   methods: {
+    tipoDePaciente,
     onValidate () {
       this.$v.$touch()
       if (this.$v.$error !== true) {

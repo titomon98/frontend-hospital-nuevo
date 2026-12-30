@@ -41,3 +41,11 @@ export const fechaLarga = (fecha) => {
   const [y, m, d] = fecha.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('es-GT', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' }).replace(',', '')
 }
+
+// Tipo de paciente segun las casillas de asignar habitacion / reingreso / ingreso de
+// enfermeria. Mismo criterio que resolverCategoria (backend expedientesController).
+export const tipoDePaciente = (form) => {
+  if (Number(form.tipo_paciente) === 1) return 'Ambulatorio'
+  if (form.selectedOption !== 'hospi') return 'Hospitalización'
+  return { 1: 'Estudio de sueño', 2: 'Quimioterapia' }[Number(form.estudioDeSueno)] || 'Hospitalización'
+}

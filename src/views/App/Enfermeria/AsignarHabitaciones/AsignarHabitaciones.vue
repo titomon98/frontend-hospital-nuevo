@@ -438,6 +438,7 @@
         </div>
       </template>
       <template #modal-footer="{}">
+        <span class="mr-auto">Tipo de paciente: <strong>{{ tipoDePaciente(form) }}</strong></span>
         <b-button variant="primary" @click="
           onRoomAssignment()
         "
@@ -632,6 +633,7 @@ import useVuelidate from '@vuelidate/core'
 import { helpers, numeric, required } from '@vuelidate/validators'
 import axios from 'axios'
 import { apiUrl } from '../../../../config/constant'
+import { tipoDePaciente } from '../../../../Utils/index'
 import moment from 'moment'
 import { mapGetters } from 'vuex'
 
@@ -899,6 +901,7 @@ export default {
     })
   },
   methods: {
+    tipoDePaciente,
     getButtonVariant (habitacion) {
       if (this.form.habitacion === habitacion.id) return 'primary'
       return habitacion.estado === 1 ? 'success' : 'outline-secondary'
@@ -939,17 +942,14 @@ export default {
           break
         }
         case 'assignRoom': {
-          this.estudioDeSueno = 0
           this.$refs['modal-1-habitacion'].hide()
           break
         }
         case 'assignDoctor': {
-          this.estudioDeSueno = 0
           this.$refs['modal-3-medico'].hide()
           break
         }
         case 'assignMotivo': {
-          this.estudioDeSueno = 0
           this.form.motivo = ''
           this.$refs['modal-4-nota'].hide()
           break
@@ -1018,7 +1018,15 @@ export default {
       this.form.telefono_conyuge = data.telefono_conyuge
       this.form.expediente = data.expediente
       this.form.state = data.estado
-      this.form.cuenta = data.cuentas.at(-1)?.id
+      const cuenta = data.cuentas.at(-1)
+      this.form.cuenta = cuenta?.id
+      // Se empieza con el tipo de ESTE paciente: antes quedaba marcado el del paciente anterior.
+      this.form.selectedOption = 'hospi'
+      this.form.tipo_paciente = cuenta?.tipo_paciente === 'Ambulatorio' ? '1' : '0'
+      this.form.estudioDeSueno = { 'Estudio de sueño': '1', 'Quimioterapia': '2' }[cuenta?.tipo_paciente] || 0
+      this.form.habitacion = null
+      this.form.corregir = false
+      this.selectedDoctor = []
       const today = new Date()
       const yyyy = today.getFullYear()
       const mm = String(today.getMonth() + 1).padStart(2, '0')
@@ -1232,7 +1240,7 @@ export default {
         .then((response) => {
           this.alertVariant = 'primary'
           this.showAlert()
-          this.alertText = 'Se ha actualizado el expediente ' + this.form.expediente + ' exitosamente'
+          this.alertText = 'Se asignó la habitación al expediente ' + this.form.expediente + ' como ' + tipoDePaciente(this.form)
           this.$refs.vuetable.refresh()
           this.getHabitaciones()
           this.form.habitacion = null

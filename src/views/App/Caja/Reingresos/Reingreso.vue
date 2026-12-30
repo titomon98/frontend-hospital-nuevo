@@ -312,6 +312,7 @@
         </b-card-body>
       </b-card>
       <template #modal-footer="{}">
+        <span class="mr-auto">Tipo de paciente: <strong>{{ tipoDePaciente(formReingreso) }}</strong></span>
         <b-button variant="warning" :disabled="guardandoReingreso" @click="confirmarReingreso()">
           <b-spinner small v-if="guardandoReingreso"></b-spinner>
           {{ guardandoReingreso ? 'Reingresando...' : 'Confirmar reingreso' }}
@@ -426,6 +427,7 @@ import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import axios from 'axios'
 import { apiUrl } from '../../../../config/constant'
+import { tipoDePaciente } from '../../../../Utils/index'
 import { mapGetters } from 'vuex'
 
 export default {
@@ -591,6 +593,7 @@ export default {
     }
   },
   methods: {
+    tipoDePaciente,
     // --- Reingreso con asignacion de habitacion + medico ---
     abrirModalReingreso (rowData) {
       this.formReingreso = {

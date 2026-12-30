@@ -15,16 +15,20 @@
 
       <div v-if="cargando" class="text-center my-3"><b-spinner small></b-spinner> Cargando...</div>
 
-      <b-form-checkbox v-if="!cargando" v-model="soloPendientes" switch class="mb-2">Solo pendientes</b-form-checkbox>
+      <div v-if="!cargando" class="d-flex flex-wrap align-items-center mb-2">
+        <b-form-checkbox v-model="soloPendientes" switch class="mr-4">Solo pendientes</b-form-checkbox>
+        <span class="mr-2">Ordenar por:</span>
+        <b-form-radio-group v-model="orden" :options="ordenes" buttons button-variant="outline-primary" size="sm"></b-form-radio-group>
+      </div>
       <div v-if="!cargando && !dias.length" class="text-muted mb-2">{{ soloPendientes ? 'No hay consumos pendientes de revisar.' : 'Sin consumos.' }}</div>
       <template v-for="d in (cargando ? [] : dias)">
       <h6 :key="d.dia + '-t'" class="mt-3 mb-1">
         {{ d.titulo }}
         <small :class="d.pendientes ? 'text-danger' : 'text-success'">— {{ d.pendientes ? d.pendientes + ' pendiente(s)' : 'todo revisado' }}</small>
       </h6>
-      <b-table :key="d.dia" :items="d.grupos" :fields="fields" small responsive class="mb-2">
+      <b-table :key="d.dia" :items="d.grupos" :fields="fields" :tbody-tr-class="g => g && revisado(g) ? 'table-info' : ''" small responsive class="mb-2">
         <template #cell(cantidad)="row">{{ totalDe(row.item) }}<small v-if="row.item.items.length > 1" class="text-muted"> ({{ row.item.items.length }} registros)</small></template>
-        <template #cell(ingresado_por)="row">{{ ingresadoPor(row.item) }}</template>
+        <template #cell(ingresado_por)="row">{{ ingresadoPor(row.item) }}<div class="small text-muted">{{ row.item.ingresado | fechaHoraGT }}</div></template>
         <template #cell(cantidad_real)="row">
           <b-form-input
             v-if="!revisado(row.item)"
@@ -100,6 +104,7 @@ function agrupar (consumos, labels) {
       ...g,
       items: g.items.sort((a, b) => a.id - b.id),
       administrado_en: unicos(g.items.map(c => c.administrado_en)),
+      ingresado: g.items.map(c => c.createdAt).sort().pop(), // el registro mas reciente del grupo
       _real: redondear(g.items.reduce((a, c) => a + parseFloat(c.cantidad), 0))
     }))
     .sort((a, b) => (ORDEN_RUBRO.indexOf(a.rubro) - ORDEN_RUBRO.indexOf(b.rubro)) || a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }))
@@ -134,6 +139,8 @@ export default {
       guardando: false,
       alertText: '',
       soloPendientes: false,
+      orden: 'alfabetico',
+      ordenes: [{ value: 'alfabetico', text: 'Alfabético' }, { value: 'fecha', text: 'Fecha y hora de ingreso' }],
       fields: [
         { key: 'rubro_label', label: 'Rubro' },
         { key: 'nombre', label: 'Consumo' },
@@ -160,6 +167,7 @@ export default {
       }
     }
   },
+  filters: { fechaHoraGT: (f) => f ? fechaHoraGT(f) : '' },
   computed: {
     ...mapGetters(['currentUser']),
     modalId () { return 'modal-revisar-consumos-' + this.movimiento },
@@ -183,7 +191,8 @@ export default {
         return {
           dia,
           titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1).replace(',', ''),
-          grupos: porDia[dia],
+          // agrupar() ya los deja en orden alfabetico; por fecha, el mas reciente primero (igual que los dias).
+          grupos: this.orden === 'fecha' ? [...porDia[dia]].sort((a, b) => new Date(b.ingresado) - new Date(a.ingresado)) : porDia[dia],
           pendientes: this.gruposVisibles.filter(g => g.dia === dia && !this.revisado(g)).length
         }
       })
