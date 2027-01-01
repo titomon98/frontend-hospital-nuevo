@@ -23,7 +23,7 @@
         <i class="ri-sticky-note-line"></i> Notas del {{ fechaTexto(fecha) }}
       </b-button>
     </div>
-    <small class="text-muted d-block mb-2">El corte de cada día va de las 3:00 PM del día anterior a las 2:59 PM de ese día.</small>
+    <small class="text-muted d-block mb-2">El corte de cada día va de las 3:00 PM del día anterior a las 2:59 PM de ese día. Se puede cerrar desde las 2:30 PM y validar desde las 3:00 PM.</small>
     <b-table small striped responsive :items="cierres" :fields="campos" show-empty empty-text="Sin cierres registrados">
       <template #cell(fecha)="d">{{ fechaTexto(d.value) }}</template>
       <template #cell(createdAt)="d">{{ horaGT(d.value) }}</template>
@@ -42,20 +42,29 @@
       </template>
     </b-table>
 
-    <b-modal ref="modal-cierre" :title="corregir ? 'Corregir cierre de caja' : 'Validar cierre de caja'" @hidden="limpiar()">
+    <b-modal ref="modal-cierre" :size="corregir ? 'xl' : 'md'" :title="corregir ? 'Corregir cierre de caja' : 'Validar cierre de caja'" @hidden="limpiar()">
       <b-alert :show="!!error" variant="danger">{{ error }}</b-alert>
       <template v-if="seleccionado">
         <p class="mb-1">Corte del <strong>{{ fechaTexto(seleccionado.fecha) }}</strong> ({{ area }}), cerrado por <strong>{{ seleccionado.created_by }}</strong> el {{ horaGT(seleccionado.createdAt) }}.</p>
         <p class="mb-2">Total: <strong>{{ q(seleccionado.total) }}</strong> ({{ seleccionado.cantidad_cuentas }} cuentas)</p>
-        <p v-if="corregir" class="text-muted">Se recalcularán los montos del corte y se guardará el total anterior.</p>
+        <template v-if="corregir">
+          <template v-if="area !== 'laboratorio'">
+            <h6>1. Corregir la forma de pago (si hace falta)</h6>
+            <formas-pago :key="seleccionado.fecha" :fecha="seleccionado.fecha" @corregido="cargar()" />
+            <h6 class="mt-3">2. Recalcular y validar el cierre</h6>
+          </template>
+          <p class="text-muted">Se recalcularán los montos del corte y el cierre quedará validado por usted.</p>
+        </template>
       </template>
       <b-form @submit.prevent="validar()">
+        <!-- Para que el navegador no asocie la contraseña a otro usuario guardado. -->
+        <input type="text" autocomplete="username" :value="currentUser && currentUser.user" hidden>
         <b-form-group :label="'Contraseña de ' + (currentUser && currentUser.user) + ':'">
           <b-form-input v-model="password" type="password" autocomplete="current-password"></b-form-input>
         </b-form-group>
       </b-form>
       <template #modal-footer>
-        <b-button variant="primary" :disabled="guardando || !password" @click="validar()">{{ corregir ? 'Corregir' : 'Validar' }}</b-button>
+        <b-button variant="primary" :disabled="guardando || !password" @click="validar()">{{ corregir ? 'Recalcular y validar' : 'Validar' }}</b-button>
         <b-button variant="danger" @click="$refs['modal-cierre'].hide()">Cancelar</b-button>
       </template>
     </b-modal>
@@ -85,6 +94,7 @@ const TITULOS = { hospital: 'Cierres de caja — Hospital', honorarios: 'Cierres
 
 export default {
   name: 'CierreCaja',
+  components: { FormasPago: () => import('../views/App/Admin/FormasPago.vue') },
   props: {
     area: { type: String, required: true }, // hospital | honorarios | laboratorio
     fecha: { type: String, default: null } // YYYY-MM-DD
@@ -137,6 +147,7 @@ export default {
     async cargar () {
       try {
         this.cierres = (await axios.get(apiUrl + '/cierresCaja/list', { params: { area: this.area } })).data
+        if (this.seleccionado) this.seleccionado = this.cierres.find(c => c.id === this.seleccionado.id) || this.seleccionado
       } catch (e) {
         console.error('Error cargando cierres de caja:', e)
       }
@@ -191,7 +202,8 @@ export default {
         this.toast(`Caja cerrada. Total: ${q(r.data.total)}. Pendiente de validación.`, 'success')
         this.cargar()
       } catch (e) {
-        this.toast(this.mensaje(e), 'danger')
+        // En ventana: el aviso de la esquina pasaba desapercibido y creian que la caja habia quedado cerrada.
+        this.$bvModal.msgBoxOk(this.mensaje(e), { title: 'La caja NO se cerró', okVariant: 'danger', centered: true })
       } finally {
         this.guardando = false
       }

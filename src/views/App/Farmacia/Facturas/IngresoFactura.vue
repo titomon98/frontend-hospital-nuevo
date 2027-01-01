@@ -22,6 +22,7 @@
       </b-alert>
       <!-- Enter en un formulario de un solo campo recargaba la pagina y se perdia el ingreso -->
       <b-form @submit.prevent="onLogin('login')">
+        <input type="text" autocomplete="username" :value="currentUser.user" hidden>
         <b-form-group :label="'Contraseña de ' + currentUser.user + ':'">
           <b-form-input
             type="password"

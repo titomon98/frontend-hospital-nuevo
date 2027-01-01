@@ -104,7 +104,7 @@ function agrupar (consumos, labels) {
       ...g,
       items: g.items.sort((a, b) => a.id - b.id),
       administrado_en: unicos(g.items.map(c => c.administrado_en)),
-      ingresado: g.items.map(c => c.createdAt).sort().pop(), // el registro mas reciente del grupo
+      ingresado: g.items.map(c => c.createdAt).sort()[0], // el primer registro del grupo
       _real: redondear(g.items.reduce((a, c) => a + parseFloat(c.cantidad), 0))
     }))
     .sort((a, b) => (ORDEN_RUBRO.indexOf(a.rubro) - ORDEN_RUBRO.indexOf(b.rubro)) || a.nombre.localeCompare(b.nombre, 'es', { sensitivity: 'base' }))
@@ -179,20 +179,22 @@ export default {
     // Si viene rubro (pestaña activa), se muestran solo los consumos de ese rubro.
     // Un renglon por producto (mismo rubro y nombre), en orden alfabetico.
     gruposVisibles () { return this.rubro ? this.grupos.filter(g => g.rubro === this.rubro) : this.grupos },
-    // Grupos por dia, del mas reciente al mas antiguo.
+    // Grupos por dia: el mas reciente primero; ordenados por fecha y hora, del mas antiguo al mas reciente.
     dias () {
       const porDia = {}
       this.gruposVisibles
         .filter(g => !this.soloPendientes || !this.revisado(g))
         .forEach(g => { (porDia[g.dia] = porDia[g.dia] || []).push(g) })
-      return Object.keys(porDia).sort().reverse().map(dia => {
+      const porFecha = this.orden === 'fecha'
+      const fechas = Object.keys(porDia).sort()
+      return (porFecha ? fechas : fechas.reverse()).map(dia => {
         const [y, m, d] = dia.split('-').map(Number)
         const titulo = dia ? new Date(y, m - 1, d).toLocaleDateString('es-GT', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Sin fecha'
         return {
           dia,
           titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1).replace(',', ''),
-          // agrupar() ya los deja en orden alfabetico; por fecha, el mas reciente primero (igual que los dias).
-          grupos: this.orden === 'fecha' ? [...porDia[dia]].sort((a, b) => new Date(b.ingresado) - new Date(a.ingresado)) : porDia[dia],
+          // agrupar() ya los deja en orden alfabetico.
+          grupos: porFecha ? [...porDia[dia]].sort((a, b) => new Date(a.ingresado) - new Date(b.ingresado)) : porDia[dia],
           pendientes: this.gruposVisibles.filter(g => g.dia === dia && !this.revisado(g)).length
         }
       })

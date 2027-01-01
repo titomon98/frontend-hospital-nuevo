@@ -3532,6 +3532,7 @@ export default {
           me.alertVariant = 'info'
           me.showAlert()
           me.alertText = 'Se ha trasladado el paciente ' + me.form.nombres + ' exitosamente, por favor solicite asignación de habitación'
+          if (response.data.aviso) me.$bvModal.msgBoxOk(response.data.aviso, { title: 'Falta el cobro del médico interno', okVariant: 'warning', centered: true })
 
           // refrescar tabla y cerrar modal
           me.$refs.vuetable.refresh()

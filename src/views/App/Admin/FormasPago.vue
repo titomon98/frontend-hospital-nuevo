@@ -6,7 +6,7 @@
       Ver y corregir con qué método se registró cada pago de una cuenta cobrada (hospital).
       El total no cambia: solo se mueven montos entre efectivo, tarjeta, depósito, cheque y transferencia.
     </p>
-    <b-input-group class="mb-3" style="max-width: 600px">
+    <b-input-group v-if="!fecha" class="mb-3" style="max-width: 600px">
       <b-form-input v-model="busqueda" placeholder="Nombre del paciente o número de cuenta" @keyup.enter="buscar"></b-form-input>
       <b-input-group-append><b-button variant="info" @click="buscar">Buscar</b-button></b-input-group-append>
     </b-input-group>
@@ -61,6 +61,8 @@ const r2 = (n) => Math.round(n * 100) / 100
 // Gerencia: ver y corregir la forma de pago de los cobros del hospital (detalle_pago_cuentas).
 export default {
   name: 'FormasPago',
+  // Con fecha (YYYY-MM-DD) lista los cobros de ese corte en lugar del buscador (Corregir cierre).
+  props: { fecha: { type: String, default: null } },
   data () {
     return {
       busqueda: '',
@@ -76,6 +78,7 @@ export default {
       camposResultados: [
         { key: 'numero', label: 'Cuenta' },
         { key: 'paciente', label: 'Paciente' },
+        ...(this.fecha ? METODOS.map(m => ({ key: m, label: ETIQUETAS[m], formatter: (v, k, c) => 'Q' + num((c.detalle_pago_cuentas || []).reduce((a, p) => a + num(p[m]), 0)).toFixed(2) })) : []),
         { key: 'total_pagado', label: 'Total pagado' },
         { key: 'accion', label: '' }
       ],
@@ -94,7 +97,18 @@ export default {
       ]
     }
   },
+  mounted () {
+    if (this.fecha) this.cobrosDelCorte()
+  },
   methods: {
+    async cobrosDelCorte () {
+      try {
+        this.resultados = (await axios.get(apiUrl + '/cuentas/listCortesPerDate', { params: { fecha_corte: this.fecha } })).data
+        if (!this.resultados.length) this.error = 'No hay cobros en el corte de ese día'
+      } catch (e) {
+        this.error = this.mensaje(e)
+      }
+    },
     q (v) { return num(v).toFixed(2) },
     dia (d) { return d.split('-').reverse().join('/') },
     mensaje (e) { return (e.response && e.response.data && e.response.data.msg) || 'Ha ocurrido un error, por favor intente más tarde' },
@@ -132,7 +146,7 @@ export default {
     },
     async guardar (fila) {
       const cambio = METODOS.filter(m => num(fila._nuevo[m]) !== num(fila[m])).map(m => `${ETIQUETAS[m]}: Q${this.q(fila[m])} → Q${this.q(fila._nuevo[m])}`).join(', ')
-      const ok = await this.$bvModal.msgBoxConfirm(`¿Corregir el pago de ${fila.categoria || 'la cuenta'}? ${cambio}. Si el corte de esa cuenta ya estaba cerrado, su cierre se eliminará para hacerlo de nuevo.`, {
+      const ok = await this.$bvModal.msgBoxConfirm(`¿Corregir el pago de ${fila.categoria || 'la cuenta'}? ${cambio}. Si el corte de esa cuenta ya estaba cerrado, se recalcula y queda pendiente de validación.`, {
         title: 'Corregir forma de pago', okTitle: 'Sí, corregir', cancelTitle: 'No', okVariant: 'warning', centered: true
       })
       if (!ok) return
@@ -140,8 +154,9 @@ export default {
       this.error = ''
       try {
         const { data } = await axios.put(apiUrl + '/cierresCaja/formaPago', { id_pago: fila.id, motivo: fila._motivo, ...Object.fromEntries(METODOS.map(m => [m, num(fila._nuevo[m])])) })
-        const borrados = data.cierres_eliminados.length ? ` Se eliminó el cierre del ${data.cierres_eliminados.map(this.dia).join(', ')}: hay que hacerlo de nuevo.` : ''
-        this.aviso = `Forma de pago corregida.${borrados}`
+        this.aviso = 'Forma de pago corregida.' + (data.cierres_recalculados.length ? ` El cierre de ${data.cierres_recalculados.join(' y ')} del ${this.dia(data.dia_corte)} se recalculó y falta validarlo.` : '')
+        this.$emit('corregido')
+        if (this.fecha) this.cobrosDelCorte()
         await this.abrir(this.detalle.cuenta.id)
       } catch (e) {
         this.error = this.mensaje(e)
