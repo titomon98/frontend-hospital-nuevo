@@ -110,36 +110,14 @@
         <div class="valid-feedback">Looks good!</div>
         <div class="invalid-feedback">Tipo de usuario inválido</div>
       </div>
-      <b-form-group
-        v-if="form.userType && form.userType.id === 11"
-        label="Seleccionar Médico"
-      >
-        <v-select
-          v-model="form.medico"
-          :options="medicos"
-          item-text="nombre"
-          item-value="id"
-          label="nombre"
-          :filterable="false"
-          placeholder="Seleccione un médico"
-          @search="onSearchMedicos"
-          required
-        >
-          <template v-slot:option="option">
-            {{ option.nombre }}
-          </template>
-          <template slot="selected-option" slot-scope="option">
-            {{ option.nombre }}
-          </template>
-        </v-select>
-    </b-form-group>
+      <medico-interno :form="form" :tipos="typeOptions"/>
     </form>
     <template #modal-footer="{}">
       <b-button variant="primary" @click="onValidate('save')">Guardar</b-button>
       <b-button variant="danger" @click="closeModal('save')">Cancelar</b-button>
     </template>
     </b-modal>
-    <b-modal id="modal-2" ref="modal-2" title="Editar especialidad">
+    <b-modal id="modal-2" ref="modal-2" title="Editar usuario">
       <form>
         <div class="col-md-12 mb-3">
           <label for="user">Usuario</label>
@@ -158,15 +136,13 @@
           <div class="invalid-feedback">Example invalid feedback text</div>
         </div>
         <div class="col-md-12 mb-3">
-          <label for="password">Contraseña</label>
+          <label for="password">Contraseña nueva</label>
           <input
-            required
             type="text"
             class="form-control"
             id="password"
-            v-model.trim="$v.form.password.$model"
-            :state="!$v.form.password.$error"
-            placeholder="Ingresar contraseña"
+            v-model.trim="form.password"
+            placeholder="Déjela vacía para no cambiarla"
           >
           <div class="valid-feedback">
             Looks good!
@@ -188,6 +164,7 @@
           </div>
           <div class="invalid-feedback">Example invalid feedback text</div>
         </div>
+        <medico-interno :form="form" :tipos="typeOptions"/>
       </form>
       <template #modal-footer="{}">
         <b-button  variant="primary" @click="onValidate('update')"
@@ -198,7 +175,7 @@
         >
       </template>
     </b-modal>
-    <b-modal id="modal-3" ref="modal-3" title="Desactivar especialidad">
+    <b-modal id="modal-3" ref="modal-3" title="Desactivar usuario">
       <h6 class="my-4">
         ¿Desea desactivar el usuario: {{ form.user }} ?
       </h6>
@@ -215,7 +192,7 @@
         >
       </template>
     </b-modal>
-    <b-modal id="modal-4" ref="modal-4" title="Activar especialidad">
+    <b-modal id="modal-4" ref="modal-4" title="Activar usuario">
       <h6 class="my-4">
         ¿Desea activar el usuario: {{ form.user }} ?
       </h6>
@@ -374,11 +351,28 @@ import useVuelidate from '@vuelidate/core'
 import { required } from '@vuelidate/validators'
 import axios from 'axios'
 import { apiUrl } from '../../../config/constant'
+import MedicoInterno from '../../../components/MedicoInterno.vue'
+
+const formVacio = () => ({
+  id: 0,
+  user: '',
+  password: '',
+  nombre: '',
+  apellidos: '',
+  telefono: '',
+  correo: '',
+  userType: [],
+  medico_nuevo: false,
+  medico: null,
+  id_medico: 0,
+  state: 1
+})
 
 export default {
   name: 'Users',
   components: {
     vuetable: Vuetable,
+    MedicoInterno,
     'vuetable-pagination-bootstrap': VuetablePaginationBootstrap,
     'datatable-heading': DatatableHeading
     // 'vuetablePagination': VuetablePagination
@@ -406,19 +400,7 @@ export default {
         { value: 'manana', text: 'Mañana' },
         { value: null, text: 'Sin turno (sin restricción)' }
       ],
-      form: {
-        id: 0,
-        user: '',
-        password: '',
-        nombre: '',
-        apellidos: '',
-        telefono: '',
-        correo: '',
-        userType: [],
-        medico: 0,
-        state: 1
-      },
-      medicos: [],
+      form: formVacio(),
       apiBase: apiUrl + '/user/list',
       typeOptions: [],
       options: [
@@ -496,17 +478,7 @@ export default {
       switch (modal) {
         case 'save': {
           this.$v.$reset()
-          this.form = {
-            id: 0,
-            user: '',
-            password: '',
-            nombre: '',
-            apellidos: '',
-            telefono: '',
-            correo: '',
-            userType: [],
-            state: 1
-          }
+          this.form = formVacio()
           break
         }
       }
@@ -516,44 +488,28 @@ export default {
         case 'save': {
           this.$v.$reset()
           this.$refs['modal-1'].hide()
-          this.form = {
-            id: 0,
-            user: '',
-            password: '',
-            nombre: '',
-            apellidos: '',
-            telefono: '',
-            correo: '',
-            userType: [],
-            state: 1
-          }
+          this.form = formVacio()
           break
         }
         case 'update': {
           this.$v.$reset()
           this.$refs['modal-2'].hide()
-          this.form = {
-            id: 0,
-            user: '',
-            password: '',
-            nombre: '',
-            apellidos: '',
-            telefono: '',
-            correo: '',
-            userType: [],
-            state: 1
-          }
+          this.form = formVacio()
           break
         }
       }
     },
     onValidate (action) {
-      // El modal de editar solo tiene usuario, contraseña y tipo: nombre/apellidos
+      // El modal de editar solo exige usuario y tipo (contraseña vacía = no cambia): nombre/apellidos
       // (vacíos en usuarios antiguos) no deben bloquearlo.
-      const campos = action === 'update' ? ['user', 'password', 'userType'] : Object.keys(this.$v.form).filter(k => !k.startsWith('$'))
+      const campos = action === 'update' ? ['user', 'userType'] : Object.keys(this.$v.form).filter(k => !k.startsWith('$'))
       campos.forEach(c => this.$v.form[c].$touch())
       if (campos.some(c => this.$v.form[c].$invalid)) {
         this.$bvModal.msgBoxOk('Revise que todos los campos requeridos estén llenos.', { title: 'Campos requeridos', centered: true })
+        return
+      }
+      if (this.form.userType.id === 11 && !this.form.medico_nuevo && !this.form.medico) {
+        this.$bvModal.msgBoxOk('Elija el médico del catálogo o marque que se registre como nuevo.', { title: 'Médico interno', centered: true })
         return
       }
       if (action === 'save') {
@@ -563,10 +519,14 @@ export default {
       }
     },
     setData (data) {
-      this.form.user = data.user
-      this.form.state = data.estado
-      this.form.id = data.id
-      this.form.userType = data.tipo_usuario
+      this.form = {
+        ...formVacio(),
+        user: data.user,
+        state: data.estado,
+        id: data.id,
+        userType: data.tipo_usuario,
+        id_medico: data.id_medico || 0
+      }
     },
     /* Guardar */
     onSave () {
@@ -669,24 +629,6 @@ export default {
     },
     changeTypeSearch (columna) {
       this.columna = columna
-    },
-    searchingMedicos (search, loading) {
-      axios.get(apiUrl + '/medicos/getSearch',
-        {
-          params: {
-            search: search
-          }
-        }
-      ).then((response) => {
-        this.medicos = response.data
-        loading(false)
-      })
-    },
-    onSearchMedicos (search, loading) {
-      if (search.length) {
-        loading(true)
-        this.searchingMedicos(search, loading)
-      }
     }
   }
 }
