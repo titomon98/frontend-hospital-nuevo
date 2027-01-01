@@ -145,6 +145,7 @@ export default {
         { key: 'anest', titulo: 'Anestésicos', filas: cobrables(d.anestesicos), campoTotal: 'total', columnas },
         { key: 'com', titulo: 'Material común', filas: cobrables(d.comunes), campoTotal: 'total', columnas },
         { key: 'hon', titulo: 'Detalle de honorarios', filas: d.honorarios, campoTotal: 'total' },
+        { key: 'int', titulo: 'Médico interno (emergencias)', filas: cobrables(d.interno), campoTotal: 'total' },
         { key: 'sala', titulo: 'Sala de operaciones', filas: d.sala, campoTotal: 'total' },
         { key: 'hab', titulo: 'Habitaciones', filas: d.habitaciones, campoTotal: 'costo_habitacion' }
       ]

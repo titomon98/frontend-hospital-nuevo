@@ -13,7 +13,8 @@ const PRODUCTO = [['FECHA', 'fecha'], ['NOMBRE', 'descripcion'], ['CLASE', 'clas
 // Secciones en el orden de la cuenta; cada una con sus categorias y columnas [titulo, campo].
 export const SECCIONES = [
   { titulo: 'USO DE HABITACIÓN', cats: ['HABITACIÓN', 'INTENSIVO'], cols: [['ENTRADA', 'entrada'], ['SALIDA', 'salida'], ['TIPO', 'tipo'], ['NÚMERO', 'numero'], ['ESTANCIA', 'nota'], ['IMPORTE', 'total']] },
-  { titulo: 'HONORARIOS MÉDICOS', cats: ['HONORARIOS', 'EMERGENCIAS MÉDICO INTERNO'], cols: [['FECHA', 'fecha'], ['MÉDICO TRATANTE', 'descripcion'], ['IMPORTE', 'total']] },
+  { titulo: 'HONORARIOS MÉDICOS', cats: ['HONORARIOS'], cols: [['FECHA', 'fecha'], ['MÉDICO TRATANTE', 'descripcion'], ['IMPORTE', 'total']] },
+  { titulo: 'EMERGENCIAS MÉDICO INTERNO', cats: ['EMERGENCIAS MÉDICO INTERNO'], cols: [['FECHA', 'fecha'], ['MÉDICO INTERNO', 'descripcion'], ['IMPORTE', 'total']] },
   { titulo: 'SALA DE OPERACIONES', cats: ['SALA DE OPERACIONES'], cols: [['FECHA', 'fecha'], ['SALA', 'sala'], ['DURACIÓN', 'duracion'], ['IMPORTE', 'total']] },
   { titulo: 'EXÁMENES DE LABORATORIO', cats: ['LABORATORIO'], cols: [['FECHA', 'fecha'], ['NO. ORDEN', 'orden'], ['NOMBRE EXAMEN', 'descripcion'], ['IMPORTE', 'total']] },
   { titulo: 'MEDICAMENTOS SUMINISTRADOS', cats: ['MEDICAMENTOS'], cols: PRODUCTO },

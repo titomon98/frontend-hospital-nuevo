@@ -723,10 +723,11 @@ export default {
         const ExamenesTotal = data.examenes.reduce((acc, item) => acc + parseFloat(item.total), 0)
         const ServicioSalaOperacionesTotal = data.salaOperaciones.reduce((acc, item) => acc + parseFloat(item.total), 0)
         const TotalHonorarios = data.honorarios.reduce((acc, item) => acc + parseFloat(item.total), 0)
+        const EmergenciasMedicoInterno = Number(data.EmergenciasMedicoInterno) || 0
         const medicosOrdenados = data.honorarios.sort((a, b) => b.total - a.total)
 
-        const TotalGeneral = ConsumoTotal + ConsumoComunTotal + ConsumoMedicamentosTotal + ConsumoAnestesicosTotal + ConsumoQuirurgicosTotal + ServicioSalaOperacionesTotal + hospitalizacion
-        const TotalGeneral2 = ConsumoTotal + ConsumoComunTotal + ConsumoMedicamentosTotal + ConsumoAnestesicosTotal + ConsumoQuirurgicosTotal + ServicioSalaOperacionesTotal + hospitalizacion
+        const TotalGeneral = ConsumoTotal + ConsumoComunTotal + ConsumoMedicamentosTotal + ConsumoAnestesicosTotal + ConsumoQuirurgicosTotal + ServicioSalaOperacionesTotal + EmergenciasMedicoInterno + hospitalizacion
+        const TotalGeneral2 = ConsumoTotal + ConsumoComunTotal + ConsumoMedicamentosTotal + ConsumoAnestesicosTotal + ConsumoQuirurgicosTotal + ServicioSalaOperacionesTotal + EmergenciasMedicoInterno + hospitalizacion
         const TotalApagar = TotalGeneral2 + TotalHonorarios
         const doc = new JsPDF({ format: 'letter' })
 
@@ -755,7 +756,7 @@ export default {
             ['MATERIAL COMÚN', `Q${ConsumoComunTotal.toFixed(2)}`],
             ['OXÍGENO', `Q${OxigenoTotal.toFixed(2)}`],
             ['INTENSIVO', 'Q 0.00'],
-            ['EMERGENCIAS  Medico Interno', ''],
+            [`EMERGENCIAS  Medico Interno${data.medicoInterno ? `: ${data.medicoInterno}` : ''}`, `Q${EmergenciasMedicoInterno.toFixed(2)}`],
             ['OTROS', ''],
             ['TOTAL HOSPITALIZACION =', `Q${TotalGeneral2.toFixed(2)}`],
             // Descuento aprobado: solo si la cuenta lo tiene (el laboratorio va en su caja).

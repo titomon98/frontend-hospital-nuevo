@@ -2,7 +2,7 @@
   <!-- Casilla de Usuarios (crear y editar): pone el tipo Médicos internos y liga su registro de médico para cobrar sus Q25. -->
   <div class="col-md-12 mb-3">
     <b-form-checkbox v-model="esInterno" switch>Es médico interno</b-form-checkbox>
-    <small class="text-muted">Se cobran Q25.00 a su nombre cuando ingresa a un paciente o cuando el paciente se traslada desde Emergencia.</small>
+    <small class="text-muted">Se cobran Q25.00 a su nombre cuando ingresa a un paciente a Hospitalización o cuando se traslada desde Emergencia. No aplica en ambulatorio, quimioterapia ni estudio de sueño.</small>
     <div v-if="esInterno" class="mt-2">
       <b-form-radio-group
         v-model="form.medico_nuevo"
