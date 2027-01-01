@@ -3239,6 +3239,7 @@ export default {
       totalDeuda = HonorariosTotal + parseFloat(UsoHabitaciones) +
                   parseFloat(UsoIntensivo) +
                   parseFloat(ConsumoTotal) +
+                  parseFloat(ConsumoComunTotal) +
                   parseFloat(ConsumoMedicamentosTotal) +
                   parseFloat(ConsumoAnestesicosTotal) +
                   parseFloat(ConsumoQuirurgicosTotal) +
@@ -3395,7 +3396,7 @@ export default {
             ['OXÍGENO', `Q${OxigenoTotal.toFixed(2)}`],
             ['RECUPERACION', ''],
             ['INTENSIVO', `Q${UsoIntensivo.toFixed(2)}`],
-            ['EMERGENCIAS  Medico Interno', `Q${EmergenciasMedicoInterno.toFixed(2)}`],
+            [`EMERGENCIAS  Medico Interno${data.medicoInterno ? `: ${data.medicoInterno}` : ''}`, `Q${EmergenciasMedicoInterno.toFixed(2)}`],
             ['OTROS', ''],
             ['TOTAL HOSPITALIZACION =', `Q${TotalGeneral2.toFixed(2)}`],
             // Descuento aprobado: solo si la cuenta lo tiene (el laboratorio va en su caja).

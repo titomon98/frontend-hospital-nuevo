@@ -1298,13 +1298,9 @@ export default {
       // Dias cobrados por el backend (corte 2 PM): 46 horas son 2 dias, no 1 ni 3.
       if (data && data.diasEstancia) mensajeDias = data.diasEstancia
 
-      let hospitalizacion
-
-      if (mensajeDias >= 2) {
-        hospitalizacion = data.costo2 * mensajeDias
-      } else {
-        hospitalizacion = data.costo1
-      }
+      // Mismo calculo del backend que la cuenta parcial (corte 2 PM).
+      const hospitalizacion = Number(data.costoTotal) || 0
+      const intensivo = Number(data.costoIntensivo) || 0
 
       try {
         const ConsumoTotal = data.consumos.reduce((acc, item) => acc + parseFloat(item.subtotal), 0)
@@ -1318,6 +1314,7 @@ export default {
         )
         const ServicioSalaOperacionesTotal = data.salaOperaciones.reduce((acc, item) => acc + parseFloat(item.total), 0)
         const TotalHonorarios = data.honorarios.reduce((acc, item) => acc + parseFloat(item.total), 0)
+        const EmergenciasMedicoInterno = Number(data.EmergenciasMedicoInterno) || 0
         const medicosOrdenados = data.honorarios.sort((a, b) => b.total - a.total)
 
         const TotalGeneral =
@@ -1327,6 +1324,8 @@ export default {
           ConsumoAnestesicosTotal +
           ConsumoQuirurgicosTotal +
           ServicioSalaOperacionesTotal +
+          EmergenciasMedicoInterno +
+          intensivo +
           hospitalizacion
 
         const TotalGeneral2 =
@@ -1336,6 +1335,8 @@ export default {
           ConsumoAnestesicosTotal +
           ConsumoQuirurgicosTotal +
           ServicioSalaOperacionesTotal +
+          EmergenciasMedicoInterno +
+          intensivo +
           hospitalizacion
 
         const TotalApagar = TotalGeneral2 + TotalHonorarios
@@ -1378,7 +1379,7 @@ export default {
         let row2 = 12
         data.consumosMedicamentos.forEach((consumo) => {
           row2++
-          sheet.getCell(`A${row2}`).value = `${consumo.medicamento.nombre}`
+          sheet.getCell(`A${row2}`).value = `${(consumo.medicamento && consumo.medicamento.nombre) || consumo.descripcion || ''}`
           sheet.getCell(`B${row2}`).value = parseFloat(consumo.cantidad).toFixed(0)
           sheet.getCell(`C${row2}`).value = parseFloat(consumo.precio_venta).toFixed(2)
           sheet.getCell(`D${row2}`).value = parseFloat(consumo.total).toFixed(2)
@@ -1387,7 +1388,7 @@ export default {
         sheet.getCell(`A${row2}`).value = 'MATERIAL MEDICO QUIRÚRGICO'
         data.consumosQuirurgicos.forEach((consumo) => {
           row2++
-          sheet.getCell(`A${row2}`).value = `${consumo.quirurgico.nombre}`
+          sheet.getCell(`A${row2}`).value = `${(consumo.quirurgico && consumo.quirurgico.nombre) || consumo.descripcion || ''}`
           sheet.getCell(`B${row2}`).value = parseFloat(consumo.cantidad).toFixed(0)
           sheet.getCell(`C${row2}`).value = parseFloat(consumo.precio_venta).toFixed(2)
           sheet.getCell(`D${row2}`).value = parseFloat(consumo.total).toFixed(2)
@@ -1396,7 +1397,7 @@ export default {
         sheet.getCell(`A${row2}`).value = 'ANESTESICOS'
         data.consumosAnestesicos.forEach((consumo) => {
           row2++
-          sheet.getCell(`A${row2}`).value = `${consumo.medicamento.nombre}`
+          sheet.getCell(`A${row2}`).value = `${(consumo.medicamento && consumo.medicamento.nombre) || consumo.descripcion || ''}`
           sheet.getCell(`B${row2}`).value = parseFloat(consumo.cantidad).toFixed(0)
           sheet.getCell(`C${row2}`).value = parseFloat(consumo.precio_venta).toFixed(2)
           sheet.getCell(`D${row2}`).value = parseFloat(consumo.total).toFixed(2)
@@ -1405,7 +1406,7 @@ export default {
         sheet.getCell(`A${row2}`).value = 'MATERIAL COMÚN'
         data.consumosComunes.forEach((consumo) => {
           row2++
-          sheet.getCell(`A${row2}`).value = `${consumo.comune.nombre}`
+          sheet.getCell(`A${row2}`).value = `${(consumo.comune && consumo.comune.nombre) || consumo.descripcion || ''}`
           sheet.getCell(`B${row2}`).value = parseFloat(consumo.cantidad).toFixed(0)
           sheet.getCell(`C${row2}`).value = parseFloat(consumo.precio_venta).toFixed(2)
           sheet.getCell(`D${row2}`).value = parseFloat(consumo.total).toFixed(2)
@@ -1414,7 +1415,7 @@ export default {
         sheet.getCell(`A${row2}`).value = 'SERVICIOS'
         data.consumos.forEach((consumo) => {
           row2++
-          sheet.getCell(`A${row2}`).value = `${consumo.servicio.descripcion}  Cantidad: ${parseFloat(consumo.cantidad).toFixed(0)}`
+          sheet.getCell(`A${row2}`).value = `${(consumo.servicio && consumo.servicio.descripcion) || consumo.descripcion || ''}  Cantidad: ${parseFloat(consumo.cantidad).toFixed(0)}`
           sheet.getCell(`B${row2}`).value = parseFloat(consumo.subtotal).toFixed(2)
         })
         row2++
@@ -1422,10 +1423,10 @@ export default {
         sheet.getCell(`B${row2}`).value = ''
         row2++
         sheet.getCell(`A${row2}`).value = 'INTENSIVO'
-        sheet.getCell(`B${row2}`).value = 'Q 0.00'
+        sheet.getCell(`B${row2}`).value = `Q${intensivo.toFixed(2)}`
         row2++
-        sheet.getCell(`A${row2}`).value = 'EMERGENCIAS Medico Interno'
-        sheet.getCell(`B${row2}`).value = ''
+        sheet.getCell(`A${row2}`).value = `EMERGENCIAS Medico Interno${data.medicoInterno ? `: ${data.medicoInterno}` : ''}`
+        sheet.getCell(`B${row2}`).value = `Q${EmergenciasMedicoInterno.toFixed(2)}`
         row2++
         sheet.getCell(`A${row2}`).value = 'OTROS'
         sheet.getCell(`B${row2}`).value = ''
